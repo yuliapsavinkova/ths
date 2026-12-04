@@ -1,4 +1,4 @@
-import { FaqItem, MonthAvailability, Testimonial, ShowcaseItem } from './types';
+import { FaqItem, Testimonial, ShowcaseItem } from './types';
 
 export const CURRENT_YEAR = new Date().getFullYear();
 export const SITE_LINK = 'yulia.sitterjourney.com';
@@ -183,75 +183,6 @@ export const FAQS: FaqItem[] = [
   },
 ];
 
-export const SCHEDULE: MonthAvailability[] = [
-  { id: 'm1', monthName: 'July', year: 2026, status: 'booked', note: 'Coastal San Diego' },
-  { id: 'm2', monthName: 'August', year: 2026, status: 'booked', note: 'Santa Barbara Stay' },
-  {
-    id: 'm3',
-    monthName: 'September',
-    year: 2026,
-    status: 'available',
-    note: 'Available for Direct Booking',
-  },
-  {
-    id: 'm4',
-    monthName: 'October',
-    year: 2026,
-    status: 'limited',
-    note: 'Partial Booking (NorCal)',
-  },
-  {
-    id: 'm5',
-    monthName: 'November',
-    year: 2026,
-    status: 'available',
-    note: 'Available for Direct Booking',
-  },
-  {
-    id: 'm6',
-    monthName: 'December',
-    year: 2026,
-    status: 'available',
-    note: 'Holiday Booking Window',
-  },
-  {
-    id: 'm7',
-    monthName: 'January',
-    year: 2027,
-    status: 'available',
-    note: 'Available for Direct Booking',
-  },
-  {
-    id: 'm8',
-    monthName: 'February',
-    year: 2027,
-    status: 'available',
-    note: 'Available for Winter Stays',
-  },
-  {
-    id: 'm9',
-    monthName: 'March',
-    year: 2027,
-    status: 'available',
-    note: 'Available for Spring Bookings',
-  },
-  {
-    id: 'm10',
-    monthName: 'April',
-    year: 2027,
-    status: 'available',
-    note: 'Available for Spring Bookings',
-  },
-  { id: 'm11', monthName: 'May', year: 2027, status: 'booked', note: 'Laguna Beach Booking' },
-  {
-    id: 'm12',
-    monthName: 'June',
-    year: 2027,
-    status: 'available',
-    note: 'Available for Summer Bookings',
-  },
-];
-
 export const COVERAGE_AREAS = [
   'Los Altos',
   'Los Gatos',
@@ -264,18 +195,6 @@ export const COVERAGE_AREAS = [
   'Saratoga',
   'Sunnyvale',
 ];
-
-export const SITTER_BIO = {
-  name: 'Yulia',
-  title: 'Live-In House & Pet Sitter',
-  tagline: 'Professional house and pet sitting.',
-  basePrice: 999,
-  currency: 'USD',
-  profileLink:
-    'https://www.trustedhousesitters.com/house-and-pet-sitters/united-states/california/san-francisco/l/6526245/',
-  location: 'United States',
-  aboutText: `I provide trusted live-in house and pet sitting. I work remotely, which ensures continuous companionship for your pets, precise routine execution, and complete household security. From senior pet medication schedules to complex garden watering and property management, I offer a reliable, professional experience centered on mutual commitment.`,
-};
 
 export const SITTER_IMAGES = {
   // Hero & Core sections
@@ -299,76 +218,7 @@ export const SITTER_IMAGES = {
   },
 };
 
-export const MONTH_DAYS: { [key: string]: number } = {
-  July: 31,
-  August: 31,
-  September: 30,
-  October: 31,
-  November: 30,
-  December: 31,
-  January: 31,
-  February: 28,
-  March: 31,
-  April: 30,
-  May: 31,
-  June: 30,
-};
 
-export interface ChronologicalMonth {
-  name: string;
-  year: number;
-  monthIndex: number;
-}
-
-export const CHRONOLOGICAL_MONTHS: ChronologicalMonth[] = [
-  { name: 'July', year: 2026, monthIndex: 6 },
-  { name: 'August', year: 2026, monthIndex: 7 },
-  { name: 'September', year: 2026, monthIndex: 8 },
-  { name: 'October', year: 2026, monthIndex: 9 },
-  { name: 'November', year: 2026, monthIndex: 10 },
-  { name: 'December', year: 2026, monthIndex: 11 },
-  { name: 'January', year: 2027, monthIndex: 0 },
-  { name: 'February', year: 2027, monthIndex: 1 },
-  { name: 'March', year: 2027, monthIndex: 2 },
-  { name: 'April', year: 2027, monthIndex: 3 },
-  { name: 'May', year: 2027, monthIndex: 4 },
-  { name: 'June', year: 2027, monthIndex: 5 },
-];
-
-export const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-export const TODAY_STR = '2026-07-09'; // Current local time is 2026-07-09
-
-export const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-];
-
-export interface DateRange {
-  start: string; // "YYYY-MM-DD"
-  end: string; // "YYYY-MM-DD"
-  note: string;
-}
-
-export const BOOKED_DATE_RANGES: DateRange[] = [
-  { start: '2026-07-01', end: '2026-07-31', note: 'Coastal San Diego' },
-  { start: '2026-08-01', end: '2026-08-31', note: 'Santa Barbara Stay' },
-  { start: '2026-10-01', end: '2026-10-15', note: 'Partial Booking (NorCal)' },
-  { start: '2027-05-01', end: '2027-05-31', note: 'Laguna Beach Booking' },
-];
-
-export const LIMITED_DATE_RANGES: DateRange[] = [
-  // You can define any partially-booked or high-demand dates here
-];
 
 export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {

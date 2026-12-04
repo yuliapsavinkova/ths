@@ -1,9 +1,13 @@
+import { escapeHtml, toFiniteNumber } from './htmlEscape.ts';
+
 export function generateNewsletterEmailHtml(email: string, totalSubscribers?: number): string {
   const subscribedAt = new Date().toLocaleString('en-US', {
     timeZone: 'America/Los_Angeles',
     dateStyle: 'full',
     timeStyle: 'short',
   });
+  const safeEmail = escapeHtml(email.trim());
+  const safeTotal = toFiniteNumber(totalSubscribers);
 
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
@@ -12,7 +16,7 @@ export function generateNewsletterEmailHtml(email: string, totalSubscribers?: nu
           Availability Updates
         </span>
         <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Newsletter Subscriber!</h2>
-        <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting & Pet Care Services</p>
+        <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
       </div>
 
       <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px; text-align: center;">
@@ -20,7 +24,7 @@ export function generateNewsletterEmailHtml(email: string, totalSubscribers?: nu
           A new subscriber signed up to receive your monthly calendar availability and updates:
         </p>
         <div style="font-size: 18px; font-weight: 600; background-color: #fcfaf7; color: #b08c40; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid #f3ebd8; word-break: break-all;">
-          <a href="mailto:${email}" style="color: #b08c40; text-decoration: none;">${email}</a>
+          <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none;">${safeEmail}</a>
         </div>
       </div>
 
@@ -31,11 +35,11 @@ export function generateNewsletterEmailHtml(email: string, totalSubscribers?: nu
             <td style="padding: 5px 0; color: #1a1a1a;">${subscribedAt} (PT)</td>
           </tr>
           ${
-            typeof totalSubscribers === 'number'
+            safeTotal !== undefined
               ? `
           <tr>
             <td style="padding: 5px 0; color: #666666; font-weight: 500;">Total Active List:</td>
-            <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${totalSubscribers} subscribers</td>
+            <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${Math.floor(safeTotal)} subscribers</td>
           </tr>`
               : ''
           }
@@ -43,7 +47,7 @@ export function generateNewsletterEmailHtml(email: string, totalSubscribers?: nu
       </div>
 
       <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #888888; line-height: 1.6;">
-        Yulia House & Pet Sitting • Availability & Travel Updates
+        Yulia House &amp; Pet Sitting • Availability &amp; Travel Updates
       </div>
     </div>
   `;

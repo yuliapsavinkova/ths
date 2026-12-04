@@ -1,11 +1,11 @@
 {
   "name": "Yulia — Trusted House & Pet Sitter",
   "short_name": "Yulia Sitter",
-  "description": "High-end live-in pet and home care, featuring transparent pricing, real-time availability calendar, and full-time companion care.",
+  "description": "High-end live-in pet and home care, featuring transparent pricing and full-time companion care.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#12100e",
-  "theme_color": "#8b6f47",
+  "theme_color": "#1a1714",
   "icons": [
     {
       "src": "/android-chrome-192x192.png",
@@ -31,6 +31,11 @@
       "src": "/favicon-16x16.png",
       "sizes": "16x16",
       "type": "image/png"
+    },
+    {
+      "src": "/yulia_logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

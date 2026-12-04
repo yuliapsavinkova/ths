@@ -40,6 +40,92 @@ interface BookingRequest {
   pricing?: PricingBreakdown;
 }
 
+const HTML_ESCAPE_MAP: Record<string, string> = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;',
+};
+
+function escapeHtml(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch]);
+}
+
+function sanitizeHeaderText(value: unknown): string {
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/[\r\n\t]+/g, ' ')
+    .trim();
+}
+
+function sanitizeTelHref(phone: unknown): string {
+  if (phone === null || phone === undefined) return '';
+  return String(phone)
+    .replace(/[^+\d().\-\s]/g, '')
+    .trim();
+}
+
+function toFiniteNumber(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') return undefined;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : undefined;
+}
+
+const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+const RATE_LIMIT_MAX_REQUESTS = 5;
+const MAX_RATE_LIMIT_BUCKETS = 5000;
+const rateLimitBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkVercelRateLimit(req: VercelRequest, keyPrefix: string): {
+  allowed: boolean;
+  retryAfterSeconds: number;
+} {
+  const realIp = req.headers['x-real-ip'];
+  const forwarded = req.headers['x-forwarded-for'];
+  const rawIp =
+    (typeof realIp === 'string' && realIp.trim()) ||
+    (typeof forwarded === 'string' && forwarded.split(',')[0]?.trim()) ||
+    req.socket?.remoteAddress ||
+    'unknown';
+  const bucketKey = `${keyPrefix}:${rawIp.slice(0, 100)}`;
+  const now = Date.now();
+  const existing = rateLimitBuckets.get(bucketKey);
+
+  if (!existing || existing.resetAt <= now) {
+    if (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+      for (const [k, b] of rateLimitBuckets.entries()) {
+        if (b.resetAt <= now) rateLimitBuckets.delete(k);
+      }
+      while (rateLimitBuckets.size >= MAX_RATE_LIMIT_BUCKETS) {
+        const oldest = rateLimitBuckets.keys().next().value;
+        if (!oldest) break;
+        rateLimitBuckets.delete(oldest);
+      }
+    }
+    rateLimitBuckets.set(bucketKey, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return { allowed: true, retryAfterSeconds: Math.ceil(RATE_LIMIT_WINDOW_MS / 1000) };
+  }
+
+  if (existing.count >= RATE_LIMIT_MAX_REQUESTS) {
+    return {
+      allowed: false,
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+    };
+  }
+
+  existing.count += 1;
+  return {
+    allowed: true,
+    retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1000)),
+  };
+}
+
+function isHoneypotTriggered(body: Record<string, unknown>): boolean {
+  return typeof body.hpTrap === 'string' && body.hpTrap.trim().length > 0;
+}
+
 function formatHumanDate(dateStr?: string): string {
   if (!dateStr) return '';
   try {
@@ -47,7 +133,13 @@ function formatHumanDate(dateStr?: string): string {
     const year = parseInt(yearStr, 10);
     const monthIndex = parseInt(monthStr, 10) - 1;
     const day = parseInt(dayStr, 10);
+    if (!Number.isFinite(year) || !Number.isFinite(monthIndex) || !Number.isFinite(day)) {
+      return escapeHtml(dateStr);
+    }
     const date = new Date(Date.UTC(year, monthIndex, day));
+    if (Number.isNaN(date.getTime())) {
+      return escapeHtml(dateStr);
+    }
     return date.toLocaleDateString('en-US', {
       month: 'short',
       day: 'numeric',
@@ -55,40 +147,48 @@ function formatHumanDate(dateStr?: string): string {
       timeZone: 'UTC',
     });
   } catch {
-    return dateStr;
+    return escapeHtml(dateStr);
   }
 }
 
 function formatPetTypeLabel(booking: BookingRequest): string {
-  if (booking.dogCount !== undefined || booking.catCount !== undefined || booking.otherCount !== undefined) {
+  if (
+    booking.dogCount !== undefined ||
+    booking.catCount !== undefined ||
+    booking.otherCount !== undefined
+  ) {
+    const dogs = Math.max(0, Math.floor(toFiniteNumber(booking.dogCount) ?? 0));
+    const cats = Math.max(0, Math.floor(toFiniteNumber(booking.catCount) ?? 0));
+    const others = Math.max(0, Math.floor(toFiniteNumber(booking.otherCount) ?? 0));
     const parts: string[] = [];
-    if (booking.dogCount && booking.dogCount > 0) {
-      parts.push(`${booking.dogCount} ${booking.dogCount === 1 ? 'Dog' : 'Dogs'}`);
+    if (dogs > 0) {
+      parts.push(`${dogs} ${dogs === 1 ? 'Dog' : 'Dogs'}`);
     }
-    if (booking.catCount && booking.catCount > 0) {
-      parts.push(`${booking.catCount} ${booking.catCount === 1 ? 'Cat' : 'Cats'}`);
+    if (cats > 0) {
+      parts.push(`${cats} ${cats === 1 ? 'Cat' : 'Cats'}`);
     }
-    if (booking.otherCount && booking.otherCount > 0) {
-      parts.push(`${booking.otherCount} ${booking.otherCount === 1 ? 'Other' : 'Others'}`);
+    if (others > 0) {
+      parts.push(`${others} ${others === 1 ? 'Other' : 'Others'}`);
     }
     if (parts.length > 0) {
       return parts.join(', ');
     }
     return 'No Pets';
   }
-  
-  if (booking.petType === 'none' || !booking.petCount || booking.petCount <= 0) return 'No Pets';
-  if (booking.petType === 'dog') return `${booking.petCount} ${booking.petCount === 1 ? 'Dog' : 'Dogs'}`;
-  if (booking.petType === 'cat') return `${booking.petCount} ${booking.petCount === 1 ? 'Cat' : 'Cats'}`;
-  if (booking.petType === 'other') return `${booking.petCount} ${booking.petCount === 1 ? 'Other' : 'Others'}`;
-  if (booking.petType === 'mixed') return `${booking.petCount} Mixed Pets`;
-  
-  return `${booking.petCount} Pets`;
+
+  const petCount = Math.max(0, Math.floor(toFiniteNumber(booking.petCount) ?? 0));
+  if (booking.petType === 'none' || petCount <= 0) return 'No Pets';
+  if (booking.petType === 'dog') return `${petCount} ${petCount === 1 ? 'Dog' : 'Dogs'}`;
+  if (booking.petType === 'cat') return `${petCount} ${petCount === 1 ? 'Cat' : 'Cats'}`;
+  if (booking.petType === 'other') return `${petCount} ${petCount === 1 ? 'Other' : 'Others'}`;
+  if (booking.petType === 'mixed') return `${petCount} Mixed Pets`;
+
+  return `${petCount} Pets`;
 }
 
 function formatStayDatesHtml(startDate?: string, endDate?: string): string {
-  const startHuman = startDate ? formatHumanDate(startDate) : '';
-  const endHuman = endDate ? formatHumanDate(endDate) : '';
+  const startHuman = startDate ? escapeHtml(formatHumanDate(startDate)) : '';
+  const endHuman = endDate ? escapeHtml(formatHumanDate(endDate)) : '';
 
   return `
     <tr>
@@ -107,6 +207,12 @@ function formatStayDatesHtml(startDate?: string, endDate?: string): string {
 }
 
 function formatClientDetailsHtml(booking: BookingRequest): string {
+  const safeName = escapeHtml(booking.name || '');
+  const safeEmail = escapeHtml((booking.email || '').trim());
+  const safePhone = escapeHtml((booking.phone || '').trim());
+  const safeTelHref = sanitizeTelHref(booking.phone);
+  const safeLocation = escapeHtml(booking.location || '');
+
   return `
     <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
       <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">
@@ -115,47 +221,60 @@ function formatClientDetailsHtml(booking: BookingRequest): string {
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
         <tr>
           <td style="padding: 6px 0; color: #666666; width: 140px; font-weight: 500;">Name:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${booking.name || ''}</td>
+          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #666666; font-weight: 500;">Email:</td>
           <td style="padding: 6px 0; color: #1a1a1a;">
-            ${booking.email ? `<a href="mailto:${booking.email}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${booking.email}</a>` : ''}
+            ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : ''}
           </td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #666666; font-weight: 500;">Phone:</td>
-          <td style="padding: 6px 0; color: #1a1a1a;">${booking.phone ? `<a href="tel:${booking.phone}" style="color: #1a1a1a; text-decoration: none;">${booking.phone}</a>` : ''}</td>
+          <td style="padding: 6px 0; color: #1a1a1a;">
+            ${
+              safePhone
+                ? safeTelHref
+                  ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>`
+                  : safePhone
+                : ''
+            }
+          </td>
         </tr>
         <tr>
           <td style="padding: 6px 0; color: #666666; font-weight: 500;">Location / Area:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 500;">${booking.location || ''}</td>
+          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 500;">${safeLocation}</td>
         </tr>
-        ${booking.isRepeatClient ? `
+        ${
+          booking.isRepeatClient
+            ? `
         <tr>
           <td style="padding: 6px 0; color: #666666; font-weight: 500;">Client Status:</td>
           <td style="padding: 6px 0; color: #2e7d32; font-weight: 600;">Repeat Client (10% Discount Applied)</td>
-        </tr>` : ''}
+        </tr>`
+            : ''
+        }
       </table>
     </div>
   `;
 }
 
 function formatBookingDuration(booking: BookingRequest): string {
-  if (!booking.duration || booking.duration <= 0) {
+  const nightsNum = toFiniteNumber(booking.duration);
+  if (!nightsNum || nightsNum <= 0) {
     return 'Not specified';
   }
-  const nights = booking.duration;
+  const nights = Math.floor(nightsNum);
   return `${nights} ${nights === 1 ? 'night' : 'nights'}`;
 }
 
 function formatStayDetailsHtml(booking: BookingRequest): string {
-  const petTypeLabel = formatPetTypeLabel(booking);
-  const durationStr = formatBookingDuration(booking);
+  const petTypeLabel = escapeHtml(formatPetTypeLabel(booking));
+  const durationStr = escapeHtml(formatBookingDuration(booking));
 
   return `
     <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay & Care Details</h3>
+      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay &amp; Care Details</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
         ${formatStayDatesHtml(booking.startDate, booking.endDate)}
         <tr>
@@ -182,73 +301,119 @@ function formatNotesHtml(notes?: string): string {
         Notes
       </h3>
       <p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.6; white-space: pre-wrap; font-style: italic; background-color: #fcfaf7; padding: 12px 14px; border-radius: 8px; border-left: 3px solid #b08c40;">
-        "${notes.trim()}"
+        "${escapeHtml(notes.trim())}"
       </p>
     </div>
   `;
 }
 
 function formatPricingBreakdownHtml(p?: Partial<PricingBreakdown>, booking?: BookingRequest): string {
-  if (!p || p.total === undefined) {
+  const total = toFiniteNumber(p?.total);
+  if (!p || total === undefined) {
     return '';
   }
 
-  const isRepeat = Boolean(booking?.isRepeatClient || (p.repeatClientDiscount && p.repeatClientDiscount > 0));
-  const repeatDiscount = (p.repeatClientDiscount && p.repeatClientDiscount > 0)
-    ? p.repeatClientDiscount
-    : (isRepeat && p.baseRate
-      ? Math.round(((p.baseRate || 0) + (p.petSurcharge || 0) + (p.seniorSurcharge || 0) + (p.medsSurcharge || 0) + (p.gardenSurcharge || 0)) * 0.1)
-      : 0);
+  const baseRate = toFiniteNumber(p.baseRate);
+  const petSurcharge = toFiniteNumber(p.petSurcharge) ?? 0;
+  const seniorSurcharge = toFiniteNumber(p.seniorSurcharge) ?? 0;
+  const medsSurcharge = toFiniteNumber(p.medsSurcharge) ?? 0;
+  const gardenSurcharge = toFiniteNumber(p.gardenSurcharge) ?? 0;
+  const durationDiscount = toFiniteNumber(p.durationDiscount) ?? 0;
+  const rawRepeatDiscount = toFiniteNumber(p.repeatClientDiscount) ?? 0;
+  const perDay = toFiniteNumber(p.perDay);
+
+  const isRepeat = Boolean(booking?.isRepeatClient || rawRepeatDiscount > 0);
+  const repeatDiscount =
+    rawRepeatDiscount > 0
+      ? rawRepeatDiscount
+      : isRepeat && baseRate
+        ? Math.round(
+            ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) *
+              0.1,
+          )
+        : 0;
 
   return `
     <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
       <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Estimated Pricing Breakdown</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6;">
-        ${p.baseRate !== undefined ? `
+        ${
+          baseRate !== undefined
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #666666;">Base Rate:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">$${p.baseRate}</td>
-        </tr>` : ''}
-        ${p.petSurcharge ? `
+          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">$${baseRate}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          petSurcharge > 0
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #666666;">Additional Pets Surcharge:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${p.petSurcharge}</td>
-        </tr>` : ''}
-        ${p.seniorSurcharge ? `
+          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${petSurcharge}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          seniorSurcharge > 0
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #666666;">High-Energy / Senior Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${p.seniorSurcharge}</td>
-        </tr>` : ''}
-        ${p.medsSurcharge ? `
+          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${seniorSurcharge}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          medsSurcharge > 0
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #666666;">Specialized Medical Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${p.medsSurcharge}</td>
-        </tr>` : ''}
-        ${p.gardenSurcharge ? `
+          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${medsSurcharge}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          gardenSurcharge > 0
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #666666;">Garden / Plant Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${p.gardenSurcharge}</td>
-        </tr>` : ''}
-        ${p.durationDiscount ? `
+          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${gardenSurcharge}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          durationDiscount > 0
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #2e7d32;">Long-Stay Savings:</td>
-          <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 500;">-$${p.durationDiscount}</td>
-        </tr>` : ''}
-        ${isRepeat ? `
+          <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 500;">-$${durationDiscount}</td>
+        </tr>`
+            : ''
+        }
+        ${
+          isRepeat
+            ? `
         <tr>
           <td style="padding: 4px 0; color: #2e7d32; font-weight: 500;">Repeat Client (10% Off):</td>
           <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 600;">-${repeatDiscount > 0 ? `$${repeatDiscount}` : '10% Off'}</td>
-        </tr>` : ''}
+        </tr>`
+            : ''
+        }
         <tr style="border-top: 1px solid #f0f2f5; font-size: 15px;">
           <td style="padding: 10px 0 4px 0; color: #1a1a1a; font-weight: 700;">Total Estimated Cost:</td>
-          <td style="padding: 10px 0 4px 0; color: #b08c40; text-align: right; font-weight: 700; font-size: 18px;">$${p.total}</td>
+          <td style="padding: 10px 0 4px 0; color: #b08c40; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
         </tr>
-        ${p.perDay !== undefined ? `
+        ${
+          perDay !== undefined
+            ? `
         <tr>
           <td style="padding: 4px 0 4px 0; font-size: 13px;" colspan="2">
-            <span style="color: #666666;">Average daily rate:</span> <span style="color: #2e7d32; font-weight: 700;">~$${p.perDay.toFixed(2)} / night</span>
+            <span style="color: #666666;">Average daily rate:</span> <span style="color: #2e7d32; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
           </td>
-        </tr>` : ''}
+        </tr>`
+            : ''
+        }
       </table>
       <div style="background-color: #f7f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #555555; line-height: 1.5;">
         <strong style="color: #2d3748;">📌 Estimate only:</strong> Final rates and booking are confirmed during our intro call.
@@ -277,19 +442,21 @@ function formatReferralPerkHtml(): string {
 }
 
 function generateBookingEmailHtml(booking: BookingRequest): string {
-  const durationStr = formatBookingDuration(booking);
+  const durationStr = escapeHtml(formatBookingDuration(booking));
   const p = booking.pricing;
+  const startLabel = booking.startDate ? escapeHtml(formatHumanDate(booking.startDate)) : 'selected dates';
+  const endLabel = booking.endDate ? escapeHtml(formatHumanDate(booking.endDate)) : 'selected end date';
 
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
       <div style="text-align: center; margin-bottom: 24px;">
         <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">New Booking Request</h2>
-        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting & Pet Care Services</p>
+        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
       </div>
 
       <div style="background-color: #ffffff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
         <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.5;">
-          You received a new booking request for <strong>${booking.startDate ? formatHumanDate(booking.startDate) : 'selected dates'}</strong> to <strong>${booking.endDate ? formatHumanDate(booking.endDate) : 'selected end date'}</strong> (${durationStr}).
+          You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
         </p>
       </div>
 
@@ -303,32 +470,40 @@ function generateBookingEmailHtml(booking: BookingRequest): string {
         <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
       </div>
       <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-        ${booking.id ? `Ref: ${booking.id}` : ''}
+        ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ''}
       </div>
     </div>
   `;
 }
 
 function generateBookingConfirmationEmailHtml(booking: BookingRequest): string {
-  const durationStr = formatBookingDuration(booking);
+  const durationStr = escapeHtml(formatBookingDuration(booking));
   const p = booking.pricing;
-  const clientFirstName = booking.name ? booking.name.trim().split(' ')[0] : 'there';
+  const clientFirstName = escapeHtml(
+    booking.name ? booking.name.trim().split(/\s+/)[0] || 'there' : 'there',
+  );
+  const startLabel = booking.startDate
+    ? escapeHtml(formatHumanDate(booking.startDate))
+    : 'your selected dates';
+  const endLabel = booking.endDate
+    ? escapeHtml(formatHumanDate(booking.endDate))
+    : 'selected end date';
 
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
       <div style="text-align: center; margin-bottom: 24px;">
         <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">Thank You for Your Request!</h2>
-        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting & Pet Care Services</p>
+        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
       </div>
 
       <div style="background-color: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
         <h3 style="margin-top: 0; color: #1a1a1a; font-size: 18px; font-weight: 600; margin-bottom: 12px;">Hi ${clientFirstName},</h3>
         <p style="margin: 0 0 14px 0; font-size: 15px; color: #333333; line-height: 1.6;">
-          Thank you for reaching out! I've received your booking request for <strong>${booking.startDate ? formatHumanDate(booking.startDate) : 'your selected dates'}</strong> to <strong>${booking.endDate ? formatHumanDate(booking.endDate) : 'selected end date'}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
+          Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
         </p>
         <div style="background-color: #fcfaf7; border-left: 3px solid #b08c40; padding: 12px 16px; border-radius: 4px; margin-top: 14px;">
           <p style="margin: 0; font-size: 14px; color: #1a1a1a; font-weight: 500; line-height: 1.5;">
-            🕒 <strong>What happens next:</strong> I will review my calendar and reach out to you directly <strong>within 24 hours</strong> to confirm availability and coordinate details.
+            🕒 <strong>What happens next:</strong> I will review your trip details and reach out to you directly <strong>within 24 hours</strong> to connect and coordinate next steps.
           </p>
         </div>
       </div>
@@ -353,7 +528,7 @@ function generateBookingConfirmationEmailHtml(booking: BookingRequest): string {
         <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
       </div>
       <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-        ${booking.id ? `Ref: ${booking.id}` : ''}
+        ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ''}
       </div>
     </div>
   `;
@@ -376,6 +551,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     });
   }
 
+  const rateLimit = checkVercelRateLimit(req, 'booking');
+  if (!rateLimit.allowed) {
+    res.setHeader('Retry-After', String(rateLimit.retryAfterSeconds));
+    return res.status(429).json({
+      success: false,
+      message: 'Too many booking requests from this network. Please wait a few minutes and try again.',
+    });
+  }
+
   try {
     let booking: BookingRequest = req.body;
     if (typeof booking === 'string') {
@@ -383,19 +567,70 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         booking = JSON.parse(booking);
       } catch (e) {
         console.error('Failed to parse string body:', e);
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid or missing JSON payload.',
+        });
       }
     }
 
-    if (!booking || typeof booking !== 'object') {
+    if (!booking || typeof booking !== 'object' || Array.isArray(booking)) {
       return res.status(400).json({
         success: false,
         message: 'Invalid or missing JSON payload.',
       });
     }
 
+    if (isHoneypotTriggered(booking as Record<string, unknown>)) {
+      console.warn('[Booking] Filtered automated submission via honeypot.');
+      return res.status(200).json({
+        success: true,
+        message: 'Booking request received.',
+        spamFiltered: true,
+        emailConfigured: true,
+        sitterEmailSent: false,
+        clientConfirmationSent: false,
+      });
+    }
+
+    const trimmedName = typeof booking.name === 'string' ? booking.name.slice(0, 150).trim() : '';
+    const trimmedEmail = typeof booking.email === 'string' ? booking.email.slice(0, 150).trim() : '';
+    if (!trimmedName) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide your name before submitting.',
+      });
+    }
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide a valid email address so I can follow up with you.',
+      });
+    }
+    const startDate = typeof booking.startDate === 'string' ? booking.startDate.trim() : '';
+    const endDate = typeof booking.endDate === 'string' ? booking.endDate.trim() : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(startDate) || !/^\d{4}-\d{2}-\d{2}$/.test(endDate)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select valid start and end travel dates.',
+      });
+    }
+
+    booking.startDate = startDate;
+    booking.endDate = endDate;
+    booking.name = trimmedName;
+    booking.email = trimmedEmail;
+    booking.phone = typeof booking.phone === 'string' ? booking.phone.slice(0, 50).trim() : '';
+    booking.location =
+      typeof booking.location === 'string' ? booking.location.slice(0, 150).trim() : '';
+    booking.notes = typeof booking.notes === 'string' ? booking.notes.slice(0, 3000).trim() : '';
+
     // Ensure repeat client status and pricing are correctly structured
     booking.isRepeatClient = Boolean(booking.isRepeatClient);
-    const rawPricing = booking.pricing || ({} as PricingBreakdown);
+    const rawPricing =
+      booking.pricing && typeof booking.pricing === 'object' && !Array.isArray(booking.pricing)
+        ? booking.pricing
+        : ({} as PricingBreakdown);
     let repeatDiscount = Number(rawPricing.repeatClientDiscount || 0);
     if (booking.isRepeatClient && (!repeatDiscount || repeatDiscount <= 0)) {
       const base = Number(rawPricing.baseRate || 0);
@@ -442,12 +677,15 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     const resend = new Resend(apiKey);
     const emailHtml = generateBookingEmailHtml(booking);
+    const sitterSubject = sanitizeHeaderText(
+      `New Sit Request from ${booking.name} (${booking.location || 'Location'})`,
+    );
 
     // 1. Send detailed notification alert to the sitter
     const { data, error } = await resend.emails.send({
       from: sender,
       to: recipient,
-      subject: `New Sit Request from ${booking.name || 'Client'} (${booking.location || 'Location'})`,
+      subject: sitterSubject,
       html: emailHtml,
       replyTo: booking.email || recipient,
     });
@@ -466,19 +704,27 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (booking.email && typeof booking.email === 'string' && booking.email.includes('@')) {
       try {
         const clientEmailHtml = generateBookingConfirmationEmailHtml(booking);
-        const clientFirstName = booking.name ? booking.name.trim().split(' ')[0] : '';
-        const clientSubject = booking.startDate
-          ? `Thank You for Your Request${clientFirstName ? `, ${clientFirstName}` : ''}! (${formatHumanDate(booking.startDate)})`
-          : `Thank You for Your Request${clientFirstName ? `, ${clientFirstName}` : ''}!`;
+        const clientFirstName = sanitizeHeaderText(
+          booking.name ? booking.name.trim().split(/\s+/)[0] : '',
+        );
+        const clientSubject = sanitizeHeaderText(
+          booking.startDate
+            ? `Thank You for Your Request${clientFirstName ? `, ${clientFirstName}` : ''}! (${formatHumanDate(booking.startDate)})`
+            : `Thank You for Your Request${clientFirstName ? `, ${clientFirstName}` : ''}!`,
+        );
 
-        await resend.emails.send({
+        const { error: clientError } = await resend.emails.send({
           from: sender,
           to: booking.email.trim(),
           subject: clientSubject,
           html: clientEmailHtml,
           replyTo: recipient,
         });
-        clientConfirmationSent = true;
+        if (!clientError) {
+          clientConfirmationSent = true;
+        } else {
+          console.warn('Client confirmation email warning:', clientError);
+        }
       } catch (clientEmailErr) {
         console.error('Failed to send confirmation email to client:', clientEmailErr);
       }
@@ -488,16 +734,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       success: true,
       message: 'Booking request captured and email alert sent successfully.',
       bookingId: Math.random().toString(36).substring(2, 9),
+      emailConfigured: true,
+      sitterEmailSent: true,
       resendData: data,
       clientConfirmationSent,
     });
   } catch (error: unknown) {
     console.error('Serverless function exception in /api/submit-booking:', error);
-    const errorMessage = error instanceof Error ? error.message : String(error);
     return res.status(500).json({
       success: false,
-      message: 'Serverless function execution error.',
-      error: errorMessage,
+      message:
+        'Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
     });
   }
 }

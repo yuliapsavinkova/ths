@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { TESTIMONIALS, REVIEWS_LINK } from '../data';
+import { TESTIMONIALS } from '../data';
 import { Star, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCarousel } from '../utils/carouselUtils';
 import { PawIcon } from './Icons';

@@ -63,7 +63,7 @@ export const BASE_PRICE_BY_NIGHT: Record<number, number> = {
 };
 
 /** Beyond 30 nights, rate continues based on the $999/month daily rate (~$33.30/night) */
-export const RATE_PER_NIGHT_AFTER_30 = 33;
+export const RATE_PER_NIGHT_AFTER_30 = BASE_PRICE_BY_NIGHT[30] / 30;
 
 /**
  * Pure mathematical calculation engine for booking pricing.
@@ -86,7 +86,7 @@ export function calculateBookingPricing({
   const baseRate =
     safeDuration <= 30
       ? (BASE_PRICE_BY_NIGHT[safeDuration] ?? 99)
-      : (BASE_PRICE_BY_NIGHT[30] + Math.round((safeDuration - 30) * (BASE_PRICE_BY_NIGHT[30] / 30)));
+      : BASE_PRICE_BY_NIGHT[30] + Math.round((safeDuration - 30) * RATE_PER_NIGHT_AFTER_30);
 
   // 2. Base rate includes 1 pet of any kind free (deducted from highest priority type)
   let chargeableDogs = Math.max(0, dogCount);

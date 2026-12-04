@@ -9,9 +9,18 @@ import ReferralPerkCard from './ReferralPerkCard';
 interface BookingConfirmationProps {
   booking: BookingRequest;
   onReset: () => void;
+  panelRef?: React.RefObject<HTMLDivElement | null>;
+  clientConfirmationSent?: boolean;
+  emailConfigured?: boolean;
 }
 
-export function BookingConfirmation({ booking, onReset }: BookingConfirmationProps) {
+export function BookingConfirmation({
+  booking,
+  onReset,
+  panelRef,
+  clientConfirmationSent = true,
+  emailConfigured = true,
+}: BookingConfirmationProps) {
   const clientFirstName = booking.name ? booking.name.trim().split(' ')[0] : 'there';
   const petTypeLabel = formatPetTypeLabel(booking);
   const durationStr = formatBookingDuration(booking);
@@ -25,8 +34,21 @@ export function BookingConfirmation({ booking, onReset }: BookingConfirmationPro
   const startHuman = booking.startDate ? formatHumanDate(booking.startDate) : '';
   const endHuman = booking.endDate ? formatHumanDate(booking.endDate) : '';
 
+  const confirmationSubtitle =
+    emailConfigured === false
+      ? `Thank you, ${clientFirstName}! Your booking request has been saved in local preview mode (email notifications are not configured in this environment).`
+      : clientConfirmationSent === false
+        ? `Thank you, ${clientFirstName}! Your booking request has been received, though a confirmation email could not be delivered to ${booking.email}. Please double-check your email or reach out at sitterjourney@gmail.com if needed.`
+        : `Thank you, ${clientFirstName}! Your booking request has been received. A confirmation copy has been sent to your email.`;
+
   return (
-    <div className="bms-success-panel" role="region" aria-label="Booking Request Confirmation">
+    <div
+      ref={panelRef}
+      tabIndex={-1}
+      className="bms-success-panel"
+      role="region"
+      aria-label="Booking Request Confirmation"
+    >
       {/* Success Icon */}
       <div className="bms-success-circle">
         <Check size={32} />
@@ -34,13 +56,12 @@ export function BookingConfirmation({ booking, onReset }: BookingConfirmationPro
 
       {/* Header & Warm Intro Pledge */}
       <h4 className="bms-success-title">Thank You for Your Request!</h4>
-      <p className="bms-success-subtitle">
-        Thank you, {clientFirstName}! Your booking request has been received. A confirmation copy has been sent to your email.
-      </p>
+      <p className="bms-success-subtitle">{confirmationSubtitle}</p>
 
       {/* What Happens Next Note - right under intro subtitle matching email */}
       <div className="bms-confirmation-next-steps">
-        🕒 <strong>What happens next:</strong> I will review my calendar and reach out to you directly within 24 hours to confirm availability and coordinate details.
+        🕒 <strong>What happens next:</strong> I will review your trip details and reach out to you
+        directly within 24 hours to connect and coordinate next steps.
       </div>
 
       {/* Standardized Cards Container */}

@@ -257,16 +257,48 @@
 }
 
 /* Error message */
+.feedback-status-error {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-status-error);
+  font-weight: var(--font-weight-medium);
+}
+
 .feedback-error-banner {
   padding: var(--spacing-sm) var(--spacing-md);
   background-color: var(--color-status-error-bg);
   border: 1px solid var(--color-status-error-border);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
   color: var(--color-status-error);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  line-height: 1.45;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--spacing-xs);
+  text-align: left;
+}
+
+.feedback-error-banner-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.feedback-error-banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.feedback-error-banner-text,
+.feedback-error-banner-fallback {
+  margin: 0;
+}
+
+.feedback-error-fallback-link {
+  color: var(--color-status-error);
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
 }
 
 /* Footer / Actions */

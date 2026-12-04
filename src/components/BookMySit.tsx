@@ -15,7 +15,6 @@ import { calculateBookingPricing, PricingBreakdown } from '../utils/pricingUtils
 import { BookingRequest } from '../types';
 import {
   Calendar,
-  Heart,
   Plus,
   Minus,
   User,
@@ -23,11 +22,8 @@ import {
   Phone,
   MapPin,
   MessageSquare,
-  Users,
-  Tag,
-  Gift,
-  Sparkles,
   Info,
+  AlertCircle,
 } from 'lucide-react';
 
 interface MilestonePreset {
@@ -113,10 +109,16 @@ export default function BookMySit({
   const [location, setLocation] = useState<string>('');
   const [isRepeatClient, setIsRepeatClient] = useState<boolean>(false);
   const [notes, setNotes] = useState<string>('');
+  const [hpTrap, setHpTrap] = useState<string>('');
 
   // ─── SYSTEM STATUS ───
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [confirmationMeta, setConfirmationMeta] = useState<{
+    clientConfirmationSent?: boolean;
+    emailConfigured?: boolean;
+  }>({});
   const [submittedBooking, setSubmittedBooking] = useState<BookingRequest | null>(null);
 
   // DOM Refs for smooth viewport alignment across mobile / iOS Safari
@@ -277,20 +279,6 @@ export default function BookMySit({
     setDuration(Math.max(1, nightsCount));
   };
 
-  const isPresetActive = (item: MilestonePreset) => {
-    if (item.months === 1) {
-      if (startDate && endDate) {
-        const exactOneMonthEnd = calculateEndDateWithMonths(startDate, 1);
-        if (endDate === exactOneMonthEnd) return true;
-      }
-      return duration >= 28 && duration <= 31;
-    }
-    if (item.days === 7) {
-      return duration === 7;
-    }
-    return duration === item.days;
-  };
-
   // Listen for milestone selections from hero rate badge circle
   useEffect(() => {
     const handleMilestoneEvent = (e: Event) => {
@@ -354,7 +342,10 @@ export default function BookMySit({
     setLocation('');
     setIsRepeatClient(false);
     setNotes('');
+    setHpTrap('');
     setSubmittedBooking(null);
+    setSubmitError(null);
+    setConfirmationMeta({});
     setIsSuccess(false);
 
     // Scroll to the start of the form immediately and after DOM expansion
@@ -364,9 +355,12 @@ export default function BookMySit({
     }, 60);
   };
 
+  const trimmedEmail = email.trim();
+  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+
   const isFormValid =
     name.trim().length > 0 &&
-    email.trim().length > 0 &&
+    isEmailValid &&
     duration >= 1 &&
     Boolean(startDate) &&
     Boolean(endDate) &&
@@ -410,27 +404,54 @@ export default function BookMySit({
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!name.trim()) {
+      setSubmitError('Please enter your name before submitting.');
+      return;
+    }
+
+    if (!isEmailValid) {
+      setSubmitError('Please enter a valid email address so I can follow up with you.');
+      return;
+    }
+
     if (!isFormValid) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
 
     const bookingPayload = getCurrentBookingData();
-    setSubmittedBooking(bookingPayload);
 
     try {
       const response = await fetch('/api/submit-booking', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...bookingPayload, source: 'bookmysit_v2' }),
+        body: JSON.stringify({ ...bookingPayload, hpTrap, source: 'bookmysit_v2' }),
       });
-      if (response.ok) {
-        setIsSuccess(true);
-      } else {
-        setIsSuccess(true); // fall-back
+
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok || !data || data.success === false) {
+        throw new Error(
+          data?.message ||
+            'Unable to submit your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
+        );
       }
-    } catch (err) {
-      console.error(err);
-      setIsSuccess(true); // fall-back
+
+      setSubmittedBooking(bookingPayload);
+      setConfirmationMeta({
+        clientConfirmationSent: data.clientConfirmationSent,
+        emailConfigured: data.emailConfigured,
+      });
+      setIsSuccess(true);
+    } catch (err: unknown) {
+      console.error('Booking submit error:', err);
+      const msg =
+        err instanceof Error
+          ? err.message
+          : 'Unable to submit your booking request right now. Please try again or email sitterjourney@gmail.com directly.';
+      setSubmitError(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -454,9 +475,27 @@ export default function BookMySit({
         <BookingConfirmation
           booking={submittedBooking || getCurrentBookingData()}
           onReset={handleReset}
+          panelRef={successPanelRef}
+          clientConfirmationSent={confirmationMeta.clientConfirmationSent}
+          emailConfigured={confirmationMeta.emailConfigured}
         />
       ) : (
         <form onSubmit={handleSubmit} className="bms-form">
+          <div className="hp-field" aria-hidden="true">
+            <label htmlFor="bms-hp-x9">Leave this field empty</label>
+            <input
+              id="bms-hp-x9"
+              name="hp_x9_confirm"
+              type="text"
+              value={hpTrap}
+              onChange={(e) => setHpTrap(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              data-1p-ignore="true"
+              data-lpignore="true"
+              data-bwignore="true"
+            />
+          </div>
           <div className="bms-form-flex-container">
             <div className="bms-flex-col bms-col-left">
               {/* STEP 1: DATES & STAY LENGTH */}
@@ -920,6 +959,30 @@ export default function BookMySit({
                     </div>
                   </div>
 
+                  {/* Submission Error Banner */}
+                  {submitError && (
+                    <div className="bms-error-banner" id="bms-submit-error-alert" role="alert">
+                      <AlertCircle
+                        size={16}
+                        className="bms-error-banner-icon"
+                        aria-hidden="true"
+                      />
+                      <div className="bms-error-banner-content">
+                        <p className="bms-error-banner-text">{submitError}</p>
+                        <p className="bms-error-banner-fallback">
+                          You can also email me directly at{' '}
+                          <a
+                            href="mailto:sitterjourney@gmail.com"
+                            className="bms-error-fallback-link"
+                          >
+                            sitterjourney@gmail.com
+                          </a>
+                          .
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   {/* CTA submit button */}
                   <button
                     type="submit"
@@ -935,9 +998,13 @@ export default function BookMySit({
 
                   {/* Status note bar under button */}
                   <div className="bms-cta-status-bar">
-                    {!isFormValid ? (
+                    {!name.trim() || !trimmedEmail ? (
                       <span className="bms-status-hint bms-status-pending">
                         * Please enter your name &amp; email
+                      </span>
+                    ) : !isEmailValid ? (
+                      <span className="bms-status-hint bms-status-error">
+                        * Please enter a valid email address
                       </span>
                     ) : (
                       <span className="bms-status-hint bms-status-ready">

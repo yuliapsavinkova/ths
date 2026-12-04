@@ -15,17 +15,26 @@ interface NewsletterSubscriptionProps {
   className?: string;
 }
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
   variant = 'card',
   className = '',
 }) => {
   const [email, setEmail] = useState<string>('');
+  const [hpTrap, setHpTrap] = useState<string>('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [emailConfigured, setEmailConfigured] = useState<boolean>(true);
 
   const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email) return;
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+      setStatus('error');
+      setErrorMessage('Please provide a valid email address.');
+      return;
+    }
 
     setStatus('loading');
     setErrorMessage('');
@@ -36,17 +45,19 @@ export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email: trimmedEmail, hpTrap }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (response.ok && data.success) {
+      if (response.ok && data && data.success !== false) {
+        setEmailConfigured(data.emailConfigured !== false);
         setStatus('success');
         setEmail('');
+        setHpTrap('');
       } else {
         setStatus('error');
-        setErrorMessage(data.message || 'Something went wrong. Please try again.');
+        setErrorMessage(data?.message || 'Something went wrong. Please try again.');
       }
     } catch (error: unknown) {
       console.error('Subscription error:', error);
@@ -94,7 +105,9 @@ export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
               <span className="newsletter-success-title-text">Successfully subscribed!</span>
             </div>
             <p className="hero-newsletter-success-text" id="newsletter-success-desc">
-              ✓ You'll receive my updates and availability.
+              {emailConfigured
+                ? "✓ You'll receive my updates and availability."
+                : '✓ Your email was saved in local preview mode (email notifications are not configured).'}
             </p>
           </motion.div>
         ) : (
@@ -107,6 +120,21 @@ export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
             className="newsletter-form-container"
           >
             <form onSubmit={handleSubscribe} className="hero-newsletter-form" id="newsletter-form-el">
+              <div className="hp-field" aria-hidden="true">
+                <label htmlFor="newsletter-hp-x9">Leave this field empty</label>
+                <input
+                  id="newsletter-hp-x9"
+                  name="hp_x9_confirm"
+                  type="text"
+                  value={hpTrap}
+                  onChange={(e) => setHpTrap(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                />
+              </div>
               <label htmlFor="newsletter-email-input" className="sr-only">
                 Email address for availability updates
               </label>

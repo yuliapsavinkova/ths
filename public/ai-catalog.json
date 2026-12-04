@@ -36,10 +36,10 @@
       "displayName": "House & Pet Sitting Booking Service",
       "type": "application/agent-card+json",
       "url": "https://yulia.sitterjourney.com/agent-card.json",
-      "description": "Agent card and service interface for programmatic booking inquiry submissions, date availability, and client communication.",
+      "description": "Agent card and service interface for programmatic booking inquiry submissions and client communication.",
       "representativeQueries": [
         "book live in house sitter California",
-        "check extended stay house sitting availability",
+        "request extended stay house sitting quotes",
         "submit pet sitting inquiry Los Gatos"
       ]
     }

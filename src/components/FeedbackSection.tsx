@@ -10,17 +10,32 @@ import {
 import { PawIcon } from './Icons';
 import { PawWatermark } from './PawWatermark';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 export const FeedbackSection: React.FC = () => {
   const [message, setMessage] = useState<string>('');
   const [email, setEmail] = useState<string>('');
+  const [hpTrap, setHpTrap] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [confirmationMeta, setConfirmationMeta] = useState<{
+    emailConfigured?: boolean;
+    emailSent?: boolean;
+  }>({});
+
+  const trimmedEmail = email.trim();
+  const isEmailInvalid = Boolean(trimmedEmail && !EMAIL_REGEX.test(trimmedEmail));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!message.trim()) {
       setErrorMessage('Please type your feedback before sending.');
+      return;
+    }
+
+    if (isEmailInvalid) {
+      setErrorMessage('Please provide a valid email address or leave the field blank.');
       return;
     }
 
@@ -35,20 +50,26 @@ export const FeedbackSection: React.FC = () => {
         },
         body: JSON.stringify({
           message: message.trim(),
-          email: email.trim() || undefined,
+          email: trimmedEmail || undefined,
+          hpTrap,
         }),
       });
 
       const data = await response.json().catch(() => null);
 
-      if (!response.ok || (data && data.success === false)) {
+      if (!response.ok || !data || data.success === false) {
         throw new Error(data?.message || 'Failed to submit feedback. Please try again.');
       }
 
+      setConfirmationMeta({
+        emailConfigured: data.emailConfigured,
+        emailSent: data.emailSent,
+      });
       setIsSuccess(true);
     } catch (err: unknown) {
       console.error('Feedback submit error:', err);
-      const msg = err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.';
+      const msg =
+        err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.';
       setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
@@ -58,21 +79,30 @@ export const FeedbackSection: React.FC = () => {
   const handleReset = () => {
     setMessage('');
     setEmail('');
+    setHpTrap('');
     setIsSuccess(false);
     setErrorMessage(null);
+    setConfirmationMeta({});
   };
 
+  const successDescription =
+    confirmationMeta.emailConfigured === false
+      ? 'Your feedback has been saved in local preview mode (email notifications are not configured in this environment).'
+      : 'Your message has been sent directly to my inbox.';
+
   return (
-    <section id="feedback-section" className="feedback-section" aria-labelledby="feedback-section-title">
+    <section
+      id="feedback-section"
+      className="feedback-section"
+      aria-labelledby="feedback-section-title"
+    >
       {/* Ambient background glows and decorative watermarks */}
       <div className="feedback-bg-glow" aria-hidden="true" />
       <PawWatermark position="left" size={160} />
       <PawWatermark position="right" size={190} />
 
       <div className="feedback-container" id="feedback-container-wrap">
-        
         <div className="feedback-card" id="feedback-main-card">
-          
           {/* Header */}
           <div className="feedback-header" id="feedback-header-box">
             <span className="feedback-badge" id="feedback-badge-tag">
@@ -87,7 +117,12 @@ export const FeedbackSection: React.FC = () => {
           </div>
 
           {isSuccess ? (
-            <div className="feedback-success-box" id="feedback-success-state" role="status" aria-live="polite">
+            <div
+              className="feedback-success-box"
+              id="feedback-success-state"
+              role="status"
+              aria-live="polite"
+            >
               <div className="feedback-success-icon" id="feedback-success-icon-el">
                 <Check size={28} />
               </div>
@@ -95,11 +130,11 @@ export const FeedbackSection: React.FC = () => {
                 Thank You for Your Feedback!
               </h3>
               <p className="feedback-success-desc" id="feedback-success-message">
-                Your message has been sent directly to my inbox.
+                {successDescription}
               </p>
-              <button 
-                type="button" 
-                className="feedback-reset-btn" 
+              <button
+                type="button"
+                className="feedback-reset-btn"
                 id="feedback-reset-action-btn"
                 onClick={handleReset}
               >
@@ -107,11 +142,34 @@ export const FeedbackSection: React.FC = () => {
               </button>
             </div>
           ) : (
-            <form className="feedback-form" id="feedback-submission-form" onSubmit={handleSubmit} noValidate>
-              
+            <form
+              className="feedback-form"
+              id="feedback-submission-form"
+              onSubmit={handleSubmit}
+              noValidate
+            >
+              <div className="hp-field" aria-hidden="true">
+                <label htmlFor="feedback-hp-x9">Leave this field empty</label>
+                <input
+                  id="feedback-hp-x9"
+                  name="hp_x9_confirm"
+                  type="text"
+                  value={hpTrap}
+                  onChange={(e) => setHpTrap(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  data-1p-ignore="true"
+                  data-lpignore="true"
+                  data-bwignore="true"
+                />
+              </div>
               {/* Optional Email field */}
               <div className="feedback-field" id="feedback-email-field-box">
-                <label htmlFor="feedback-email-input" className="feedback-label" id="feedback-email-label">
+                <label
+                  htmlFor="feedback-email-input"
+                  className="feedback-label"
+                  id="feedback-email-label"
+                >
                   <Mail size={12} /> Email (optional)
                 </label>
                 <input
@@ -120,11 +178,21 @@ export const FeedbackSection: React.FC = () => {
                   className="feedback-input"
                   placeholder="e.g. john@mail.com"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
                   maxLength={150}
                   autoComplete="email"
                   aria-label="Email (optional)"
+                  aria-invalid={isEmailInvalid}
+                  aria-describedby={isEmailInvalid ? 'feedback-email-error' : undefined}
                 />
+                {isEmailInvalid && (
+                  <p className="feedback-status-error" id="feedback-email-error">
+                    Please enter a valid email address or leave this field blank.
+                  </p>
+                )}
               </div>
 
               {/* Message field */}
@@ -138,7 +206,10 @@ export const FeedbackSection: React.FC = () => {
                   placeholder="Your questions, thoughts, ideas, or suggestions..."
                   aria-label="Your questions, thoughts, ideas, or suggestions..."
                   value={message}
-                  onChange={(e) => setMessage(e.target.value)}
+                  onChange={(e) => {
+                    setMessage(e.target.value);
+                    if (errorMessage) setErrorMessage(null);
+                  }}
                   maxLength={3000}
                   rows={4}
                   required
@@ -148,8 +219,20 @@ export const FeedbackSection: React.FC = () => {
               {/* Error banner if any */}
               {errorMessage && (
                 <div className="feedback-error-banner" id="feedback-error-alert" role="alert">
-                  <AlertCircle size={16} />
-                  <span>{errorMessage}</span>
+                  <AlertCircle size={16} className="feedback-error-banner-icon" />
+                  <div className="feedback-error-banner-content">
+                    <p className="feedback-error-banner-text">{errorMessage}</p>
+                    <p className="feedback-error-banner-fallback">
+                      If the issue persists, you can email me directly at{' '}
+                      <a
+                        href="mailto:sitterjourney@gmail.com?subject=Website%20Feedback"
+                        className="feedback-error-fallback-link"
+                      >
+                        sitterjourney@gmail.com
+                      </a>
+                      .
+                    </p>
+                  </div>
                 </div>
               )}
 
@@ -174,12 +257,9 @@ export const FeedbackSection: React.FC = () => {
                   )}
                 </button>
               </div>
-
             </form>
           )}
-
         </div>
-
       </div>
     </section>
   );

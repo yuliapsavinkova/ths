@@ -9,8 +9,9 @@ import { handleFeedbackSubmit } from './server/routes/feedback.ts';
 dotenv.config();
 
 const app = express();
+app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
-const PORT = process.env.PORT ? parseInt(process.env.PORT) : 3000;
+const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 
 // ----------------------------------------------------

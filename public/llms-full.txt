@@ -26,13 +26,25 @@ Yulia is a professional live-in house and pet sitter specializing in long-term a
    - Plant-only sits and vacant home stewardship for travel without pets.
 
 ## Pricing Structure (USD)
-- **Focus**: Long-term and extended stays
-- **Extended Stay (14 days)**: $599 total (~$42.79/day)
-- **Extended Stay (30 days)**: $999 total (~$33.30/day)
-- **Multi-Month Extended Stays (60+ days)**: 10% discount on the entire booking duration
-- **Add-On Options**:
-  - High-Energy Pet Care: +$15/day
-  - Garden & Sensitive Landscaping Management: +$10/day
+- **Focus**: Long-term and extended stays (home-only / plant care or up to 4 pets)
+- **Base Rates (includes 1st pet free)**:
+  - **1 Night**: $99 base
+  - **1 Week (7 Nights)**: $299 base (~$42.71/night)
+  - **2 Weeks (14 Nights)**: $598 base (~$42.71/night)
+  - **3 Weeks (21 Nights)**: $897 base (~$42.71/night)
+  - **1 Month (30 Nights)**: $999 base (~$33.30/night)
+  - **Beyond 30 Nights**: Pro-rated at ~$33.30/night ($999/30)
+- **Additional Pet Surcharges** (4 pets max; 1st pet of any kind included in base rate):
+  - Additional Dog: +$10/night
+  - Additional Cat or Other Pet: +$5/night
+- **Specialized Care Add-Ons** (when applicable; final rates confirmed during intro call):
+  - High-Energy or Reactive Dogs: +$2.50/night
+  - Specialized Medical Needs: +$2.50/night
+  - Garden Management: +$2.50/night
+- **Discounts & Referral Perk**:
+  - **Repeat Client Discount**: 10% off the entire estimated booking subtotal
+  - **Friend & Neighbor Referral Perk**: Complimentary next sit when a referred friend or neighbor completes a booked stay
+- **Estimate Policy**: Website calculator figures are estimates; final rates and arrangements are confirmed during the introductory video consultation.
 
 ## Geographic Coverage
 - **Primary Service Areas**: California, Los Altos, Los Gatos, Monte Sereno, Mountain View, San Francisco, San Jose, San Mateo, Santa Cruz, Saratoga, and Sunnyvale.

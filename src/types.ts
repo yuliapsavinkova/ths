@@ -1,10 +1,3 @@
-export interface Message {
-  id: string;
-  sender: 'user' | 'assistant';
-  text: string;
-  timestamp: string;
-}
-
 export interface PricingBreakdown {
   baseRate: number;
   petSurcharge: number;
@@ -47,14 +40,6 @@ export interface FeedbackPayload {
   name?: string;
   email?: string;
   rating?: string;
-}
-
-export interface MonthAvailability {
-  id: string;
-  monthName: string;
-  year: number;
-  status: 'available' | 'booked' | 'limited';
-  note?: string;
 }
 
 export interface Testimonial {
