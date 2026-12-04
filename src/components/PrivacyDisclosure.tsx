@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { ChevronDown, ShieldCheck, Info } from 'lucide-react';
 
 export type DisclosureType = 'booking' | 'newsletter' | 'trustedhousesitters' | 'custom';
@@ -62,38 +61,22 @@ export const PrivacyDisclosure: React.FC<PrivacyDisclosureProps> = ({
           aria-label={`${displayLabel} details`}
         >
           <IconComponent size={13} className="privacy-icon" aria-hidden="true" />
-          <span className="privacy-toggle-link">
-            {displayLabel}
-          </span>
-          <motion.span
-            animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-            className="inline-block"
-          >
-            <ChevronDown size={11} className="privacy-toggle-chevron" aria-hidden="true" />
-          </motion.span>
+          <span className="privacy-toggle-link">{displayLabel}</span>
+          <ChevronDown
+            size={11}
+            className={`privacy-toggle-chevron ${isOpen ? 'privacy-toggle-chevron-open' : ''}`}
+            aria-hidden="true"
+          />
         </button>
       </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <motion.div
-            initial={{ opacity: 0, height: 0, marginTop: 0 }}
-            animate={{ opacity: 1, height: 'auto', marginTop: 6 }}
-            exit={{ opacity: 0, height: 0, marginTop: 0 }}
-            transition={{ duration: 0.2, ease: 'easeInOut' }}
-            className="overflow-hidden"
-          >
-            <div className="privacy-box-content">
-              {displayContent}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div className={`privacy-collapse ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
+        <div className="privacy-collapse-inner">
+          <div className="privacy-box-content">{displayContent}</div>
+        </div>
+      </div>
     </div>
   );
 };
 
 export default PrivacyDisclosure;
-
-

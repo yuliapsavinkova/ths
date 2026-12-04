@@ -59,6 +59,8 @@ export const MapSection: React.FC = () => {
           <div>
             <img
               src="/images/map.webp"
+              srcSet="/images/map-sm.webp 600w, /images/map.webp 900w"
+              sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
               alt="Service areas map for Los Altos, Los Gatos, San Francisco, San Jose, Santa Cruz, and California"
               className="split-image map-split-image"
               width={600}

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
 import { FAQS } from '../data';
 import { PawIcon } from './Icons';
 import {
@@ -107,42 +106,37 @@ export default function FAQAccordion() {
               </button>
             </h3>
 
-            <AnimatePresence initial={false}>
-              {isOpen && (
-                <motion.div
-                  id={`faq-answer-${faq.id}`}
-                  role="region"
-                  aria-labelledby={`faq-trigger-${faq.id}`}
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  transition={{ duration: 0.25, ease: 'easeInOut' }}
-                  className="faq-collapse-body"
-                  itemScope 
-                  itemProp="acceptedAnswer" 
-                  itemType="https://schema.org/Answer"
-                >
-                  <div className="faq-answer-inner-text">
-                    <div className="faq-answer-content">
-                      <p itemProp="text">{faq.answer}</p>
-                      {faq.linkText && faq.linkUrl && (
-                        <div className="faq-link-wrapper">
-                          <a 
-                            href={faq.linkUrl} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="faq-custom-link"
-                            aria-label={`${faq.linkText} (opens in a new tab)`}
-                          >
-                            {faq.linkText}
-                          </a>
-                        </div>
-                      )}
-                    </div>
+            <div
+              id={`faq-answer-${faq.id}`}
+              role="region"
+              aria-labelledby={`faq-trigger-${faq.id}`}
+              aria-hidden={!isOpen}
+              className={`faq-collapse-body ${isOpen ? 'is-open' : ''}`}
+              itemScope
+              itemProp="acceptedAnswer"
+              itemType="https://schema.org/Answer"
+            >
+              <div className="faq-collapse-inner">
+                <div className="faq-answer-inner-text">
+                  <div className="faq-answer-content">
+                    <p itemProp="text">{faq.answer}</p>
+                    {faq.linkText && faq.linkUrl && (
+                      <div className="faq-link-wrapper">
+                        <a
+                          href={faq.linkUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="faq-custom-link"
+                          aria-label={`${faq.linkText} (opens in a new tab)`}
+                        >
+                          {faq.linkText}
+                        </a>
+                      </div>
+                    )}
                   </div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+                </div>
+              </div>
+            </div>
           </div>
         );
       })}

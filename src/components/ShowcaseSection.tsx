@@ -5,6 +5,7 @@ import { ShowcaseItem } from '../types';
 import { X, ChevronLeft, ChevronRight, ZoomIn, Play, Heart, Video } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { useCarousel } from '../utils/carouselUtils';
+import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export default function ShowcaseSection() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -191,9 +192,11 @@ export default function ShowcaseSection() {
                     <div className="showcase-card-media">
                       <img
                         src={item.imageUrl}
+                        srcSet={getResponsiveSrcSet(item.imageUrl)}
+                        sizes="(max-width: 640px) 320px, 360px"
                         alt={item.title}
                         width={360}
-                        height={270}
+                        height={240}
                         loading="lazy"
                         decoding="async"
                         className="showcase-card-img"

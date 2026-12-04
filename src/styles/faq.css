@@ -115,6 +115,20 @@
 }
 
 .faq-collapse-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows 0.25s ease-in-out,
+    opacity 0.25s ease-in-out;
+}
+
+.faq-collapse-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.faq-collapse-inner {
   overflow: hidden;
 }
 

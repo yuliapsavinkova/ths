@@ -281,13 +281,26 @@ export default function BookMySit({
 
   // Listen for milestone selections from hero rate badge circle
   useEffect(() => {
-    const handleMilestoneEvent = (e: Event) => {
-      const customEvent = e as CustomEvent<{ type?: 'week' | 'month'; days?: number }>;
-      if (customEvent.detail?.type === 'week' || customEvent.detail?.days === 7) {
+    const applyMilestoneDetail = (detail?: { type?: 'week' | 'month'; days?: number }) => {
+      if (detail?.type === 'week' || detail?.days === 7) {
         handleMilestoneSelect(MILESTONE_PRESETS[0]);
-      } else if (customEvent.detail?.type === 'month' || customEvent.detail?.days === 30) {
+      } else if (detail?.type === 'month' || detail?.days === 30) {
         handleMilestoneSelect(MILESTONE_PRESETS[1]);
       }
+    };
+
+    const win = window as Window & {
+      __bmsPendingMilestone?: { type?: 'week' | 'month'; days?: number };
+    };
+    if (win.__bmsPendingMilestone) {
+      applyMilestoneDetail(win.__bmsPendingMilestone);
+      delete win.__bmsPendingMilestone;
+    }
+
+    const handleMilestoneEvent = (e: Event) => {
+      const customEvent = e as CustomEvent<{ type?: 'week' | 'month'; days?: number }>;
+      delete win.__bmsPendingMilestone;
+      applyMilestoneDetail(customEvent.detail);
     };
     window.addEventListener('bms-select-milestone', handleMilestoneEvent);
     return () => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Heart, Home, Shield, Sparkles } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { SITTER_IMAGES } from '../data';
+import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const ServicesSection: React.FC = () => {
   return (
@@ -23,6 +24,8 @@ export const ServicesSection: React.FC = () => {
             <div className="app-card-image-wrapper services-card-image-wrapper">
               <img
                 src={SITTER_IMAGES.includedCards.dailyPetCare}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.dailyPetCare)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
                 alt="A happy pet enjoying daily walks and attention"
                 className="app-card-image services-card-image"
                 width={360}
@@ -68,6 +71,8 @@ export const ServicesSection: React.FC = () => {
             <div className="app-card-image-wrapper services-card-image-wrapper">
               <img
                 src={SITTER_IMAGES.includedCards.homePropertyCare}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.homePropertyCare)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
                 alt="Meticulously maintained clean home with pool/plants stewardship"
                 className="app-card-image services-card-image"
                 width={360}
@@ -113,6 +118,8 @@ export const ServicesSection: React.FC = () => {
             <div className="app-card-image-wrapper services-card-image-wrapper">
               <img
                 src={SITTER_IMAGES.includedCards.specializedCare}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.specializedCare)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
                 alt="Caring for a gentle senior pet with love and precision"
                 className="app-card-image services-card-image"
                 width={360}
@@ -158,6 +165,8 @@ export const ServicesSection: React.FC = () => {
             <div className="app-card-image-wrapper services-card-image-wrapper">
               <img
                 src={SITTER_IMAGES.includedCards.noPetsProbs}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.noPetsProbs)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
                 alt="A beautiful maintained yard/garden area representing empty home stewardship"
                 className="app-card-image services-card-image"
                 width={360}

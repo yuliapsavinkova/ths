@@ -6,24 +6,23 @@ import NewsletterSubscription from './NewsletterSubscription';
 // import { PawWatermark } from './PawWatermark';
 
 export const Hero: React.FC = () => {
-  const handleSelectWeek = () => {
+  const selectMilestone = (detail: { type: 'week' | 'month'; days: number }) => {
     const el = document.getElementById('booking-form-section');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     }
-    window.dispatchEvent(
-      new CustomEvent('bms-select-milestone', { detail: { type: 'week', days: 7 } }),
-    );
+    (
+      window as Window & { __bmsPendingMilestone?: { type: 'week' | 'month'; days: number } }
+    ).__bmsPendingMilestone = detail;
+    window.dispatchEvent(new CustomEvent('bms-select-milestone', { detail }));
+  };
+
+  const handleSelectWeek = () => {
+    selectMilestone({ type: 'week', days: 7 });
   };
 
   const handleSelectMonth = () => {
-    const el = document.getElementById('booking-form-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
-    window.dispatchEvent(
-      new CustomEvent('bms-select-milestone', { detail: { type: 'month', days: 30 } }),
-    );
+    selectMilestone({ type: 'month', days: 30 });
   };
 
   return (
@@ -88,8 +87,8 @@ export const Hero: React.FC = () => {
 
           <img
             src={SITTER_IMAGES.hero}
-            srcSet="/images/daisy-sm.webp 480w, /images/daisy.webp 960w"
-            sizes="(max-width: 640px) 310px, 480px"
+            srcSet="/images/daisy-sm.webp 540w, /images/daisy.webp 960w"
+            sizes="(max-width: 640px) 264px, (max-width: 1024px) 340px, 480px"
             alt="Yulia with a friendly dog"
             className="hero-image"
             width={480}

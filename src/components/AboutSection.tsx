@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PawIcon, ShieldIcon, CodeIcon, HomeIcon } from './Icons';
 import { SITTER_IMAGES, TESTIMONIALS } from '../data';
+import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const AboutSection: React.FC = () => {
   const coreReviews = TESTIMONIALS.filter((item) => item.core);
@@ -60,6 +61,8 @@ export const AboutSection: React.FC = () => {
             <div className="split-image-wrapper">
               <img
                 src={SITTER_IMAGES.advantageTrip}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.advantageTrip)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
                 alt="Happy dog resting comfortably on a living room sofa"
                 className="split-image"
                 width={400}
@@ -94,6 +97,8 @@ export const AboutSection: React.FC = () => {
             <div className="split-image-wrapper">
               <img
                 src={SITTER_IMAGES.ideaCards.whoIAm}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.ideaCards.whoIAm)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
                 alt="Remote work setup with a cozy pet companion"
                 className="split-image"
                 width={400}
@@ -131,6 +136,8 @@ export const AboutSection: React.FC = () => {
             <div className="split-image-wrapper">
               <img
                 src={SITTER_IMAGES.ideaCards.experienceTrust}
+                srcSet={getResponsiveSrcSet(SITTER_IMAGES.ideaCards.experienceTrust)}
+                sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
                 alt="A happy well-cared for pet showing trust"
                 className="split-image"
                 width={400}

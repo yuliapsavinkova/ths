@@ -1,65 +1,67 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 
-export function useCarousel(itemCount: number, resetDependency?: any) {
+export function useCarousel(itemCount: number, resetDependency?: unknown) {
   const containerRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
+  const rafIdRef = useRef<number | null>(null);
+  const stateRef = useRef({
+    canScroll: false,
+    isAtStart: true,
+    isAtEnd: itemCount <= 1,
+    progress: -1,
+  });
+
   const [scrollProgress, setScrollProgress] = useState(0);
   const [activeIndex, setActiveIndex] = useState(0);
   const [isAtStart, setIsAtStart] = useState(true);
-  const [isAtEnd, setIsAtEnd] = useState(false);
+  const [isAtEnd, setIsAtEnd] = useState(itemCount <= 1);
   const [canScroll, setCanScroll] = useState(false);
 
-  const handleScroll = useCallback(() => {
+  const measureAndSync = useCallback(() => {
     const el = containerRef.current;
     if (!el) return;
 
-    const maxScroll = el.scrollWidth - el.clientWidth;
-    const scrollable = maxScroll > 5;
-    setCanScroll(scrollable);
-
-    if (!scrollable) {
-      setScrollProgress(0);
-      if (progressBarRef.current) {
-        progressBarRef.current.style.left = '0px';
-      }
-      setActiveIndex(0);
-      setIsAtStart(true);
-      setIsAtEnd(true);
-      return;
-    }
-
+    // 1. Read-only geometric phase (no DOM writes before or between reads)
+    const scrollWidth = el.scrollWidth;
+    const clientWidth = el.clientWidth;
     const currentScroll = el.scrollLeft;
-    setIsAtStart(currentScroll <= 10);
-    setIsAtEnd(currentScroll >= maxScroll - 10);
 
-    const progress = Math.min(95, Math.max(0, (currentScroll / maxScroll) * 95));
-    setScrollProgress(progress);
-    if (progressBarRef.current) {
-      progressBarRef.current.style.left = `${progress}px`;
+    const maxScroll = scrollWidth - clientWidth;
+    const nextCanScroll = maxScroll > 5;
+    const nextIsAtStart = !nextCanScroll || currentScroll <= 10;
+    const nextIsAtEnd = !nextCanScroll || currentScroll >= maxScroll - 10;
+    const nextProgress = nextCanScroll
+      ? Math.min(95, Math.max(0, (currentScroll / maxScroll) * 95))
+      : 0;
+
+    // 2. Write-only compositor transform (never invalidates layout)
+    if (progressBarRef.current && Math.abs(stateRef.current.progress - nextProgress) > 0.25) {
+      progressBarRef.current.style.transform = `translate3d(${nextProgress.toFixed(1)}px, 0, 0)`;
+      stateRef.current.progress = nextProgress;
     }
 
-    const children = Array.from(el.children) as HTMLElement[];
-    if (children.length > 0) {
-      if (currentScroll <= 10) {
-        setActiveIndex(0);
-      } else if (currentScroll >= maxScroll - 10) {
-        setActiveIndex(children.length - 1);
-      } else {
-        const containerCenter = currentScroll + el.clientWidth / 2;
-        let closestIndex = 0;
-        let minDistance = Infinity;
-        children.forEach((child, index) => {
-          const childCenter = child.offsetLeft + child.clientWidth / 2;
-          const distance = Math.abs(childCenter - containerCenter);
-          if (distance < minDistance) {
-            minDistance = distance;
-            closestIndex = index;
-          }
-        });
-        setActiveIndex(closestIndex);
-      }
+    // 3. Only commit React state when boolean flags actually change
+    if (stateRef.current.canScroll !== nextCanScroll) {
+      stateRef.current.canScroll = nextCanScroll;
+      setCanScroll(nextCanScroll);
+    }
+    if (stateRef.current.isAtStart !== nextIsAtStart) {
+      stateRef.current.isAtStart = nextIsAtStart;
+      setIsAtStart(nextIsAtStart);
+    }
+    if (stateRef.current.isAtEnd !== nextIsAtEnd) {
+      stateRef.current.isAtEnd = nextIsAtEnd;
+      setIsAtEnd(nextIsAtEnd);
     }
   }, []);
+
+  const handleScroll = useCallback(() => {
+    if (rafIdRef.current !== null) return;
+    rafIdRef.current = window.requestAnimationFrame(() => {
+      rafIdRef.current = null;
+      measureAndSync();
+    });
+  }, [measureAndSync]);
 
   const scrollNext = useCallback(() => {
     const el = containerRef.current;
@@ -67,22 +69,16 @@ export function useCarousel(itemCount: number, resetDependency?: any) {
     const children = Array.from(el.children) as HTMLElement[];
     if (children.length === 0) return;
 
+    // Read all offsets before calling scrollTo
     const currentScroll = el.scrollLeft;
     const maxScroll = el.scrollWidth - el.clientWidth;
-    // Find first child whose offsetLeft is at least 30px past the current scroll position
-    const target = children.find(child => child.offsetLeft > currentScroll + 30);
+    const offsets = children.map((child) => child.offsetLeft);
+    const targetOffset = offsets.find((offset) => offset > currentScroll + 30);
 
-    if (target) {
-      el.scrollTo({
-        left: Math.min(target.offsetLeft, maxScroll),
-        behavior: 'smooth',
-      });
-    } else {
-      el.scrollTo({
-        left: maxScroll,
-        behavior: 'smooth',
-      });
-    }
+    el.scrollTo({
+      left: targetOffset !== undefined ? Math.min(targetOffset, maxScroll) : maxScroll,
+      behavior: 'smooth',
+    });
   }, []);
 
   const scrollPrev = useCallback(() => {
@@ -91,28 +87,27 @@ export function useCarousel(itemCount: number, resetDependency?: any) {
     const children = Array.from(el.children) as HTMLElement[];
     if (children.length === 0) return;
 
+    // Read all offsets before calling scrollTo
     const currentScroll = el.scrollLeft;
-    // Find children whose offsetLeft is at least 30px before current scroll position
-    const prevChildren = children.filter(child => child.offsetLeft < currentScroll - 30);
+    const offsets = children.map((child) => child.offsetLeft);
+    const prevOffsets = offsets.filter((offset) => offset < currentScroll - 30);
 
-    if (prevChildren.length > 0) {
-      const target = prevChildren[prevChildren.length - 1];
-      el.scrollTo({
-        left: Math.max(0, target.offsetLeft),
-        behavior: 'smooth',
-      });
-    } else {
-      el.scrollTo({
-        left: 0,
-        behavior: 'smooth',
-      });
-    }
+    el.scrollTo({
+      left: prevOffsets.length > 0 ? Math.max(0, prevOffsets[prevOffsets.length - 1]) : 0,
+      behavior: 'smooth',
+    });
   }, []);
 
   // Reset scroll on dependency change (e.g., category switch)
   useEffect(() => {
     if (resetDependency !== undefined && containerRef.current) {
       containerRef.current.scrollLeft = 0;
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = 'translate3d(0, 0, 0)';
+      }
+      stateRef.current.progress = 0;
+      stateRef.current.isAtStart = true;
+      stateRef.current.isAtEnd = itemCount <= 1;
       setScrollProgress(0);
       setActiveIndex(0);
       setIsAtStart(true);
@@ -122,35 +117,32 @@ export function useCarousel(itemCount: number, resetDependency?: any) {
 
   useEffect(() => {
     const el = containerRef.current;
-    if (el) {
-      el.addEventListener('scroll', handleScroll, { passive: true });
-      window.addEventListener('resize', handleScroll, { passive: true });
+    if (!el) return;
 
-      let resizeObserver: ResizeObserver | null = null;
-      if (typeof ResizeObserver !== 'undefined') {
-        resizeObserver = new ResizeObserver(() => {
-          handleScroll();
-        });
-        resizeObserver.observe(el);
-      }
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', handleScroll, { passive: true });
 
-      handleScroll();
-
-      const timer1 = setTimeout(handleScroll, 100);
-      const timer2 = setTimeout(handleScroll, 500);
-      const timer3 = setTimeout(handleScroll, 1000);
-
-      return () => {
-        el.removeEventListener('scroll', handleScroll);
-        window.removeEventListener('resize', handleScroll);
-        if (resizeObserver) {
-          resizeObserver.disconnect();
-        }
-        clearTimeout(timer1);
-        clearTimeout(timer2);
-        clearTimeout(timer3);
-      };
+    let resizeObserver: ResizeObserver | null = null;
+    if (typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(() => {
+        handleScroll();
+      });
+      resizeObserver.observe(el);
     }
+
+    handleScroll();
+
+    return () => {
+      el.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('resize', handleScroll);
+      if (resizeObserver) {
+        resizeObserver.disconnect();
+      }
+      if (rafIdRef.current !== null) {
+        window.cancelAnimationFrame(rafIdRef.current);
+        rafIdRef.current = null;
+      }
+    };
   }, [handleScroll, resetDependency, itemCount]);
 
   return {
@@ -166,4 +158,3 @@ export function useCarousel(itemCount: number, resetDependency?: any) {
     canScroll,
   };
 }
-

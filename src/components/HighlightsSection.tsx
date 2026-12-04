@@ -40,40 +40,67 @@ const StarFive: React.FC<StarFiveProps> = ({ size = 22, id, className }) => {
   );
 };
 
+interface HighlightsLayoutMetrics {
+  isMobile: boolean;
+  isTablet: boolean;
+  orbitRadius: number;
+}
+
+const getHighlightsLayoutMetrics = (): HighlightsLayoutMetrics => {
+  if (typeof window === 'undefined') {
+    return { isMobile: false, isTablet: false, orbitRadius: 185 };
+  }
+  const width = window.innerWidth;
+  const isMobile = width < 600;
+  const isTablet = width >= 600 && width < 900;
+
+  let orbitRadius = 185;
+  if (isMobile) {
+    const availableWidth = Math.min(width - 20, 390);
+    orbitRadius = Math.max(110, Math.round(availableWidth / 2 - 30));
+  } else if (isTablet) {
+    orbitRadius = 145;
+  }
+
+  return { isMobile, isTablet, orbitRadius };
+};
+
 export const HighlightsSection: React.FC = () => {
-  const [isMobile, setIsMobile] = useState(false);
-  const [isTablet, setIsTablet] = useState(false);
-  const [orbitRadius, setOrbitRadius] = useState(105);
+  const [layoutMetrics, setLayoutMetrics] = useState<HighlightsLayoutMetrics>(
+    getHighlightsLayoutMetrics,
+  );
+  const { isMobile, isTablet, orbitRadius } = layoutMetrics;
   const [stepCount, setStepCount] = useState(0);
   const [isAutoSpinning, setIsAutoSpinning] = useState(true);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
 
-  // Handle responsive resize checks and dynamic orbit radius
+  // Coalesce resize checks with rAF and skip state updates when metrics are unchanged
   useEffect(() => {
+    let rafId: number | null = null;
     const handleResize = () => {
-      const width = window.innerWidth;
-      const mobile = width < 600;
-      const tablet = width >= 600 && width < 900;
-      setIsMobile(mobile);
-      setIsTablet(tablet);
-
-      if (mobile) {
-        // Maximize circle width on mobile viewports so it spans full screen width
-        const availableWidth = Math.min(width - 20, 390);
-        const calculatedRadius = Math.round((availableWidth / 2) - 30);
-        setOrbitRadius(Math.max(110, calculatedRadius));
-      } else if (tablet) {
-        setOrbitRadius(145);
-      } else {
-        setOrbitRadius(185);
-      }
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(() => {
+        rafId = null;
+        const next = getHighlightsLayoutMetrics();
+        setLayoutMetrics((prev) =>
+          prev.isMobile === next.isMobile &&
+          prev.isTablet === next.isTablet &&
+          prev.orbitRadius === next.orbitRadius
+            ? prev
+            : next,
+        );
+      });
     };
 
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+    window.addEventListener('resize', handleResize, { passive: true });
+    return () => {
+      window.removeEventListener('resize', handleResize);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
   }, []);
 
   const iconSize = isMobile ? 20 : isTablet ? 22 : 24;

@@ -1,33 +1,30 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 
-// Import custom sections/components
+// Eager above-the-fold & core structural sections
 import Header from './components/Header';
 import Hero from './components/Hero';
 import AboutSection from './components/AboutSection';
 import ServicesSection from './components/ServicesSection';
 import MapSection from './components/MapSection';
-import HighlightsSection from './components/HighlightsSection';
-import TestimonialsCarousel from './components/TestimonialsCarousel';
-import ShowcaseSection from './components/ShowcaseSection';
-import FAQAccordion from './components/FAQAccordion';
-import BookMySit from './components/BookMySit';
-import FeedbackSection from './components/FeedbackSection';
 import Footer from './components/Footer';
+
+// Code-split below-the-fold interactive & media-heavy sections
+const HighlightsSection = lazy(() => import('./components/HighlightsSection'));
+const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel'));
+const ShowcaseSection = lazy(() => import('./components/ShowcaseSection'));
+const FAQAccordion = lazy(() => import('./components/FAQAccordion'));
+const BookMySit = lazy(() => import('./components/BookMySit'));
+const FeedbackSection = lazy(() => import('./components/FeedbackSection'));
 
 export default function App() {
   const [scrolled, setScrolled] = useState<boolean>(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 220) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
+      const nextScrolled = window.scrollY > 220;
+      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
     };
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    // Initial check
     handleScroll();
 
     return () => {
@@ -54,22 +51,34 @@ export default function App() {
         <MapSection />
 
         {/* ─── Highlights at a Glance Section ─────────────────────────────── */}
-        <HighlightsSection />
+        <Suspense fallback={<div id="highlights-section" />}>
+          <HighlightsSection />
+        </Suspense>
 
         {/* ─── Client Testimonials / Reviews Carousel ─────────────────────────────── */}
-        <TestimonialsCarousel />
+        <Suspense fallback={<section id="testimonials-section" aria-hidden="true" />}>
+          <TestimonialsCarousel />
+        </Suspense>
 
         {/* ─── Interactive Showcase Album Gallery Section ─────────────────────────── */}
-        <ShowcaseSection />
+        <Suspense fallback={<section id="showcase-album-section" aria-hidden="true" />}>
+          <ShowcaseSection />
+        </Suspense>
 
         {/* ─── Accordion FAQ Section ─────────────────────────────── */}
-        <FAQAccordion />
+        <Suspense fallback={<section id="faq-section" aria-hidden="true" />}>
+          <FAQAccordion />
+        </Suspense>
 
         {/* ─── Rates, Planning, and Booking Sections ─────────────────────────────── */}
-        <BookMySit />
+        <Suspense fallback={<section id="booking-form-section" aria-hidden="true" />}>
+          <BookMySit />
+        </Suspense>
 
         {/* ─── Visitor Thoughts & Feedback Section ─────────────────────────────── */}
-        <FeedbackSection />
+        <Suspense fallback={<section id="feedback-section" aria-hidden="true" />}>
+          <FeedbackSection />
+        </Suspense>
       </main>
 
       {/* ─── Footer Section ─────────────────────────────── */}

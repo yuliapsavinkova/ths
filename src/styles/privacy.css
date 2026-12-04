@@ -105,6 +105,31 @@
   transition: transform var(--transition-fast);
 }
 
+.privacy-toggle-chevron-open {
+  transform: rotate(180deg);
+}
+
+.privacy-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  transition:
+    grid-template-rows 0.2s ease-in-out,
+    opacity 0.2s ease-in-out,
+    margin-top 0.2s ease-in-out;
+}
+
+.privacy-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 6px;
+}
+
+.privacy-collapse-inner {
+  overflow: hidden;
+}
+
 .privacy-icon {
   flex-shrink: 0;
   opacity: var(--alpha-85);
