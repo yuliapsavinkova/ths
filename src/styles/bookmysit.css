@@ -1007,9 +1007,15 @@
 }
 
 .bms-error-fallback-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   color: var(--color-status-error);
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Submit CTA button */
@@ -1107,6 +1113,18 @@
   color: var(--color-text-secondary);
   line-height: 1.5;
   margin: 0;
+}
+
+.bms-confirmation-email-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: var(--color-brand-primary);
+  font-weight: var(--font-weight-semibold);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* UNIFIED CONFIRMATION CARDS */

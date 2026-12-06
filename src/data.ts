@@ -2,6 +2,7 @@ import { FaqItem, Testimonial, ShowcaseItem } from './types';
 
 export const CURRENT_YEAR = new Date().getFullYear();
 export const SITE_LINK = 'yulia.sitterjourney.com';
+export const CONTACT_EMAIL_PARTS = ['sitterjourney', 'gmail', 'com'] as const;
 export const PRIVACY_LINK = 'https://sitterjourney.com/privacy';
 export const DISCLOSURE_LINK = 'https://sitterjourney.com/disclosure';
 // export const TERMS_LINK = 'https://sitterjourney.com/terms';
@@ -127,7 +128,7 @@ export const FAQS: FaqItem[] = [
     id: 'faq1',
     question: 'Where do you sit?',
     answer:
-      'My primary service areas for live-in house and pet sitting include Los Altos, Los Gatos, Monte Sereno, Mountain View, San Francisco, San Jose, San Mateo, Santa Cruz, Saratoga, Sunnyvale, and across California. For longer stays, I serve clients throughout California and am open to select extended opportunities nationwide.',
+      'My primary service areas for live-in house and pet sitting include Los Altos, Los Gatos, Monte Sereno, Mountain View, San Francisco, San Jose, San Mateo, Santa Cruz, Saratoga, Sunnyvale, and across California. For longer stays, I serve clients throughout USA and am open to select extended opportunities nationwide.',
   },
   {
     id: 'faq2',

@@ -13,6 +13,10 @@ export default function ShowcaseSection() {
   const [likesCount, setLikesCount] = useState<Record<string, number>>({});
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const modalContentRef = useRef<HTMLDivElement>(null);
+  const closeModalBtnRef = useRef<HTMLButtonElement>(null);
+  const lastTriggerRef = useRef<HTMLElement | null>(null);
+  const wasModalOpenRef = useRef<boolean>(false);
 
   // Initialize likes from localStorage and SHOWCASE_ITEMS
   useEffect(() => {
@@ -106,13 +110,89 @@ export default function ShowcaseSection() {
     });
   };
 
-  // Handle keyboard arrow keys in modal
+  const openStoryModal = (index: number, triggerEl?: HTMLElement | null) => {
+    lastTriggerRef.current =
+      triggerEl ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+    setSelectedItemIndex(index);
+  };
+
+  const closeStoryModal = () => {
+    setSelectedItemIndex(null);
+  };
+
+  // Focus close button when modal opens and restore focus to trigger card on close
+  useEffect(() => {
+    const isOpen = selectedItemIndex !== null;
+    if (isOpen && !wasModalOpenRef.current) {
+      const rafId = window.requestAnimationFrame(() => {
+        closeModalBtnRef.current?.focus();
+      });
+      wasModalOpenRef.current = true;
+      return () => window.cancelAnimationFrame(rafId);
+    }
+
+    if (!isOpen && wasModalOpenRef.current) {
+      wasModalOpenRef.current = false;
+      const rafId = window.requestAnimationFrame(() => {
+        lastTriggerRef.current?.focus();
+      });
+      return () => window.cancelAnimationFrame(rafId);
+    }
+  }, [selectedItemIndex]);
+
+  // Handle keyboard navigation (Escape, Arrows) and trap Tab focus inside modal
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedItemIndex === null) return;
-      if (e.key === 'Escape') setSelectedItemIndex(null);
-      if (e.key === 'ArrowLeft') handlePrev();
-      if (e.key === 'ArrowRight') handleNext();
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeStoryModal();
+        return;
+      }
+      if (e.key === 'ArrowLeft') {
+        handlePrev();
+        return;
+      }
+      if (e.key === 'ArrowRight') {
+        handleNext();
+        return;
+      }
+      if (e.key === 'Tab' && modalContentRef.current) {
+        const focusableSelectors = [
+          'a[href]',
+          'button:not([disabled])',
+          'textarea:not([disabled])',
+          'input:not([disabled])',
+          'select:not([disabled])',
+          'video[controls]',
+          '[tabindex]:not([tabindex="-1"])',
+        ].join(', ');
+
+        const focusableElements = Array.from(
+          modalContentRef.current.querySelectorAll<HTMLElement>(focusableSelectors),
+        ).filter((el) => el.getClientRects().length > 0);
+
+        if (focusableElements.length === 0) {
+          e.preventDefault();
+          modalContentRef.current.focus();
+          return;
+        }
+
+        const firstEl = focusableElements[0];
+        const lastEl = focusableElements[focusableElements.length - 1];
+        const activeEl = document.activeElement as HTMLElement | null;
+        const isInsideModal = activeEl ? modalContentRef.current.contains(activeEl) : false;
+
+        if (e.shiftKey) {
+          if (!isInsideModal || activeEl === firstEl) {
+            e.preventDefault();
+            lastEl.focus();
+          }
+        } else if (!isInsideModal || activeEl === lastEl) {
+          e.preventDefault();
+          firstEl.focus();
+        }
+      }
     };
 
     window.addEventListener('keydown', handleKeyDown);
@@ -143,6 +223,7 @@ export default function ShowcaseSection() {
               {categories.map((cat) => (
                 <button
                   key={cat.value}
+                  type="button"
                   role="tab"
                   aria-selected={activeCategory === cat.value}
                   className={`app-pill-btn showcase-tab-btn ${activeCategory === cat.value ? 'active' : ''}`}
@@ -164,6 +245,7 @@ export default function ShowcaseSection() {
           <div className={`swipe-deck-inner-wrapper ${!canScroll ? 'no-scroll' : ''}`}>
             {/* Left Nav Button */}
             <button
+              type="button"
               className="carousel-nav-btn prev"
               onClick={scrollPrev}
               disabled={isAtStart || filteredItems.length === 0}
@@ -182,102 +264,126 @@ export default function ShowcaseSection() {
                 const likes = likesCount[item.id] ?? item.initialLikes;
 
                 return (
-                  <div
+                  <article
                     key={item.id}
                     className={`showcase-card ${item.category}`}
-                    onClick={() => setSelectedItemIndex(index)}
                     id={`showcase-card-${item.id}`}
                   >
-                    {/* Image container */}
-                    <div className="showcase-card-media">
-                      <img
-                        src={item.imageUrl}
-                        srcSet={getResponsiveSrcSet(item.imageUrl)}
-                        sizes="(max-width: 640px) 320px, 360px"
-                        alt={item.title}
-                        width={360}
-                        height={240}
-                        loading="lazy"
-                        decoding="async"
-                        className="showcase-card-img"
-                      />
+                    <button
+                      type="button"
+                      className="showcase-card-trigger"
+                      onClick={(e) => openStoryModal(index, e.currentTarget)}
+                      aria-label={`${item.videoUrl ? 'Watch video' : 'Read story'}: ${item.title} — ${item.petName}`}
+                    >
+                      {/* Image container */}
+                      <div className="showcase-card-media">
+                        <img
+                          src={item.imageUrl}
+                          srcSet={getResponsiveSrcSet(item.imageUrl)}
+                          sizes="(max-width: 640px) 320px, 360px"
+                          alt={item.title}
+                          width={360}
+                          height={240}
+                          loading="lazy"
+                          decoding="async"
+                          className="showcase-card-img"
+                        />
 
-                      {/* Centered Play Badge for Video cards */}
-                      {item.videoUrl && (
-                        <div className="showcase-card-video-badge" aria-hidden="true">
-                          <div className="showcase-card-play-btn">
-                            <Play
-                              size={22}
-                              className="showcase-card-play-icon"
-                              fill="currentColor"
-                            />
+                        {/* Centered Play Badge for Video cards */}
+                        {item.videoUrl && (
+                          <div className="showcase-card-video-badge" aria-hidden="true">
+                            <div className="showcase-card-play-btn">
+                              <Play
+                                size={22}
+                                className="showcase-card-play-icon"
+                                fill="currentColor"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Floating Zoom Indicator on Hover / Focus */}
+                        <div className="showcase-card-overlay" aria-hidden="true">
+                          <div className="showcase-zoom-indicator">
+                            {item.videoUrl ? (
+                              <>
+                                <Play
+                                  size={16}
+                                  className="showcase-zoom-icon showcase-zoom-icon-play"
+                                />
+                                <span className="showcase-zoom-label">Watch Video</span>
+                              </>
+                            ) : (
+                              <>
+                                <ZoomIn size={20} className="showcase-zoom-icon" />
+                                <span className="showcase-zoom-label">View Story</span>
+                              </>
+                            )}
                           </div>
                         </div>
-                      )}
+                      </div>
 
-                      {/* Floating Zoom Indicator on Hover */}
-                      <div className="showcase-card-overlay">
-                        <div className="showcase-zoom-indicator">
-                          {item.videoUrl ? (
-                            <>
-                              <Play
-                                size={16}
-                                className="showcase-zoom-icon showcase-zoom-icon-play"
-                              />
-                              <span className="showcase-zoom-label">Watch Video</span>
-                            </>
-                          ) : (
-                            <>
-                              <ZoomIn size={20} className="showcase-zoom-icon" />
-                              <span className="showcase-zoom-label">View Story</span>
-                            </>
-                          )}
+                      {/* Text Details */}
+                      <div className="showcase-card-details">
+                        <div className="showcase-card-header">
+                          <span className="showcase-card-location">
+                            {item.location} • {item.year}
+                          </span>
+                        </div>
+                        <h3 className="showcase-card-title">{item.title}</h3>
+                        <p className="showcase-card-pet-name">
+                          {item.category === 'videos' ? '🎥' : '🐾'} {item.petName}
+                        </p>
+                        <p className="showcase-card-excerpt">{item.description}</p>
+
+                        <div className="showcase-card-footer">
+                          <span className="showcase-card-action">Read story →</span>
                         </div>
                       </div>
+                    </button>
 
-                      {/* Likes & Category Badges */}
-                      <div className="showcase-card-badges">
-                        <span className="showcase-card-tag-pill">
-                          {item.category === 'videos' && <Video size={12} className="tag-icon" />}
-                          {item.category === 'dogs' && <span className="tag-emoji">🐶</span>}
-                          {item.category === 'cats' && <span className="tag-emoji">🐱</span>}
-                          <span className="tag-text">{item.category}</span>
-                        </span>
-                        <button
-                          className={`showcase-card-like-pill ${isLiked ? 'liked' : ''}`}
-                          onClick={(e) => handleLike(item.id, e)}
-                          title={isLiked ? 'Unlike' : 'Love this'}
-                        >
-                          <Heart size={13} fill={isLiked ? 'currentColor' : 'none'} />
-                          {/* <span>{likes}</span> */}
-                        </button>
-                      </div>
+                    {/* Floating Category & Like Badges (siblings to avoid nested buttons) */}
+                    <div className="showcase-card-badges">
+                      <span className="showcase-card-tag-pill">
+                        {item.category === 'videos' && (
+                          <Video size={12} className="tag-icon" aria-hidden="true" />
+                        )}
+                        {item.category === 'dogs' && (
+                          <span className="tag-emoji" aria-hidden="true">
+                            🐶
+                          </span>
+                        )}
+                        {item.category === 'cats' && (
+                          <span className="tag-emoji" aria-hidden="true">
+                            🐱
+                          </span>
+                        )}
+                        <span className="tag-text">{item.category}</span>
+                      </span>
+                      <button
+                        type="button"
+                        className={`showcase-card-like-pill ${isLiked ? 'liked' : ''}`}
+                        onClick={(e) => handleLike(item.id, e)}
+                        title={isLiked ? 'Unlike' : 'Love this'}
+                        aria-label={
+                          isLiked
+                            ? `Remove like from ${item.title}`
+                            : `Like ${item.title}`
+                        }
+                        aria-pressed={isLiked}
+                      >
+                        <Heart size={13} fill={isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
+                        {/* <span>{likes}</span> */}
+                      </button>
                     </div>
-
-                    {/* Text Details */}
-                    <div className="showcase-card-details">
-                      <div className="showcase-card-header">
-                        <span className="showcase-card-location">
-                          {item.location} • {item.year}
-                        </span>
-                      </div>
-                      <h3 className="showcase-card-title">{item.title}</h3>
-                      <p className="showcase-card-pet-name">
-                        {item.category === 'videos' ? '🎥' : '🐾'} {item.petName}
-                      </p>
-                      <p className="showcase-card-excerpt">{item.description}</p>
-
-                      <div className="showcase-card-footer">
-                        <span className="showcase-card-action">Read story →</span>
-                      </div>
-                    </div>
-                  </div>
+                  </article>
                 );
               })}
             </div>
 
             {/* Right Nav Button */}
             <button
+              type="button"
               className="carousel-nav-btn next"
               onClick={scrollNext}
               disabled={isAtEnd || filteredItems.length === 0}
@@ -322,12 +428,16 @@ export default function ShowcaseSection() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
               className="showcase-modal-backdrop"
-              onClick={() => setSelectedItemIndex(null)}
+              onClick={closeStoryModal}
               role="dialog"
               aria-modal="true"
+              aria-labelledby="showcase-modal-title"
+              aria-describedby="showcase-modal-description"
               id="showcase-modal-portal"
             >
               <motion.div
+                ref={modalContentRef}
+                tabIndex={-1}
                 initial={{ opacity: 0, scale: 0.95, y: 15 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.95, y: 15 }}
@@ -338,28 +448,46 @@ export default function ShowcaseSection() {
                 {/* Top Controls Bar: Category Badge (left) & Actions (Heart + Close) (right) */}
                 <div className="showcase-modal-top-bar">
                   <span className="showcase-modal-tag-pill">
-                    {activeItem.category === 'videos' && <Video size={16} className="tag-icon" />}
-                    {activeItem.category === 'dogs' && <span className="tag-emoji">🐶</span>}
-                    {activeItem.category === 'cats' && <span className="tag-emoji">🐱</span>}
+                    {activeItem.category === 'videos' && (
+                      <Video size={16} className="tag-icon" aria-hidden="true" />
+                    )}
+                    {activeItem.category === 'dogs' && (
+                      <span className="tag-emoji" aria-hidden="true">
+                        🐶
+                      </span>
+                    )}
+                    {activeItem.category === 'cats' && (
+                      <span className="tag-emoji" aria-hidden="true">
+                        🐱
+                      </span>
+                    )}
                     <span className="tag-text">{activeItem.category}</span>
                   </span>
 
                   <div className="showcase-modal-top-actions">
                     <button
+                      type="button"
                       className={`showcase-modal-action-btn showcase-modal-like-btn ${likedItems[activeItem.id] ? 'liked' : ''}`}
                       onClick={(e) => handleLike(activeItem.id, e)}
                       title={likedItems[activeItem.id] ? 'Unlike' : 'Love this'}
                       aria-label={likedItems[activeItem.id] ? 'Unlike' : 'Love this'}
+                      aria-pressed={Boolean(likedItems[activeItem.id])}
                     >
-                      <Heart size={16} fill={likedItems[activeItem.id] ? 'currentColor' : 'none'} />
+                      <Heart
+                        size={16}
+                        fill={likedItems[activeItem.id] ? 'currentColor' : 'none'}
+                        aria-hidden="true"
+                      />
                     </button>
 
                     <button
+                      ref={closeModalBtnRef}
+                      type="button"
                       className="showcase-modal-action-btn showcase-modal-close-btn"
-                      onClick={() => setSelectedItemIndex(null)}
+                      onClick={closeStoryModal}
                       aria-label="Close modal"
                     >
-                      <X size={16} />
+                      <X size={16} aria-hidden="true" />
                     </button>
                   </div>
                 </div>
@@ -382,15 +510,13 @@ export default function ShowcaseSection() {
                       >
                         <source src={activeItem.videoUrl} type="video/quicktime" />
                         <source src={activeItem.videoUrl} type="video/mp4" />
-                        {/* 
-                        <track 
-                          kind="captions" 
-                          src="/captions.vtt" 
-                          srcLang="en" 
-                          label="English captions" 
-                          default 
-                        /> 
-                        */}
+                        <track
+                          kind="captions"
+                          src="/captions.vtt"
+                          srcLang="en"
+                          label="English captions"
+                          default
+                        />
                         Your browser does not support playing this video.
                       </video>
                     ) : (
@@ -416,11 +542,13 @@ export default function ShowcaseSection() {
                       </div>
 
                       {/* Header Title */}
-                      <h3 className="showcase-modal-title">{activeItem.title}</h3>
+                      <h3 className="showcase-modal-title" id="showcase-modal-title">
+                        {activeItem.title}
+                      </h3>
 
                       {/* Pet Name directly under title (matching card hierarchy) */}
                       <p className="showcase-modal-pet-name">
-                        <span className="pet-icon">
+                        <span className="pet-icon" aria-hidden="true">
                           {activeItem.category === 'videos' ? '🎥' : '🐾'}
                         </span>
                         <span>{activeItem.petName}</span>
@@ -428,18 +556,21 @@ export default function ShowcaseSection() {
 
                       {/* Fully Expressive narrative description */}
                       <div className="showcase-modal-story-section">
-                        <p className="showcase-modal-description">{activeItem.description}</p>
+                        <p className="showcase-modal-description" id="showcase-modal-description">
+                          {activeItem.description}
+                        </p>
                       </div>
                     </div>
 
                     {/* Footer bar with Prev/Next navigation and pagination */}
                     <div className="showcase-modal-footer">
                       <button
+                        type="button"
                         className="showcase-modal-nav-link-btn"
                         onClick={handlePrev}
                         aria-label="Previous story"
                       >
-                        <ChevronLeft size={16} /> Prev
+                        <ChevronLeft size={16} aria-hidden="true" /> Prev
                       </button>
 
                       <div className="showcase-modal-pagination-number">
@@ -449,11 +580,12 @@ export default function ShowcaseSection() {
                       </div>
 
                       <button
+                        type="button"
                         className="showcase-modal-nav-link-btn"
                         onClick={handleNext}
                         aria-label="Next story"
                       >
-                        Next <ChevronRight size={16} />
+                        Next <ChevronRight size={16} aria-hidden="true" />
                       </button>
                     </div>
                   </div>

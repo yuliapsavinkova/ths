@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Yulia House & Pet Sitting Booking API",
-    "description": "Programmatic interface for booking live-in house and pet sitting services, newsletter subscriptions, and feedback.",
+    "description": "Programmatic interface for booking live-in house and pet sitting services across California and nationwide in the USA, newsletter subscriptions, and feedback.",
     "version": "1.0.0",
     "contact": {
       "name": "Yulia",
@@ -64,11 +64,12 @@
                   "dogCount": { "type": "integer" },
                   "catCount": { "type": "integer" },
                   "otherCount": { "type": "integer" },
-                  "seniorCare": { "type": "boolean" },
-                  "medication": { "type": "boolean" },
-                  "gardenCare": { "type": "boolean" },
+                  "hasSeniorPets": { "type": "boolean" },
+                  "hasMedications": { "type": "boolean" },
+                  "largeGarden": { "type": "boolean" },
                   "isRepeatClient": { "type": "boolean" },
-                  "notes": { "type": "string" }
+                  "notes": { "type": "string" },
+                  "pricing": { "type": "object" }
                 }
               }
             }

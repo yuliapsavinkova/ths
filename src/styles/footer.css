@@ -30,7 +30,8 @@
   list-style: none;
 }
 
-.footer a {
+.footer a,
+.footer .footer-link-trigger {
   color: inherit;
   transition:
     color var(--transition-fast),
@@ -39,11 +40,14 @@
 }
 
 .footer a:hover,
-.footer a:focus-visible {
+.footer a:focus-visible,
+.footer .footer-link-trigger:hover,
+.footer .footer-link-trigger:focus-visible {
   color: var(--color-brand-secondary);
 }
 
-.footer a:focus-visible {
+.footer a:focus-visible,
+.footer .footer-link-trigger:focus-visible {
   outline: 2px solid var(--color-brand-secondary);
   outline-offset: 4px;
   border-radius: var(--radius-xs);
@@ -81,6 +85,13 @@
   text-align: var(--footer-text-align);
 }
 
+.footer-col-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: var(--footer-align);
+  gap: var(--spacing-xl);
+}
+
 .footer-col-title {
   color: var(--color-brand-secondary);
   font-family: inherit;
@@ -115,7 +126,8 @@
   font-weight: var(--font-weight-normal);
 }
 
-.footer-links-list a {
+.footer-links-list a,
+.footer-links-list .footer-link-trigger {
   display: inline-flex;
   align-items: center;
   gap: var(--spacing-xs);
@@ -124,14 +136,25 @@
   opacity: 0.88;
 }
 
+.footer-links-list .footer-link-trigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Declared after the rule above, so hover and focus still highlight */
 .footer-links-list a:hover,
-.footer-links-list a:focus-visible {
+.footer-links-list a:focus-visible,
+.footer-links-list .footer-link-trigger:hover,
+.footer-links-list .footer-link-trigger:focus-visible {
   color: var(--color-brand-secondary);
   opacity: 1;
 }
 
-.footer-links-list a:hover {
+.footer-links-list a:hover,
+.footer-links-list .footer-link-trigger:hover {
   transform: translateY(-1px);
 }
 
@@ -140,7 +163,8 @@
   transition: transform var(--transition-fast);
 }
 
-.footer-links-list a:hover svg {
+.footer-links-list a:hover svg,
+.footer-links-list .footer-link-trigger:hover svg {
   transform: translate(1px, -1px);
 }
 
@@ -214,6 +238,15 @@
     flex: 1;
   }
 
+  .footer-col-stack {
+    flex: 1;
+    gap: var(--spacing-lg);
+  }
+
+  .footer-col-stack .footer-col {
+    flex: initial;
+  }
+
   .footer-col-brand {
     flex: 2;
   }
@@ -221,12 +254,15 @@
 
 @media (prefers-reduced-motion: reduce) {
   .footer a,
+  .footer .footer-link-trigger,
   .footer svg {
     transition: none;
   }
 
   .footer a:hover,
-  .footer a:hover svg {
+  .footer .footer-link-trigger:hover,
+  .footer a:hover svg,
+  .footer .footer-link-trigger:hover svg {
     transform: none;
   }
 }

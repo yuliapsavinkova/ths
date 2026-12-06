@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef, FormEvent } from 'react';
 import { PrivacyDisclosure } from './PrivacyDisclosure';
 import { InfoTooltip } from './InfoTooltip';
 import { BookingConfirmation } from './BookingConfirmation';
+import { EmailTrigger } from './EmailTrigger';
 import ReferralPerkCard from './ReferralPerkCard';
 import { PawIcon } from './Icons';
 import { SPECIALIZED_CARE_OPTIONS } from '../data';
@@ -448,7 +449,7 @@ export default function BookMySit({
       if (!response.ok || !data || data.success === false) {
         throw new Error(
           data?.message ||
-            'Unable to submit your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
+            'Unable to submit your booking request right now. Please try again or use the direct email option below.',
         );
       }
 
@@ -463,7 +464,7 @@ export default function BookMySit({
       const msg =
         err instanceof Error
           ? err.message
-          : 'Unable to submit your booking request right now. Please try again or email sitterjourney@gmail.com directly.';
+          : 'Unable to submit your booking request right now. Please try again or use the direct email option below.';
       setSubmitError(msg);
     } finally {
       setIsSubmitting(false);
@@ -984,12 +985,10 @@ export default function BookMySit({
                         <p className="bms-error-banner-text">{submitError}</p>
                         <p className="bms-error-banner-fallback">
                           You can also email me directly at{' '}
-                          <a
-                            href="mailto:sitterjourney@gmail.com"
+                          <EmailTrigger
                             className="bms-error-fallback-link"
-                          >
-                            sitterjourney@gmail.com
-                          </a>
+                            ariaLabel="Email Yulia directly"
+                          />
                           .
                         </p>
                       </div>

@@ -296,9 +296,15 @@
 }
 
 .feedback-error-fallback-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
   color: var(--color-status-error);
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
+  cursor: pointer;
 }
 
 /* Footer / Actions */

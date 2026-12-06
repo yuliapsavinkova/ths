@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { PawWatermark } from './PawWatermark';
+import { EmailTrigger } from './EmailTrigger';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -224,12 +225,11 @@ export const FeedbackSection: React.FC = () => {
                     <p className="feedback-error-banner-text">{errorMessage}</p>
                     <p className="feedback-error-banner-fallback">
                       If the issue persists, you can email me directly at{' '}
-                      <a
-                        href="mailto:sitterjourney@gmail.com?subject=Website%20Feedback"
+                      <EmailTrigger
+                        subject="Website Feedback"
                         className="feedback-error-fallback-link"
-                      >
-                        sitterjourney@gmail.com
-                      </a>
+                        ariaLabel="Email Yulia with website feedback"
+                      />
                       .
                     </p>
                   </div>

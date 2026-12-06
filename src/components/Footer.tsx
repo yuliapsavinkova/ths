@@ -1,8 +1,14 @@
 import React, { useId } from 'react';
-import { ExternalLink } from 'lucide-react';
+import { ExternalLink, Mail as MailIcon, MessageSquare as MessageSquareIcon } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { EmailTrigger } from './EmailTrigger';
 import { TRUSTED_HOUSESITTERS_REF_LINK } from './TrustedHousesittersBanner';
-import { CURRENT_YEAR, SITE_LINK, PRIVACY_LINK, DISCLOSURE_LINK } from '../data';
+import {
+  CURRENT_YEAR,
+  SITE_LINK,
+  PRIVACY_LINK,
+  DISCLOSURE_LINK,
+} from '../data';
 
 interface FooterLink {
   href: string;
@@ -46,6 +52,34 @@ const NewTabLink: React.FC<NewTabLinkProps> = ({
   </a>
 );
 
+interface FooterTriggerProps {
+  ariaLabel: string;
+  children: React.ReactNode;
+}
+
+const ContactTrigger: React.FC<FooterTriggerProps> = ({ ariaLabel, children }) => {
+  const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    const target = document.getElementById('feedback-section');
+    if (target) {
+      e.preventDefault();
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+        block: 'start',
+      });
+      if (window.location.hash !== '#feedback-section') {
+        window.history.pushState(null, '', '#feedback-section');
+      }
+    }
+  };
+
+  return (
+    <a href="/#feedback-section" aria-label={ariaLabel} onClick={handleClick}>
+      {children}
+    </a>
+  );
+};
+
 interface FooterNavProps {
   title: string;
   children: React.ReactNode;
@@ -84,15 +118,32 @@ export const Footer: React.FC = () => (
           ))}
         </FooterNav>
 
-        <FooterNav title="External Networks">
-          {EXTERNAL_LINKS.map(({ href, label, sponsored }) => (
-            <li key={href}>
-              <NewTabLink href={href} sponsored={sponsored} showIcon>
-                {label}
-              </NewTabLink>
+        <div className="footer-col-stack">
+          <FooterNav title="External Networks">
+            {EXTERNAL_LINKS.map(({ href, label, sponsored }) => (
+              <li key={href}>
+                <NewTabLink href={href} sponsored={sponsored} showIcon>
+                  {label}
+                </NewTabLink>
+              </li>
+            ))}
+          </FooterNav>
+
+          <FooterNav title="Get in Touch">
+            <li>
+              <ContactTrigger ariaLabel="Contact">
+                <MessageSquareIcon size={12} aria-hidden="true" />
+                <span>Contact</span>
+              </ContactTrigger>
             </li>
-          ))}
-        </FooterNav>
+            <li>
+              <EmailTrigger ariaLabel="Email" className="footer-link-trigger">
+                <MailIcon size={12} aria-hidden="true" />
+                <span>Email</span>
+              </EmailTrigger>
+            </li>
+          </FooterNav>
+        </div>
       </div>
 
       <div className="footer-bottom">

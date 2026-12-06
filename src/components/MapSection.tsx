@@ -2,6 +2,7 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { COVERAGE_AREAS } from '../data';
+import whereISitMapImg from '../assets/images/where_i_sit_filled_1796530486803.jpg';
 
 export const MapSection: React.FC = () => {
   const localAreas = COVERAGE_AREAS.filter((area) => area !== 'California');
@@ -15,7 +16,7 @@ export const MapSection: React.FC = () => {
           </span>
           <h2 className="section-title">Where I Sit</h2>
           <p className="section-subtitle">
-            Local Bay Area with availability for extended stays across California and nationwide.
+            California with availability for extended stays across USA and nationwide.
           </p>
         </div>
 
@@ -25,7 +26,7 @@ export const MapSection: React.FC = () => {
               <div className="split-icon-box">
                 <MapPin size={20} className="split-icon" />
               </div>
-              <span>Bay Area &amp; Beyond</span>
+              <span>California &amp; Beyond</span>
             </h3>
             <div className="column-text">
               <p className="large">
@@ -56,18 +57,18 @@ export const MapSection: React.FC = () => {
             </div>
           </div>
 
-          <div>
+          <div className="split-image-wrapper">
             <img
-              src="/images/map.webp"
-              srcSet="/images/map-sm.webp 600w, /images/map.webp 900w"
-              sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-              alt="Service areas map for Los Altos, Los Gatos, San Francisco, San Jose, Santa Cruz, and California"
+              src={whereISitMapImg}
+              alt="Illustrated travel map showing house and pet sitting destinations from the Bay Area and California coast to mountain cabins, desert villas, and homes nationwide"
               className="split-image map-split-image"
               width={600}
               height={400}
               loading="lazy"
               decoding="async"
+              referrerPolicy="no-referrer"
             />
+            <div className="split-image-accent" />
           </div>
         </div>
       </div>

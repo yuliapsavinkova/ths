@@ -64,6 +64,7 @@
 
 /* ─── Showcase Cards inside Carousel ─── */
 .showcase-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   background-color: var(--color-bg-surface);
@@ -71,14 +72,35 @@
   border-radius: var(--radius-xl);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
-  cursor: pointer;
   transition: border-color var(--transition-medium) ease, box-shadow var(--transition-medium) ease;
   height: 100%;
 }
 
-.showcase-card:hover {
+.showcase-card:hover,
+.showcase-card:focus-within {
   border-color: var(--color-brand-primary);
   box-shadow: var(--shadow-md);
+}
+
+.showcase-card-trigger {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+}
+
+.showcase-card-trigger:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: -2px;
+  border-radius: var(--radius-xl);
 }
 
 .showcase-card-media {
@@ -98,7 +120,9 @@
 }
 
 .showcase-card:hover .showcase-card-img,
-.showcase-card:hover .showcase-card-video {
+.showcase-card:hover .showcase-card-video,
+.showcase-card-trigger:focus-visible .showcase-card-img,
+.showcase-card-trigger:focus-visible .showcase-card-video {
   transform: scale(1.04);
 }
 
@@ -115,7 +139,8 @@
   padding-bottom: var(--spacing-lg);
 }
 
-.showcase-card:hover .showcase-card-overlay {
+.showcase-card:hover .showcase-card-overlay,
+.showcase-card-trigger:focus-visible .showcase-card-overlay {
   opacity: 1;
 }
 
@@ -179,7 +204,8 @@
   transition: transform var(--transition-fast) ease, background-color var(--transition-fast) ease, border-color var(--transition-fast) ease;
 }
 
-.showcase-card:hover .showcase-card-play-btn {
+.showcase-card:hover .showcase-card-play-btn,
+.showcase-card-trigger:focus-visible .showcase-card-play-btn {
   transform: scale(1.1);
   background-color: var(--color-brand-primary);
   border-color: var(--color-brand-cream);
@@ -196,6 +222,7 @@
   top: var(--spacing-xs);
   left: var(--spacing-xs);
   right: var(--spacing-xs);
+  z-index: var(--z-above);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -266,6 +293,11 @@
   border-color: var(--color-brand-primary);
   color: var(--color-brand-primary);
   box-shadow: var(--shadow-sm);
+}
+
+.showcase-card-like-pill:focus-visible {
+  outline: 2px solid var(--color-brand-primary);
+  outline-offset: 2px;
 }
 
 .showcase-card-like-pill.liked {
@@ -356,7 +388,8 @@
   transition: color var(--transition-fast) ease, font-weight var(--transition-fast) ease;
 }
 
-.showcase-card:hover .showcase-card-action {
+.showcase-card:hover .showcase-card-action,
+.showcase-card-trigger:focus-visible .showcase-card-action {
   color: var(--color-text-primary);
   font-weight: var(--font-weight-semibold);
 }

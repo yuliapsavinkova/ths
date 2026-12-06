@@ -5,6 +5,7 @@ import { formatBookingDuration, formatPetTypeLabel } from '../utils/formatUtils'
 import { SPECIALIZED_CARE_OPTIONS } from '../data';
 import { Check, RotateCcw, Sparkles, Info } from 'lucide-react';
 import ReferralPerkCard from './ReferralPerkCard';
+import { EmailTrigger } from './EmailTrigger';
 
 interface BookingConfirmationProps {
   booking: BookingRequest;
@@ -34,12 +35,21 @@ export function BookingConfirmation({
   const startHuman = booking.startDate ? formatHumanDate(booking.startDate) : '';
   const endHuman = booking.endDate ? formatHumanDate(booking.endDate) : '';
 
-  const confirmationSubtitle =
-    emailConfigured === false
-      ? `Thank you, ${clientFirstName}! Your booking request has been saved in local preview mode (email notifications are not configured in this environment).`
-      : clientConfirmationSent === false
-        ? `Thank you, ${clientFirstName}! Your booking request has been received, though a confirmation email could not be delivered to ${booking.email}. Please double-check your email or reach out at sitterjourney@gmail.com if needed.`
-        : `Thank you, ${clientFirstName}! Your booking request has been received. A confirmation copy has been sent to your email.`;
+  const confirmationSubtitle: React.ReactNode =
+    emailConfigured === false ? (
+      `Thank you, ${clientFirstName}! Your booking request has been saved in local preview mode (email notifications are not configured in this environment).`
+    ) : clientConfirmationSent === false ? (
+      <>
+        {`Thank you, ${clientFirstName}! Your booking request has been received, though a confirmation email could not be delivered to ${booking.email}. Please double-check your email or reach out at `}
+        <EmailTrigger
+          className="bms-confirmation-email-link"
+          ariaLabel="Email Yulia directly"
+        />
+        {' if needed.'}
+      </>
+    ) : (
+      `Thank you, ${clientFirstName}! Your booking request has been received. A confirmation copy has been sent to your email.`
+    );
 
   return (
     <div
