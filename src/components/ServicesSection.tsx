@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, Home, Shield, Sparkles } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { SITTER_IMAGES } from '../data';
+import { SITTER_IMAGES } from '../data/site';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const ServicesSection: React.FC = () => {

@@ -52,8 +52,7 @@
       fetchpriority="high"
     />
 
-    <!-- Google Tag Manager / Analytics -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-CF1R3S1YY9"></script>
+    <!-- Google Tag Manager / Analytics (deferred until interaction or post-load idle) -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag() {
@@ -61,6 +60,33 @@
       }
       gtag('js', new Date());
       gtag('config', 'G-CF1R3S1YY9');
+      (function () {
+        var loaded = false;
+        function loadGtag() {
+          if (loaded) return;
+          loaded = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-CF1R3S1YY9';
+          document.head.appendChild(s);
+        }
+        ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (evt) {
+          window.addEventListener(evt, loadGtag, { once: true, passive: true });
+        });
+        window.addEventListener(
+          'load',
+          function () {
+            if ('requestIdleCallback' in window) {
+              setTimeout(function () {
+                window.requestIdleCallback(loadGtag, { timeout: 2000 });
+              }, 4500);
+            } else {
+              setTimeout(loadGtag, 5000);
+            }
+          },
+          { once: true },
+        );
+      })();
     </script>
 
     <!-- Schema.org Structured Markup for local, service, and agentic search engines -->

@@ -8,7 +8,7 @@ import {
   SITE_LINK,
   PRIVACY_LINK,
   DISCLOSURE_LINK,
-} from '../data';
+} from '../data/site';
 
 interface FooterLink {
   href: string;

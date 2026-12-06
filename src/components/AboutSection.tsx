@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PawIcon, ShieldIcon, CodeIcon, HomeIcon } from './Icons';
-import { SITTER_IMAGES, TESTIMONIALS } from '../data';
+import { SITTER_IMAGES } from '../data/site';
+import { TESTIMONIALS } from '../data/testimonials';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const AboutSection: React.FC = () => {

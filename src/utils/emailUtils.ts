@@ -1,4 +1,4 @@
-import { CONTACT_EMAIL_PARTS } from '../data';
+import { CONTACT_EMAIL_PARTS } from '../data/site';
 
 export function getContactEmailAddress(): string {
   const [user, domain, tld] = CONTACT_EMAIL_PARTS;

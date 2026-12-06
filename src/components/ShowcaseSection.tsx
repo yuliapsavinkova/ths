@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { SHOWCASE_ITEMS } from '../data';
+import { SHOWCASE_ITEMS } from '../data/showcase';
 import { ShowcaseItem } from '../types';
 import { X, ChevronLeft, ChevronRight, ZoomIn, Play, Heart, Video } from 'lucide-react';
 import { PawIcon } from './Icons';
@@ -420,31 +419,22 @@ export default function ShowcaseSection() {
         </div>
 
         {/* Lightbox / Immersive Story Modal */}
-        <AnimatePresence>
-          {activeItem && (
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              className="showcase-modal-backdrop"
-              onClick={closeStoryModal}
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="showcase-modal-title"
-              aria-describedby="showcase-modal-description"
-              id="showcase-modal-portal"
+        {activeItem && (
+          <div
+            className="showcase-modal-backdrop"
+            onClick={closeStoryModal}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="showcase-modal-title"
+            aria-describedby="showcase-modal-description"
+            id="showcase-modal-portal"
+          >
+            <div
+              ref={modalContentRef}
+              tabIndex={-1}
+              className="showcase-modal-content"
+              onClick={(e) => e.stopPropagation()}
             >
-              <motion.div
-                ref={modalContentRef}
-                tabIndex={-1}
-                initial={{ opacity: 0, scale: 0.95, y: 15 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.95, y: 15 }}
-                transition={{ duration: 0.35, ease: 'easeOut' }}
-                className="showcase-modal-content"
-                onClick={(e) => e.stopPropagation()}
-              >
                 {/* Top Controls Bar: Category Badge (left) & Actions (Heart + Close) (right) */}
                 <div className="showcase-modal-top-bar">
                   <span className="showcase-modal-tag-pill">
@@ -590,10 +580,9 @@ export default function ShowcaseSection() {
                     </div>
                   </div>
                 </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

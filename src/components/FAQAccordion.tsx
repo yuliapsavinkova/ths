@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAQS } from '../data';
+import { FAQS } from '../data/faqs';
 import { PawIcon } from './Icons';
 import {
   ChevronDown,

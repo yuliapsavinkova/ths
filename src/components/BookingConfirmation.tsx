@@ -2,7 +2,7 @@ import React from 'react';
 import { BookingRequest } from '../types';
 import { formatHumanDate } from '../utils/calendarUtils';
 import { formatBookingDuration, formatPetTypeLabel } from '../utils/formatUtils';
-import { SPECIALIZED_CARE_OPTIONS } from '../data';
+import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import { Check, RotateCcw, Sparkles, Info } from 'lucide-react';
 import ReferralPerkCard from './ReferralPerkCard';
 import { EmailTrigger } from './EmailTrigger';

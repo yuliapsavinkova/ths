@@ -5,7 +5,7 @@ import { BookingConfirmation } from './BookingConfirmation';
 import { EmailTrigger } from './EmailTrigger';
 import ReferralPerkCard from './ReferralPerkCard';
 import { PawIcon } from './Icons';
-import { SPECIALIZED_CARE_OPTIONS } from '../data';
+import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import {
   getDatesDiff,
   calculateEndDateStr,

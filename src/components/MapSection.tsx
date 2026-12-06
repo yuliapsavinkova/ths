@@ -1,7 +1,7 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { COVERAGE_AREAS } from '../data';
+import { COVERAGE_AREAS } from '../data/site';
 import whereISitMapImg from '../assets/images/where_i_sit_filled_1796530486803.jpg';
 
 export const MapSection: React.FC = () => {

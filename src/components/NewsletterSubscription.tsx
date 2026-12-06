@@ -7,7 +7,6 @@
 
 import React, { useState } from 'react';
 import { Mail, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
-import { motion, AnimatePresence } from 'motion/react';
 import { PrivacyDisclosure } from './PrivacyDisclosure';
 
 interface NewsletterSubscriptionProps {
@@ -90,35 +89,20 @@ export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
         </p>
       )}
 
-      <AnimatePresence mode="wait">
-        {status === 'success' ? (
-          <motion.div
-            key="success-state"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.3 }}
-            className="newsletter-success-wrapper"
-          >
-            <div className="newsletter-success-title">
-              <CheckCircle2 size={18} className="shrink-0" />
-              <span className="newsletter-success-title-text">Successfully subscribed!</span>
-            </div>
-            <p className="hero-newsletter-success-text" id="newsletter-success-desc">
-              {emailConfigured
-                ? "✓ You'll receive my updates and availability."
-                : '✓ Your email was saved in local preview mode (email notifications are not configured).'}
-            </p>
-          </motion.div>
-        ) : (
-          <motion.div
-            key="form-state"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="newsletter-form-container"
-          >
+      {status === 'success' ? (
+        <div key="success-state" className="newsletter-success-wrapper">
+          <div className="newsletter-success-title">
+            <CheckCircle2 size={18} className="shrink-0" />
+            <span className="newsletter-success-title-text">Successfully subscribed!</span>
+          </div>
+          <p className="hero-newsletter-success-text" id="newsletter-success-desc">
+            {emailConfigured
+              ? "✓ You'll receive my updates and availability."
+              : '✓ Your email was saved in local preview mode (email notifications are not configured).'}
+          </p>
+        </div>
+      ) : (
+        <div key="form-state" className="newsletter-form-container">
             <form onSubmit={handleSubscribe} className="hero-newsletter-form" id="newsletter-form-el">
               <div className="hp-field" aria-hidden="true">
                 <label htmlFor="newsletter-hp-x9">Leave this field empty</label>
@@ -169,18 +153,13 @@ export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
             {!isHero && <PrivacyDisclosure type="newsletter" align="responsive" />}
 
             {status === 'error' && (
-              <motion.div
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="newsletter-error-message"
-              >
+              <div className="newsletter-error-message">
                 <AlertCircle size={14} className="shrink-0" />
                 <span>{errorMessage}</span>
-              </motion.div>
+              </div>
             )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+        </div>
+      )}
     </>
   );
 

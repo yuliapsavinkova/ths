@@ -1,8 +1,8 @@
 import React from 'react';
 import { PawIcon } from './Icons';
-import { SITTER_IMAGES } from '../data';
+import { SITTER_IMAGES } from '../data/site';
 import RateBadgeCircle from './RateBadgeCircle';
-import NewsletterSubscription from './NewsletterSubscription';
+// import NewsletterSubscription from './NewsletterSubscription';
 // import { PawWatermark } from './PawWatermark';
 
 export const Hero: React.FC = () => {

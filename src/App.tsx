@@ -4,17 +4,17 @@ import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import AboutSection from './components/AboutSection';
-import ServicesSection from './components/ServicesSection';
-import MapSection from './components/MapSection';
-import Footer from './components/Footer';
 
 // Code-split below-the-fold interactive & media-heavy sections
+const ServicesSection = lazy(() => import('./components/ServicesSection'));
+const MapSection = lazy(() => import('./components/MapSection'));
 const HighlightsSection = lazy(() => import('./components/HighlightsSection'));
 const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel'));
 const ShowcaseSection = lazy(() => import('./components/ShowcaseSection'));
 const FAQAccordion = lazy(() => import('./components/FAQAccordion'));
 const BookMySit = lazy(() => import('./components/BookMySit'));
 const FeedbackSection = lazy(() => import('./components/FeedbackSection'));
+const Footer = lazy(() => import('./components/Footer'));
 
 export default function App() {
   const [scrolled, setScrolled] = useState<boolean>(false);
@@ -45,10 +45,14 @@ export default function App() {
         <AboutSection />
 
         {/* ─── Services / What Is Included Section ─────────────────────────────── */}
-        <ServicesSection />
+        <Suspense fallback={<section id="services-section" aria-hidden="true" />}>
+          <ServicesSection />
+        </Suspense>
 
         {/* ─── Primary Service Areas Section ─────────────────────────────── */}
-        <MapSection />
+        <Suspense fallback={<section id="map-section" aria-hidden="true" />}>
+          <MapSection />
+        </Suspense>
 
         {/* ─── Highlights at a Glance Section ─────────────────────────────── */}
         <Suspense fallback={<div id="highlights-section" />}>
@@ -82,7 +86,9 @@ export default function App() {
       </main>
 
       {/* ─── Footer Section ─────────────────────────────── */}
-      <Footer />
+      <Suspense fallback={<footer className="footer" id="site-footer" aria-hidden="true" />}>
+        <Footer />
+      </Suspense>
     </div>
   );
 }
