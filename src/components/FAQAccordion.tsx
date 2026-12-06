@@ -111,6 +111,7 @@ export default function FAQAccordion() {
               role="region"
               aria-labelledby={`faq-trigger-${faq.id}`}
               aria-hidden={!isOpen}
+              inert={!isOpen}
               className={`faq-collapse-body ${isOpen ? 'is-open' : ''}`}
               itemScope
               itemProp="acceptedAnswer"
@@ -127,6 +128,7 @@ export default function FAQAccordion() {
                           target="_blank"
                           rel="noopener noreferrer"
                           className="faq-custom-link"
+                          tabIndex={isOpen ? undefined : -1}
                           aria-label={`${faq.linkText} (opens in a new tab)`}
                         >
                           {faq.linkText}

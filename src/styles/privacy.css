@@ -113,17 +113,25 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: hidden;
   margin-top: 0;
   transition:
     grid-template-rows 0.2s ease-in-out,
     opacity 0.2s ease-in-out,
-    margin-top 0.2s ease-in-out;
+    margin-top 0.2s ease-in-out,
+    visibility 0s linear 0.2s;
 }
 
 .privacy-collapse.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
   margin-top: 6px;
+  transition:
+    grid-template-rows 0.2s ease-in-out,
+    opacity 0.2s ease-in-out,
+    margin-top 0.2s ease-in-out,
+    visibility 0s linear 0s;
 }
 
 .privacy-collapse-inner {

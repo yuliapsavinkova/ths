@@ -118,14 +118,21 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
+  visibility: hidden;
   transition:
     grid-template-rows 0.25s ease-in-out,
-    opacity 0.25s ease-in-out;
+    opacity 0.25s ease-in-out,
+    visibility 0s linear 0.25s;
 }
 
 .faq-collapse-body.is-open {
   grid-template-rows: 1fr;
   opacity: 1;
+  visibility: visible;
+  transition:
+    grid-template-rows 0.25s ease-in-out,
+    opacity 0.25s ease-in-out,
+    visibility 0s linear 0s;
 }
 
 .faq-collapse-inner {

@@ -70,7 +70,11 @@ export const PrivacyDisclosure: React.FC<PrivacyDisclosureProps> = ({
         </button>
       </div>
 
-      <div className={`privacy-collapse ${isOpen ? 'is-open' : ''}`} aria-hidden={!isOpen}>
+      <div
+        className={`privacy-collapse ${isOpen ? 'is-open' : ''}`}
+        aria-hidden={!isOpen}
+        inert={!isOpen}
+      >
         <div className="privacy-collapse-inner">
           <div className="privacy-box-content">{displayContent}</div>
         </div>
