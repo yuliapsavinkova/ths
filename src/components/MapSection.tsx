@@ -1,8 +1,8 @@
 import React from 'react';
 import { MapPin } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { COVERAGE_AREAS } from '../data/site';
-import whereISitMapImg from '../assets/images/where_i_sit_filled_1796530486803.jpg';
+import { COVERAGE_AREAS, SITTER_IMAGES } from '../data/site';
+import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const MapSection: React.FC = () => {
   const localAreas = COVERAGE_AREAS.filter((area) => area !== 'California');
@@ -59,14 +59,15 @@ export const MapSection: React.FC = () => {
 
           <div className="split-image-wrapper">
             <img
-              src={whereISitMapImg}
+              src={SITTER_IMAGES.whereISitMap}
+              srcSet={getResponsiveSrcSet(SITTER_IMAGES.whereISitMap)}
+              sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
               alt="Illustrated travel map showing house and pet sitting destinations from the Bay Area and California coast to mountain cabins, desert villas, and homes nationwide"
               className="split-image map-split-image"
-              width={600}
-              height={400}
+              width={900}
+              height={604}
               loading="lazy"
               decoding="async"
-              referrerPolicy="no-referrer"
             />
             <div className="split-image-accent" />
           </div>

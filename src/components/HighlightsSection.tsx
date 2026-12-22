@@ -72,9 +72,24 @@ export const HighlightsSection: React.FC = () => {
   const { isMobile, isTablet, orbitRadius } = layoutMetrics;
   const [stepCount, setStepCount] = useState(0);
   const [isAutoSpinning, setIsAutoSpinning] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false;
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   const containerRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (event: MediaQueryListEvent) => {
+      setPrefersReducedMotion(event.matches);
+    };
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
 
   // Coalesce resize checks with rAF and skip state updates when metrics are unchanged
   useEffect(() => {
@@ -141,16 +156,16 @@ export const HighlightsSection: React.FC = () => {
   const total = highlights.length;
   const degreesPerNode = 360 / total;
 
-  // Auto-scroll interval (only active when isAutoSpinning is true)
+  // Auto-scroll interval (pauses on hover/focus and respects reduced motion)
   useEffect(() => {
-    if (!isAutoSpinning) return;
+    if (!isAutoSpinning || isPaused || prefersReducedMotion) return;
 
     const timer = setInterval(() => {
-      setStepCount(prev => prev + 1);
+      setStepCount((prev) => prev + 1);
     }, 5000);
 
     return () => clearInterval(timer);
-  }, [isAutoSpinning]);
+  }, [isAutoSpinning, isPaused, prefersReducedMotion]);
 
   const activeIndex = ((stepCount % total) + total) % total;
   const wheelRotationAngle = stepCount * degreesPerNode;
@@ -210,10 +225,18 @@ export const HighlightsSection: React.FC = () => {
         </div>
 
         {/* Interactive area containing rotating wheel and central focal card */}
-        <div 
-          className="highlights-interactive-area" 
+        <div
+          className="highlights-interactive-area"
           id="highlights-dial-area"
           ref={containerRef}
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsPaused(false);
+            }
+          }}
         >
           <div className="highlights-dial-container" id="highlights-dial-container">
             {/* Rotating wheel wrapper */}

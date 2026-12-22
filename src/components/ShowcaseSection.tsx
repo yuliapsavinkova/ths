@@ -23,11 +23,18 @@ export default function ShowcaseSection() {
     const initialLiked: Record<string, boolean> = {};
 
     SHOWCASE_ITEMS.forEach((item) => {
-      // Load from localStorage if present
-      const storedLikes = localStorage.getItem(`showcase_likes_${item.id}`);
-      const storedLiked = localStorage.getItem(`showcase_liked_${item.id}`);
+      let storedLikes: string | null = null;
+      let storedLiked: string | null = null;
 
-      initialLikes[item.id] = storedLikes ? parseInt(storedLikes, 10) : item.initialLikes;
+      try {
+        storedLikes = localStorage.getItem(`showcase_likes_${item.id}`);
+        storedLiked = localStorage.getItem(`showcase_liked_${item.id}`);
+      } catch {
+        // Ignore storage restrictions (e.g. strict private browsing)
+      }
+
+      const parsedLikes = storedLikes !== null ? parseInt(storedLikes, 10) : NaN;
+      initialLikes[item.id] = Number.isFinite(parsedLikes) ? parsedLikes : item.initialLikes;
       initialLiked[item.id] = storedLiked === 'true';
     });
 
@@ -73,13 +80,17 @@ export default function ShowcaseSection() {
 
     const isLiked = !likedItems[id];
     const currentLikes = likesCount[id] || 0;
-    const newLikes = isLiked ? currentLikes + 1 : currentLikes - 1;
+    const newLikes = Math.max(0, isLiked ? currentLikes + 1 : currentLikes - 1);
 
     setLikedItems((prev) => ({ ...prev, [id]: isLiked }));
     setLikesCount((prev) => ({ ...prev, [id]: newLikes }));
 
-    localStorage.setItem(`showcase_liked_${id}`, String(isLiked));
-    localStorage.setItem(`showcase_likes_${id}`, String(newLikes));
+    try {
+      localStorage.setItem(`showcase_liked_${id}`, String(isLiked));
+      localStorage.setItem(`showcase_likes_${id}`, String(newLikes));
+    } catch {
+      // Ignore storage quota or privacy restrictions
+    }
   };
 
   const {

@@ -263,6 +263,8 @@ main > section:not(.hero):nth-of-type(odd) {
   order: 1; /* Image first on mobile stacked screens */
   overflow: hidden;
   border-radius: var(--radius-xxl);
+  isolation: isolate;
+  transform: translateZ(0);
 }
 
 .split-image {

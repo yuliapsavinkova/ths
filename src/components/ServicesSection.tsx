@@ -189,7 +189,7 @@ export const ServicesSection: React.FC = () => {
                 </li>
                 <li className="package-feature-item">
                   <PawIcon size={14} className="services-paw-bullet" />
-                  <span>Fish, turtles, lizards & dragons</span>
+                  <span>Fish, turtles, lizards & bearded dragons</span>
                 </li>
                 <li className="package-feature-item">
                   <PawIcon size={14} className="services-paw-bullet" />

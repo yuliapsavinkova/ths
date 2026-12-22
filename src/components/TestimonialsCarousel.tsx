@@ -82,16 +82,21 @@ export default function TestimonialsCarousel() {
   );
 }
 
-function SwipeTestimonialCard({ item }: { item: typeof TESTIMONIALS[0] }) {
+function truncateAtWordBoundary(text: string, maxLength: number): string {
+  if (text.length <= maxLength) return text;
+  const sliced = text.slice(0, maxLength);
+  const lastSpace = sliced.lastIndexOf(' ');
+  const trimmed = lastSpace > 0 ? sliced.slice(0, lastSpace) : sliced;
+  return trimmed.replace(/[\s,;:—–-]+$/, '');
+}
+
+function SwipeTestimonialCard({ item }: { item: (typeof TESTIMONIALS)[0] }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const maxLength = 160;
   const isLong = item.quote.length > maxLength;
 
-  const displayQuote = isExpanded 
-    ? item.quote 
-    : isLong 
-      ? `${item.quote.slice(0, maxLength)}` 
-      : item.quote;
+  const displayQuote =
+    isExpanded || !isLong ? item.quote : truncateAtWordBoundary(item.quote, maxLength);
 
   return (
     <div className="swipe-testimonial-card">
@@ -111,37 +116,18 @@ function SwipeTestimonialCard({ item }: { item: typeof TESTIMONIALS[0] }) {
         </div>
       </div>
 
-      {/* Pet Row: Pet names on left, larger pet images on right */}
-      {/*<div className="swipe-card-pet-row">
-        <div className="swipe-pet-details">
-          <span className="swipe-pet-label">Pets cared for</span>
-          <strong className="swipe-card-pets">
-            {item.petNames}
-          </strong>
-        </div>
-        <div className="swipe-avatars-group">
-          {item.petImages && item.petImages.map((imgUrl, idx) => (
-            <img 
-              key={idx}
-              src={imgUrl} 
-              alt={`${item.petNames} cared for by Yulia in ${item.location}`} 
-              className="swipe-avatar" 
-              referrerPolicy="no-referrer"
-            />
-          ))}
-        </div>
-      </div>*/}
-
       {/* Review Text with Modern Toggle */}
       <div className="swipe-testimonial-text-container">
         <p className="swipe-testimonial-text">
-          "{displayQuote}"
-          {!isExpanded && isLong && <span className="swipe-ellipsis">...</span>}
+          "{displayQuote}
+          {!isExpanded && isLong && <span className="swipe-ellipsis">...</span>}"
         </p>
         {isLong && (
-          <button 
+          <button
+            type="button"
             className="swipe-read-more-btn"
             onClick={() => setIsExpanded(!isExpanded)}
+            aria-expanded={isExpanded}
             aria-label={isExpanded ? 'Read less review' : 'Read full review'}
           >
             {isExpanded ? 'Read less' : 'Read more'}

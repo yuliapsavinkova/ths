@@ -1,3 +1,7 @@
+.map-section .split-image-wrapper {
+  box-shadow: var(--shadow-lg);
+}
+
 .map-section .map-split-image {
   width: 100%;
   height: auto;
@@ -5,11 +9,14 @@
   aspect-ratio: 3 / 2;
   object-fit: cover;
   display: block;
-  transform: scale(1.03);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  transform: scale(1.06);
 }
 
 .map-section .split-section:hover .map-split-image {
-  transform: scale(1.06);
+  transform: scale(1.09);
 }
 
 .map-pills {

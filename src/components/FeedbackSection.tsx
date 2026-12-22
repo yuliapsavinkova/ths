@@ -110,7 +110,7 @@ export const FeedbackSection: React.FC = () => {
               <PawIcon size={12} /> Thoughts?
             </span>
             <h2 className="feedback-title" id="feedback-section-title">
-              Have Question, Feedback or Suggestions?
+              Have a Question, Feedback, or Suggestions?
             </h2>
             <p className="feedback-subtitle" id="feedback-subtitle-desc">
               I'd love to hear from you.

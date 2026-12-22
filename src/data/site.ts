@@ -22,7 +22,7 @@ export const SPECIALIZED_CARE_OPTIONS = {
   },
   garden: {
     id: 'garden',
-    label: 'Garden Management Surcharge',
+    label: 'Garden & Plant Care',
     description: 'Watering routines, sensitive plant care & lawn maintenance.',
   },
 } as const;
@@ -60,4 +60,7 @@ export const SITTER_IMAGES = {
     specializedCare: '/images/spike.webp',
     noPetsProbs: '/images/plants-sit.webp',
   },
+
+  // "WHERE I SIT" Section
+  whereISitMap: '/images/where-i-sit-map.webp',
 };

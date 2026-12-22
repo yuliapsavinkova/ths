@@ -15,6 +15,13 @@ export const formatDateStr = (y: number, mIndex: number, d: number): string => {
 };
 
 /**
+ * Returns a Date formatted as the visitor's local YYYY-MM-DD calendar date (never UTC-shifted).
+ */
+export const getLocalDateStr = (date: Date = new Date()): string => {
+  return formatDateStr(date.getFullYear(), date.getMonth(), date.getDate());
+};
+
+/**
  * Formats a local date string (YYYY-MM-DD) into a friendly human-readable format.
  */
 export const formatHumanDate = (dateStr: string): string => {

@@ -11,6 +11,7 @@ import {
   calculateEndDateStr,
   calculateEndDateWithMonths,
   formatHumanDate,
+  getLocalDateStr,
 } from '../utils/calendarUtils';
 import { calculateBookingPricing, PricingBreakdown } from '../utils/pricingUtils';
 import { BookingRequest } from '../types';
@@ -59,14 +60,13 @@ export default function BookMySit({
   initialStartDate = '',
   initialEndDate = '',
 }: BookMySitProps) {
-  // System date anchor for min picker limits
-  const todayStr = new Date().toISOString().split('T')[0];
+  // System date anchor for min picker limits (visitor's local calendar date)
+  const todayStr = getLocalDateStr();
 
   // ─── DATE & DURATION STATE ───
   const [startDate, setStartDate] = useState<string>(() => {
     if (initialStartDate) return initialStartDate;
-    const today = new Date();
-    return today.toISOString().split('T')[0];
+    return getLocalDateStr();
   });
   const [endDate, setEndDate] = useState<string>(() => {
     if (initialEndDate) return initialEndDate;
@@ -75,7 +75,7 @@ export default function BookMySit({
     }
     const defaultEnd = new Date();
     defaultEnd.setDate(defaultEnd.getDate() + initialDuration);
-    return defaultEnd.toISOString().split('T')[0];
+    return getLocalDateStr(defaultEnd);
   });
   const [duration, setDuration] = useState<number>(initialDuration);
 
@@ -338,8 +338,8 @@ export default function BookMySit({
     const defaultEnd = new Date();
     defaultEnd.setDate(defaultEnd.getDate() + 30);
 
-    setStartDate(today.toISOString().split('T')[0]);
-    setEndDate(defaultEnd.toISOString().split('T')[0]);
+    setStartDate(getLocalDateStr(today));
+    setEndDate(getLocalDateStr(defaultEnd));
     setDuration(30);
 
     setDogCount(0);

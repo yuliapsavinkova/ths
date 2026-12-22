@@ -385,3 +385,7 @@ header.scrolled .mobile-nav-toggle:hover {
   text-decoration: none;
 }
 
+body.mobile-menu-locked {
+  overflow: hidden;
+}
+

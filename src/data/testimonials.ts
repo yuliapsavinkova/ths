@@ -9,9 +9,6 @@ export const TESTIMONIALS: Testimonial[] = [
     location: 'Los Gatos, CA',
     petNames: 'Max (Golden Retriever)',
     core: true,
-    petImages: [
-      'https://images.unsplash.com/photo-1552053831-71594a27632d?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't2',
@@ -21,11 +18,6 @@ export const TESTIMONIALS: Testimonial[] = [
     location: 'Saratoga, CA',
     petNames: 'Luna & Rocky (Huskies)',
     core: true,
-    petImages: [
-      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=120&h=120',
-      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=120&h=120',
-      'https://images.unsplash.com/photo-1543466835-00a7907e9de1?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't3',
@@ -34,9 +26,6 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Elena & David',
     location: 'Monte Sereno, CA',
     petNames: 'Barnaby (Pug)',
-    petImages: [
-      'https://images.unsplash.com/photo-1517849845537-4d257902454a?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't4',
@@ -45,9 +34,6 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Sarah',
     location: 'Los Altos, CA',
     petNames: 'Jackson (Terrier)',
-    petImages: [
-      'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't5',
@@ -57,9 +43,6 @@ export const TESTIMONIALS: Testimonial[] = [
     location: 'Willow Glen, CA',
     petNames: 'Ziggy (Border Collie)',
     core: true,
-    petImages: [
-      'https://images.unsplash.com/photo-1548199973-03cce0bbc87b?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't6',
@@ -68,10 +51,6 @@ export const TESTIMONIALS: Testimonial[] = [
     author: 'Catherine',
     location: 'Santa Cruz, CA',
     petNames: 'Silo & Suki (Siamese Cats)',
-    petImages: [
-      'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&q=80&w=120&h=120',
-      'https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
   {
     id: 't7',
@@ -81,8 +60,5 @@ export const TESTIMONIALS: Testimonial[] = [
     location: 'San Jose, CA',
     petNames: 'Oliver (Labrador)',
     core: true,
-    petImages: [
-      'https://images.unsplash.com/photo-1537151608828-ea2b11777ee8?auto=format&fit=crop&q=80&w=120&h=120',
-    ],
   },
 ];

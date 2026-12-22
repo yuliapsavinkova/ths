@@ -11,6 +11,8 @@ import {
 import { sanitizeHeaderText } from '../utils/htmlEscape.ts';
 import { checkRateLimit, isHoneypotTriggered } from '../utils/rateLimit.ts';
 import { CONFIG } from '../config.ts';
+import { calculateBookingPricing } from '../../src/utils/pricingUtils.ts';
+import { getDatesDiff } from '../../src/utils/calendarUtils.ts';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
@@ -91,48 +93,56 @@ export async function handleBookingSubmit(req: Request, res: Response) {
     });
   }
 
+  const duration = getDatesDiff(startDate, endDate);
   console.log('[Booking] Processing booking request:', {
     startDate,
     endDate,
-    duration: Number(booking.duration) || 1,
+    duration,
   });
 
   // Sanitize and limit field lengths to prevent abuse
+  const clampCount = (val: unknown) =>
+    Number.isFinite(Number(val)) ? Math.max(0, Math.min(4, Math.floor(Number(val)))) : 0;
+  const dogCount = clampCount(booking.dogCount);
+  const catCount = clampCount(booking.catCount);
+  const otherCount = clampCount(booking.otherCount);
+  const hasSeniorPets = Boolean(booking.hasSeniorPets);
+  const hasMedications = Boolean(booking.hasMedications);
+  const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
-  const rawPricing =
-    booking.pricing && typeof booking.pricing === 'object' && !Array.isArray(booking.pricing)
-      ? booking.pricing
-      : {};
-  let repeatDiscount = Number(rawPricing.repeatClientDiscount || 0);
-  if (isRepeatClient && (!repeatDiscount || repeatDiscount <= 0)) {
-    const base = Number(rawPricing.baseRate || 0);
-    const pet = Number(rawPricing.petSurcharge || 0);
-    const senior = Number(rawPricing.seniorSurcharge || 0);
-    const meds = Number(rawPricing.medsSurcharge || 0);
-    const garden = Number(rawPricing.gardenSurcharge || 0);
-    const subtotal = base + pet + senior + meds + garden;
-    if (subtotal > 0) {
-      repeatDiscount = Math.round(subtotal * 0.1);
-    }
-  }
+
+  const computedPricing = calculateBookingPricing({
+    duration,
+    dogCount,
+    catCount,
+    otherCount,
+    hasSeniorPets,
+    hasMedications,
+    largeGarden,
+    isRepeatClient,
+  });
 
   const { hpTrap: _hp, ...cleanBooking } = booking as Record<string, unknown>;
   const sanitizedBooking: BookingRequest = {
     ...(cleanBooking as Partial<BookingRequest>),
     startDate,
     endDate,
+    duration,
     name: trimmedName,
     email: trimmedEmail,
     phone: typeof booking.phone === 'string' ? booking.phone.slice(0, 50).trim() : '',
     location: typeof booking.location === 'string' ? booking.location.slice(0, 150).trim() : '',
-    petCount: Number.isFinite(Number(booking.petCount)) ? Number(booking.petCount) : 0,
+    dogCount,
+    catCount,
+    otherCount,
+    petCount: dogCount + catCount + otherCount,
     petType: typeof booking.petType === 'string' ? booking.petType : 'none',
+    hasSeniorPets,
+    hasMedications,
+    largeGarden,
     isRepeatClient,
     notes: typeof booking.notes === 'string' ? booking.notes.slice(0, 3000).trim() : '',
-    pricing: {
-      ...rawPricing,
-      ...(repeatDiscount > 0 ? { repeatClientDiscount: repeatDiscount } : {}),
-    },
+    pricing: computedPricing,
   };
 
   const bookingId = Math.random().toString(36).substring(2, 9);
