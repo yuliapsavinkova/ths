@@ -14,6 +14,7 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
+
 // ----------------------------------------------------
 // API & MANIFEST ENDPOINTS
 // ----------------------------------------------------
@@ -60,6 +61,7 @@ app.post('/api/subscribe', handleSubscribe);
 
 // 3. Submit Visitor Feedback / Thoughts via JSON storage & Resend alert
 app.post('/api/submit-feedback', handleFeedbackSubmit);
+
 
 // ----------------------------------------------------
 // VITE AND STATIC ASSETS SERVING

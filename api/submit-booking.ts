@@ -4,11 +4,13 @@ import { Resend } from 'resend';
 interface PricingBreakdown {
   baseRate: number;
   petSurcharge: number;
+  petSurchargePerNight: number;
   seniorSurcharge: number;
   medsSurcharge: number;
   gardenSurcharge: number;
-  durationDiscount?: number;
-  repeatClientDiscount?: number;
+  durationDiscount: number;
+  homeOnlyDiscount: number;
+  repeatClientDiscount: number;
   total: number;
   perDay: number;
 }
@@ -124,6 +126,117 @@ function checkVercelRateLimit(req: VercelRequest, keyPrefix: string): {
 
 function isHoneypotTriggered(body: Record<string, unknown>): boolean {
   return typeof body.hpTrap === 'string' && body.hpTrap.trim().length > 0;
+}
+
+// Keep in sync with src/utils/calendarUtils.ts (getDatesDiff) and src/utils/pricingUtils.ts (calculateBookingPricing).
+const BASE_PRICE_BY_NIGHT: Record<number, number> = {
+  1: 99,
+  2: 160,
+  3: 200,
+  4: 240,
+  5: 260,
+  6: 280,
+  7: 299,
+  8: 342,
+  9: 384,
+  10: 427,
+  11: 470,
+  12: 513,
+  13: 555,
+  14: 598,
+  15: 641,
+  16: 683,
+  17: 726,
+  18: 769,
+  19: 812,
+  20: 854,
+  21: 897,
+  22: 908,
+  23: 920,
+  24: 931,
+  25: 942,
+  26: 954,
+  27: 965,
+  28: 976,
+  29: 988,
+  30: 999,
+};
+
+const RATE_PER_NIGHT_AFTER_30 = BASE_PRICE_BY_NIGHT[30] / 30;
+
+function getDatesDiff(startStr: string, endStr: string): number {
+  if (!startStr || !endStr) return 1;
+  const [sY, sM, sD] = startStr.split('-').map(Number);
+  const [eY, eM, eD] = endStr.split('-').map(Number);
+  if (isNaN(sY) || isNaN(eY)) return 1;
+  const sUtc = Date.UTC(sY, sM - 1, sD);
+  const eUtc = Date.UTC(eY, eM - 1, eD);
+  const diff = Math.round((eUtc - sUtc) / (1000 * 60 * 60 * 24));
+  return Math.max(1, diff);
+}
+
+function clampCount(val: unknown): number {
+  return Number.isFinite(Number(val)) ? Math.max(0, Math.min(4, Math.floor(Number(val)))) : 0;
+}
+
+function calculateBookingPricing(params: {
+  duration: number;
+  dogCount: number;
+  catCount: number;
+  otherCount: number;
+  hasSeniorPets?: boolean;
+  hasMedications?: boolean;
+  largeGarden?: boolean;
+  isRepeatClient?: boolean;
+}): PricingBreakdown {
+  const safeDuration = Math.max(1, params.duration);
+  const baseRate =
+    safeDuration <= 30
+      ? (BASE_PRICE_BY_NIGHT[safeDuration] ?? 99)
+      : BASE_PRICE_BY_NIGHT[30] + Math.round((safeDuration - 30) * RATE_PER_NIGHT_AFTER_30);
+
+  let chargeableDogs = Math.max(0, params.dogCount);
+  let chargeableCats = Math.max(0, params.catCount);
+  let chargeableOthers = Math.max(0, params.otherCount);
+
+  if (chargeableDogs > 0) {
+    chargeableDogs -= 1;
+  } else if (chargeableCats > 0) {
+    chargeableCats -= 1;
+  } else if (chargeableOthers > 0) {
+    chargeableOthers -= 1;
+  }
+
+  const petDailyRate = chargeableDogs * 10 + chargeableCats * 5 + chargeableOthers * 5;
+  const petSurcharge = Math.round(petDailyRate * safeDuration);
+
+  const seniorSurcharge = params.hasSeniorPets ? Math.round(2.5 * safeDuration) : 0;
+  const medsSurcharge = params.hasMedications ? Math.round(2.5 * safeDuration) : 0;
+  const gardenSurcharge = params.largeGarden ? Math.round(2.5 * safeDuration) : 0;
+
+  const subtotalItems = baseRate + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge;
+  const durationDiscount = 0;
+  const homeOnlyDiscount = 0;
+  const repeatClientDiscount = params.isRepeatClient ? Math.round(subtotalItems * 0.1) : 0;
+  const total = Math.max(
+    0,
+    subtotalItems - durationDiscount - homeOnlyDiscount - repeatClientDiscount,
+  );
+  const perDay = Number((total / safeDuration).toFixed(2));
+
+  return {
+    baseRate,
+    petSurcharge,
+    petSurchargePerNight: petDailyRate,
+    seniorSurcharge,
+    medsSurcharge,
+    gardenSurcharge,
+    durationDiscount,
+    homeOnlyDiscount,
+    repeatClientDiscount,
+    total,
+    perDay,
+  };
 }
 
 function formatHumanDate(dateStr?: string): string {
@@ -625,53 +738,48 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       typeof booking.location === 'string' ? booking.location.slice(0, 150).trim() : '';
     booking.notes = typeof booking.notes === 'string' ? booking.notes.slice(0, 3000).trim() : '';
 
-    // Ensure repeat client status and pricing are correctly structured
-    booking.isRepeatClient = Boolean(booking.isRepeatClient);
-    const rawPricing =
-      booking.pricing && typeof booking.pricing === 'object' && !Array.isArray(booking.pricing)
-        ? booking.pricing
-        : ({} as PricingBreakdown);
-    let repeatDiscount = Number(rawPricing.repeatClientDiscount || 0);
-    if (booking.isRepeatClient && (!repeatDiscount || repeatDiscount <= 0)) {
-      const base = Number(rawPricing.baseRate || 0);
-      const pet = Number(rawPricing.petSurcharge || 0);
-      const senior = Number(rawPricing.seniorSurcharge || 0);
-      const meds = Number(rawPricing.medsSurcharge || 0);
-      const garden = Number(rawPricing.gardenSurcharge || 0);
-      const subtotal = base + pet + senior + meds + garden;
-      if (subtotal > 0) {
-        repeatDiscount = Math.round(subtotal * 0.1);
-      }
-    }
-    booking.pricing = {
-      ...rawPricing,
-      ...(repeatDiscount > 0 ? { repeatClientDiscount: repeatDiscount } : {}),
-    };
+    // Recalculate duration and pricing identically to server/routes/booking.ts
+    const duration = getDatesDiff(startDate, endDate);
+    const dogCount = clampCount(booking.dogCount);
+    const catCount = clampCount(booking.catCount);
+    const otherCount = clampCount(booking.otherCount);
+    const hasSeniorPets = Boolean(booking.hasSeniorPets);
+    const hasMedications = Boolean(booking.hasMedications);
+    const largeGarden = Boolean(booking.largeGarden);
+    const isRepeatClient = Boolean(booking.isRepeatClient);
+
+    booking.duration = duration;
+    booking.dogCount = dogCount;
+    booking.catCount = catCount;
+    booking.otherCount = otherCount;
+    booking.petCount = dogCount + catCount + otherCount;
+    booking.hasSeniorPets = hasSeniorPets;
+    booking.hasMedications = hasMedications;
+    booking.largeGarden = largeGarden;
+    booking.isRepeatClient = isRepeatClient;
+    booking.pricing = calculateBookingPricing({
+      duration,
+      dogCount,
+      catCount,
+      otherCount,
+      hasSeniorPets,
+      hasMedications,
+      largeGarden,
+      isRepeatClient,
+    });
 
     const apiKey = process.env.RESEND_API_KEY;
-    if (!apiKey) {
-      console.error('Missing RESEND_API_KEY in Vercel Environment Variables');
-      return res.status(500).json({
-        success: false,
-        message: 'RESEND_API_KEY environment variable is not configured on Vercel.',
-      });
-    }
-
     const recipient = process.env.SITTER_EMAIL_TO;
-    if (!recipient) {
-      console.error('Missing SITTER_EMAIL_TO in Vercel Environment Variables');
-      return res.status(500).json({
-        success: false,
-        message: 'SITTER_EMAIL_TO environment variable is not configured on Vercel.',
-      });
-    }
-
     const sender = process.env.SITTER_EMAIL_FROM;
-    if (!sender) {
-      console.error('Missing SITTER_EMAIL_FROM in environment variables.');
-      return res.status(500).json({
+
+    if (!apiKey || !recipient || !sender) {
+      console.error(
+        '[Booking] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.',
+      );
+      return res.status(503).json({
         success: false,
-        message: 'SITTER_EMAIL_FROM is not configured in Vercel Environment Variables.',
+        message:
+          'Booking email delivery is currently unavailable. Please email sitterjourney@gmail.com directly.',
       });
     }
 
@@ -692,10 +800,10 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (error) {
       console.error('Resend delivery error:', error);
-      return res.status(500).json({
+      return res.status(502).json({
         success: false,
-        message: error.message || 'Resend failed to send email notification.',
-        resendError: error,
+        message:
+          'Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
       });
     }
 

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, FormEvent } from 'react';
+import React, { useState, useEffect, useMemo, useRef, FormEvent } from 'react';
 import { PrivacyDisclosure } from './PrivacyDisclosure';
 import { InfoTooltip } from './InfoTooltip';
 import { BookingConfirmation } from './BookingConfirmation';
@@ -9,11 +9,10 @@ import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import {
   getDatesDiff,
   calculateEndDateStr,
-  calculateEndDateWithMonths,
   formatHumanDate,
   getLocalDateStr,
 } from '../utils/calendarUtils';
-import { calculateBookingPricing, PricingBreakdown } from '../utils/pricingUtils';
+import { calculateBookingPricing } from '../utils/pricingUtils';
 import { BookingRequest } from '../types';
 import {
   Calendar,
@@ -166,20 +165,36 @@ export default function BookMySit({
     }
   }, [isSuccess]);
 
-  // ─── PRICING BREAKDOWN ───
-  const [pricing, setPricing] = useState<PricingBreakdown>({
-    baseRate: 999,
-    petSurcharge: 0,
-    petSurchargePerNight: 0,
-    seniorSurcharge: 0,
-    medsSurcharge: 0,
-    gardenSurcharge: 0,
-    durationDiscount: 0,
-    homeOnlyDiscount: 0,
-    repeatClientDiscount: 0,
-    total: 999,
-    perDay: 33.3,
-  });
+  // Derive exact night count synchronously from dates to match server calculation
+  const effectiveDuration =
+    startDate && endDate && endDate > startDate
+      ? getDatesDiff(startDate, endDate)
+      : Math.max(1, duration);
+
+  // ─── PRICING BREAKDOWN (synchronous, zero stale render frames) ───
+  const pricing = useMemo(
+    () =>
+      calculateBookingPricing({
+        duration: effectiveDuration,
+        dogCount,
+        catCount,
+        otherCount,
+        hasSeniorPets,
+        hasMedications,
+        largeGarden,
+        isRepeatClient,
+      }),
+    [
+      effectiveDuration,
+      dogCount,
+      catCount,
+      otherCount,
+      hasSeniorPets,
+      hasMedications,
+      largeGarden,
+      isRepeatClient,
+    ],
+  );
 
   // Synchronize internal state with changes to props
   useEffect(() => {
@@ -267,17 +282,10 @@ export default function BookMySit({
     if (!startDate) {
       setStartDate(start);
     }
-    let end = '';
-    let nightsCount = 1;
-    if (item.months) {
-      end = calculateEndDateWithMonths(start, item.months);
-      nightsCount = getDatesDiff(start, end);
-    } else if (item.days) {
-      end = calculateEndDateStr(start, item.days);
-      nightsCount = item.days;
-    }
+    const nightsCount = Math.max(1, item.days ?? 30);
+    const end = calculateEndDateStr(start, nightsCount);
     setEndDate(end);
-    setDuration(Math.max(1, nightsCount));
+    setDuration(nightsCount);
   };
 
   // Listen for milestone selections from hero rate badge circle
@@ -309,29 +317,6 @@ export default function BookMySit({
     };
   }, [startDate]);
 
-  // Pricing Engine (ensuring line items and totals add up with 100% mathematical consistency)
-  useEffect(() => {
-    const computedPricing = calculateBookingPricing({
-      duration,
-      dogCount,
-      catCount,
-      otherCount,
-      hasSeniorPets,
-      hasMedications,
-      largeGarden,
-      isRepeatClient,
-    });
-    setPricing(computedPricing);
-  }, [
-    duration,
-    dogCount,
-    catCount,
-    otherCount,
-    hasMedications,
-    hasSeniorPets,
-    largeGarden,
-    isRepeatClient,
-  ]);
 
   const handleReset = () => {
     const today = new Date();
@@ -402,7 +387,7 @@ export default function BookMySit({
       isRepeatClient,
       startDate,
       endDate,
-      duration: Math.max(1, duration),
+      duration: effectiveDuration,
       petCount: dogCount + catCount + otherCount,
       petType: derivedPetType,
       dogCount,
@@ -836,7 +821,7 @@ export default function BookMySit({
                   </div>
                   <div className="bms-nights-pill">
                     <span>
-                      {duration} {duration === 1 ? 'night' : 'nights'}
+                      {effectiveDuration} {effectiveDuration === 1 ? 'night' : 'nights'}
                     </span>
                   </div>
                 </div>
@@ -882,7 +867,7 @@ export default function BookMySit({
                 <div className="bms-line-items">
                   <div className="bms-line-item">
                     <span className="bms-item-name">
-                      Base Rate ({duration} {duration === 1 ? 'night' : 'nights'})
+                      Base Rate ({effectiveDuration} {effectiveDuration === 1 ? 'night' : 'nights'})
                     </span>
                     <span className="bms-item-price">${pricing.baseRate}</span>
                   </div>
