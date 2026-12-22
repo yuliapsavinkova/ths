@@ -5,6 +5,7 @@ import { createServer as createViteServer } from 'vite';
 import { handleBookingSubmit } from './server/routes/booking.ts';
 import { handleSubscribe } from './server/routes/subscribe.ts';
 import { handleFeedbackSubmit } from './server/routes/feedback.ts';
+import { STALE_ASSET_RECOVERY_JS } from './server/utils/staleAsset.ts';
 
 dotenv.config();
 
@@ -12,7 +13,6 @@ const app = express();
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
-
 
 // ----------------------------------------------------
 // API & MANIFEST ENDPOINTS
@@ -61,10 +61,13 @@ app.post('/api/subscribe', handleSubscribe);
 // 3. Submit Visitor Feedback / Thoughts via JSON storage & Resend alert
 app.post('/api/submit-feedback', handleFeedbackSubmit);
 
-
 // ----------------------------------------------------
 // VITE AND STATIC ASSETS SERVING
 // ----------------------------------------------------
+const setHtmlCacheHeaders = (res: express.Response) => {
+  res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+};
+
 async function startServer() {
   // Always serve public static assets reliably (enable dotfiles for .well-known)
   app.use(
@@ -82,7 +85,7 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
 
-    // Serve hashed static assets with long cache
+    // Serve hashed static assets with long immutable cache
     app.use(
       '/assets',
       express.static(path.join(distPath, 'assets'), {
@@ -91,15 +94,24 @@ async function startServer() {
       }),
     );
 
+    // Self-heal old browsers whose cached index.html requests a deleted JS bundle
+    app.get(/^\/assets\/.+\.m?js$/i, (_req, res) => {
+      res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
+      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+      res.status(200).send(STALE_ASSET_RECOVERY_JS);
+    });
+
     // Serve other static files (allowing .well-known dotfiles)
     app.use(
       express.static(distPath, {
         dotfiles: 'allow',
         setHeaders: (res, filePath) => {
           if (filePath.endsWith('.html')) {
-            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-            res.setHeader('Pragma', 'no-cache');
-            res.setHeader('Expires', '0');
+            setHtmlCacheHeaders(res);
+          } else if (filePath.endsWith('.webmanifest')) {
+            res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
           }
         },
       }),
@@ -109,19 +121,21 @@ async function startServer() {
     app.use((req, res, next) => {
       const isStaticOrWellKnown =
         req.path.startsWith('/.well-known/') ||
-        /\.(json|xml|txt|ico|png|jpe?g|webp|svg|css|js|map|woff2?|ttf|eot)$/i.test(req.path);
+        req.path.startsWith('/assets/') ||
+        /\.(json|xml|txt|ico|png|jpe?g|webp|svg|css|js|map|woff2?|ttf|eot|webmanifest)$/i.test(
+          req.path,
+        );
 
       if (isStaticOrWellKnown) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
         return res.status(404).type('text/plain').send('404 Not Found');
       }
       next();
     });
 
-    // SPA fallback: always serve index.html with NO CACHING
-    app.get('*', (req, res) => {
-      res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-      res.setHeader('Pragma', 'no-cache');
-      res.setHeader('Expires', '0');
+    // SPA fallback: always revalidate index.html (fast 304 when unchanged, fresh on deploy)
+    app.get('*', (_req, res) => {
+      setHtmlCacheHeaders(res);
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

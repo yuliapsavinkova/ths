@@ -3,7 +3,34 @@
   "outputDirectory": "dist",
   "headers": [
     {
-      "source": "/(.*\\.html|)",
+      "source": "/",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.html",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/((?!api/|assets/|images/|originals/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/site.webmanifest",
       "headers": [
         {
           "key": "Cache-Control",
@@ -22,6 +49,10 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/assets/:file(.*\\.m?js)",
+      "destination": "/api/stale-asset"
+    },
     {
       "source": "/((?!api/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
