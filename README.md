@@ -80,12 +80,12 @@ The application will start with live reload at **`http://localhost:3000`**.
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Boots the Express server and Vite development middleware via `tsx` on port `3000`. |
-| `npm run build` | Builds client assets (`dist/`), bundles `server.ts` into `dist/server.cjs`, and bundles `api-src/*.ts` into self-contained `api/*.js` files using `esbuild`. |
-| `npm start` | Runs the production server (`node server.ts`). |
-| `npm run lint` | Runs TypeScript static type checking without emitting files (`tsc --noEmit`). |
-| `npm run preview` | Locally preview the client-side production build with Vite. |
-| `npm run clean` | Cleans up the `dist` build directory and compiled server artifact. |
+| `pnpm dev` | Boots the Express server and Vite development middleware via `tsx` on port `3000`. |
+| `pnpm build` | Builds client assets (`dist/`), bundles `server.ts` into `dist/server.cjs`, and bundles `api-src/*.ts` into self-contained `api/*.js` files using `esbuild`. |
+| `pnpm start` | Runs the production server (`node server.ts`). |
+| `pnpm lint` | Runs TypeScript static type checking without emitting files (`tsc --noEmit`). |
+| `pnpm preview` | Locally preview the client-side production build with Vite. |
+| `pnpm clean` | Cleans up the `dist` build directory and compiled server artifact. |
 
 ---
 
@@ -94,8 +94,10 @@ The application will start with live reload at **`http://localhost:3000`**.
 To generate the frontend bundle, Express bundle, and Vercel serverless bundles:
 
 ```bash
-npm run build
+pnpm build
 ```
+
+> **Package manager:** This project uses **`pnpm`** (`pnpm-lock.yaml`). Avoid mixing `npm` and `pnpm` or committing `package-lock.json`, as that can cause missing native Rollup binaries on Apple Silicon and lockfile mismatches on Vercel.
 
 ### Why `api/*.js` Is Committed (and When to Rebuild)
 
@@ -105,14 +107,14 @@ This project shares one copy of its pricing, validation, formatting, and email c
 - **Express (`server/`)**
 - **Vercel serverless functions (`api-src/` → `api/*.js`)**
 
-Because `package.json` uses `"type": "module"` and TypeScript uses bundler-style `.ts` import extensions, Vercel's standalone per-file builder cannot resolve cross-folder `.ts` imports directly. To avoid duplicating backend logic, `npm run build` runs `esbuild` to bundle each file in `api-src/*.ts` into a self-contained ESM file inside `api/*.js` (with `resend` as the only external import).
+Because `package.json` uses `"type": "module"` and TypeScript uses bundler-style `.ts` import extensions, Vercel's standalone per-file builder cannot resolve cross-folder `.ts` imports directly. To avoid duplicating backend logic, `pnpm build` runs `esbuild` to bundle each file in `api-src/*.ts` into a self-contained ESM file inside `api/*.js` (with `resend` as the only external import).
 
 Vercel discovers serverless routes from the `/api/` folder **in the Git repository** before running `buildCommand`. That means `api/*.js` must stay tracked in Git (do not add `api/*.js` to `.gitignore`).
 
-| What you changed | Do you need to run `npm run build` before pushing? |
+| What you changed | Do you need to run `pnpm build` before pushing? |
 |---|---|
 | Frontend only (`src/`, styles, images, copy) | **No** — Vercel rebuilds `dist/` automatically on push. |
-| Backend or shared logic (`server/`, `api-src/`, or `src/utils/*` imported by the backend) | **Yes** — run `npm run build` and commit the updated `api/*.js` files so Vercel deploys matching API code instead of stale bundles or `404`s. |
+| Backend or shared logic (`server/`, `api-src/`, or `src/utils/*` imported by the backend) | **Yes** — run `pnpm build` and commit the updated `api/*.js` files so Vercel deploys matching API code instead of stale bundles or `404`s. |
 
 > **Important:** Shared helpers imported by `api-src/*.ts` (such as `server/utils/vercelAdapter.ts`) must live **outside** `api-src/*.ts` because the `esbuild api-src/*.ts` glob turns every top-level file in `api-src/` into a serverless endpoint in `api/`.
 
