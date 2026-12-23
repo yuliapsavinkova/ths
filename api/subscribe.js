@@ -41,7 +41,7 @@ var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
 var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
 
 // src/utils/emailUtils.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+@[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+\.[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]{2,}$/;
 function getContactEmailAddress() {
   const [user, domain, tld] = CONTACT_EMAIL_PARTS;
   return `${user}@${domain}.${tld}`;
@@ -316,7 +316,7 @@ async function sendSingleSitterAlert(params) {
       to: recipient,
       subject: sanitizeHeaderText(params.subject),
       html: params.html,
-      ...params.replyTo ? { replyTo: params.replyTo } : {}
+      ...params.replyTo ? { replyTo: sanitizeHeaderText(params.replyTo) } : {}
     });
     if (emailError) {
       console.error(`[${params.logLabel}] Resend error delivering email:`, emailError);
@@ -390,7 +390,7 @@ function createVercelSubmissionHandler({
 }) {
   return async function handler(req, res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     if (req.method === "OPTIONS") {
       return res.status(200).end();

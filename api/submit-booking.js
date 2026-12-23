@@ -1,4 +1,5 @@
 // server/core/handlers.ts
+import { randomBytes } from "node:crypto";
 import { Resend } from "resend";
 
 // src/utils/pricingUtils.ts
@@ -126,7 +127,7 @@ var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
 var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
 
 // src/utils/emailUtils.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+@[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+\.[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]{2,}$/;
 function getContactEmailAddress() {
   const [user, domain, tld] = CONTACT_EMAIL_PARTS;
   return `${user}@${domain}.${tld}`;
@@ -677,14 +678,17 @@ async function processBookingSubmission({
   const dogCount = clampPetCount(booking.dogCount);
   const catCount = clampPetCount(booking.catCount);
   const otherCount = clampPetCount(booking.otherCount);
+  const totalPets = dogCount + catCount + otherCount;
+  if (totalPets > 4) {
+    return errorResponse(400, "Please select up to 4 pets total.");
+  }
+  const derivedPetType = dogCount > 0 && catCount > 0 || dogCount > 0 && otherCount > 0 || catCount > 0 && otherCount > 0 ? "mixed" : dogCount > 0 ? "dog" : catCount > 0 ? "cat" : otherCount > 0 ? "other" : "none";
   const hasSeniorPets = Boolean(booking.hasSeniorPets);
   const hasMedications = Boolean(booking.hasMedications);
   const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
-  const bookingId = Math.random().toString(36).substring(2, 9);
-  const { hpTrap: _hp, ...cleanBooking } = booking;
+  const bookingId = randomBytes(4).toString("hex");
   const sanitizedBooking = {
-    ...cleanBooking,
     id: bookingId,
     startDate,
     endDate,
@@ -696,8 +700,8 @@ async function processBookingSubmission({
     dogCount,
     catCount,
     otherCount,
-    petCount: dogCount + catCount + otherCount,
-    petType: typeof booking.petType === "string" ? booking.petType : "none",
+    petCount: totalPets,
+    petType: derivedPetType,
     hasSeniorPets,
     hasMedications,
     largeGarden,
@@ -733,7 +737,7 @@ async function processBookingSubmission({
           `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || "Location"})`
         ),
         html: generateBookingEmailHtml(sanitizedBooking),
-        replyTo: sanitizedBooking.email || recipient
+        replyTo: sanitizeHeaderText(sanitizedBooking.email || recipient)
       });
       if (sitterError) {
         console.error("Resend error delivering sitter notification:", sitterError);
@@ -754,7 +758,7 @@ async function processBookingSubmission({
           to: sanitizedBooking.email,
           subject: clientSubject,
           html: generateBookingConfirmationEmailHtml(sanitizedBooking),
-          replyTo: recipient
+          replyTo: sanitizeHeaderText(recipient)
         });
         if (clientError) {
           console.warn("Resend client confirmation notice:", clientError);
@@ -804,7 +808,7 @@ function createVercelSubmissionHandler({
 }) {
   return async function handler(req, res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     if (req.method === "OPTIONS") {
       return res.status(200).end();

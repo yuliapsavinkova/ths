@@ -1,4 +1,5 @@
 // server/core/handlers.ts
+import { randomBytes } from "node:crypto";
 import { Resend } from "resend";
 
 // src/utils/pricingUtils.ts
@@ -41,7 +42,7 @@ var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
 var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
 
 // src/utils/emailUtils.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var EMAIL_REGEX = /^[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+@[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+\.[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]{2,}$/;
 function getContactEmailAddress() {
   const [user, domain, tld] = CONTACT_EMAIL_PARTS;
   return `${user}@${domain}.${tld}`;
@@ -323,7 +324,7 @@ async function sendSingleSitterAlert(params) {
       to: recipient,
       subject: sanitizeHeaderText(params.subject),
       html: params.html,
-      ...params.replyTo ? { replyTo: params.replyTo } : {}
+      ...params.replyTo ? { replyTo: sanitizeHeaderText(params.replyTo) } : {}
     });
     if (emailError) {
       console.error(`[${params.logLabel}] Resend error delivering email:`, emailError);
@@ -378,7 +379,7 @@ async function processFeedbackSubmission({
     hasEmail: Boolean(feedbackData.email),
     messageLength: feedbackData.message.length
   });
-  const feedbackId = Math.random().toString(36).substring(2, 9);
+  const feedbackId = randomBytes(4).toString("hex");
   const savedLocally = onPersistLocal ? await onPersistLocal(feedbackId, feedbackData) : false;
   const senderInfo = email ? `from ${email}` : "from Website Visitor";
   const sendResult = await sendSingleSitterAlert({
@@ -416,7 +417,7 @@ function createVercelSubmissionHandler({
 }) {
   return async function handler(req, res) {
     res.setHeader("Access-Control-Allow-Origin", "*");
-    res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+    res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     if (req.method === "OPTIONS") {
       return res.status(200).end();
