@@ -1,0 +1,390 @@
+// server/core/handlers.ts
+import { Resend } from "resend";
+
+// src/utils/pricingUtils.ts
+var BASE_PRICE_BY_NIGHT = {
+  1: 99,
+  2: 160,
+  3: 200,
+  4: 240,
+  5: 260,
+  6: 280,
+  7: 299,
+  8: 342,
+  9: 384,
+  10: 427,
+  11: 470,
+  12: 513,
+  13: 555,
+  14: 598,
+  15: 641,
+  16: 683,
+  17: 726,
+  18: 769,
+  19: 812,
+  20: 854,
+  21: 897,
+  22: 908,
+  23: 920,
+  24: 931,
+  25: 942,
+  26: 954,
+  27: 965,
+  28: 976,
+  29: 988,
+  30: 999
+};
+var RATE_PER_NIGHT_AFTER_30 = BASE_PRICE_BY_NIGHT[30] / 30;
+
+// server/utils/htmlEscape.ts
+var HTML_ESCAPE_MAP = {
+  "&": "&amp;",
+  "<": "&lt;",
+  ">": "&gt;",
+  '"': "&quot;",
+  "'": "&#39;"
+};
+function escapeHtml(value) {
+  if (value === null || value === void 0) return "";
+  return String(value).replace(/[&<>"']/g, (ch) => HTML_ESCAPE_MAP[ch]);
+}
+function sanitizeHeaderText(value) {
+  if (value === null || value === void 0) return "";
+  return String(value).replace(/[\r\n\t]+/g, " ").trim();
+}
+function toFiniteNumber(value) {
+  if (value === null || value === void 0 || value === "") return void 0;
+  const num = Number(value);
+  return Number.isFinite(num) ? num : void 0;
+}
+
+// server/utils/newsletterEmail.ts
+function generateNewsletterEmailHtml(email, totalSubscribers) {
+  const subscribedAt = (/* @__PURE__ */ new Date()).toLocaleString("en-US", {
+    timeZone: "America/Los_Angeles",
+    dateStyle: "full",
+    timeStyle: "short"
+  });
+  const safeEmail = escapeHtml(email.trim());
+  const safeTotal = toFiniteNumber(totalSubscribers);
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+      <div style="text-align: center; margin-bottom: 24px;">
+        <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
+          Availability Updates
+        </span>
+        <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Newsletter Subscriber!</h2>
+        <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
+      </div>
+
+      <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px; text-align: center;">
+        <p style="margin: 0 0 12px 0; font-size: 14px; color: #555555; line-height: 1.5;">
+          A new subscriber signed up to receive your monthly calendar availability and updates:
+        </p>
+        <div style="font-size: 18px; font-weight: 600; background-color: #fcfaf7; color: #b08c40; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid #f3ebd8; word-break: break-all;">
+          <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none;">${safeEmail}</a>
+        </div>
+      </div>
+
+      <div style="background-color: #ffffff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2;">
+        <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+          <tr>
+            <td style="padding: 5px 0; color: #666666; width: 140px; font-weight: 500;">Subscribed Date:</td>
+            <td style="padding: 5px 0; color: #1a1a1a;">${subscribedAt} (PT)</td>
+          </tr>
+          ${safeTotal !== void 0 ? `
+          <tr>
+            <td style="padding: 5px 0; color: #666666; font-weight: 500;">Total Active List:</td>
+            <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${Math.floor(safeTotal)} subscribers</td>
+          </tr>` : ""}
+        </table>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #888888; line-height: 1.6;">
+        Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates
+      </div>
+    </div>
+  `;
+}
+
+// server/utils/rateLimit.ts
+var DEFAULT_WINDOW_MS = 10 * 60 * 1e3;
+var DEFAULT_MAX_REQUESTS = 5;
+var MAX_BUCKETS = 5e3;
+var buckets = /* @__PURE__ */ new Map();
+function getHeaderString(value) {
+  if (typeof value === "string") return value.trim();
+  if (Array.isArray(value) && typeof value[0] === "string") return value[0].trim();
+  return "";
+}
+function getClientIp(req) {
+  if (typeof req.ip === "string" && req.ip.trim()) {
+    return req.ip.trim().slice(0, 100);
+  }
+  const realIp = getHeaderString(req.headers?.["x-real-ip"]);
+  if (realIp) {
+    return realIp.slice(0, 100);
+  }
+  const forwarded = getHeaderString(req.headers?.["x-forwarded-for"]);
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first.slice(0, 100);
+  }
+  const remoteAddr = req.socket?.remoteAddress;
+  if (typeof remoteAddr === "string" && remoteAddr.trim()) {
+    return remoteAddr.trim().slice(0, 100);
+  }
+  return "unknown";
+}
+function pruneExpiredBuckets(now) {
+  for (const [key, bucket] of buckets.entries()) {
+    if (bucket.resetAt <= now) {
+      buckets.delete(key);
+    }
+  }
+  while (buckets.size >= MAX_BUCKETS) {
+    const oldestKey = buckets.keys().next().value;
+    if (!oldestKey) break;
+    buckets.delete(oldestKey);
+  }
+}
+function checkRateLimitByIp(clientIp, options) {
+  const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
+  const maxRequests = options.maxRequests ?? DEFAULT_MAX_REQUESTS;
+  const now = Date.now();
+  const safeIp = clientIp.trim().slice(0, 100) || "unknown";
+  const bucketKey = `${options.keyPrefix}:${safeIp}`;
+  const existing = buckets.get(bucketKey);
+  if (!existing || existing.resetAt <= now) {
+    if (buckets.size >= MAX_BUCKETS) {
+      pruneExpiredBuckets(now);
+    }
+    buckets.set(bucketKey, {
+      count: 1,
+      resetAt: now + windowMs
+    });
+    return {
+      allowed: true,
+      remaining: Math.max(0, maxRequests - 1),
+      retryAfterSeconds: Math.ceil(windowMs / 1e3)
+    };
+  }
+  if (existing.count >= maxRequests) {
+    return {
+      allowed: false,
+      remaining: 0,
+      retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1e3))
+    };
+  }
+  existing.count += 1;
+  return {
+    allowed: true,
+    remaining: Math.max(0, maxRequests - existing.count),
+    retryAfterSeconds: Math.max(1, Math.ceil((existing.resetAt - now) / 1e3))
+  };
+}
+function isHoneypotTriggered(body) {
+  return typeof body.hpTrap === "string" && body.hpTrap.trim().length > 0;
+}
+
+// server/core/handlers.ts
+var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+var RATE_LIMIT_WINDOW_MS = 10 * 60 * 1e3;
+var RATE_LIMIT_MAX_REQUESTS = 5;
+function parseJsonBody(rawBody) {
+  let parsed = rawBody;
+  if (typeof parsed === "string") {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch (e) {
+      console.error("Failed to parse JSON body string:", e);
+      return { ok: false };
+    }
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    return { ok: false };
+  }
+  return { ok: true, data: parsed };
+}
+function readEmailConfigFromEnv(fallback) {
+  return {
+    apiKey: process.env.RESEND_API_KEY || fallback?.apiKey || "",
+    recipient: process.env.SITTER_EMAIL_TO || fallback?.recipient || "",
+    sender: process.env.SITTER_EMAIL_FROM || fallback?.sender || ""
+  };
+}
+async function processSubscribeSubmission({
+  rawBody,
+  clientIp,
+  emailConfig,
+  allowLocalSaveFallback = false,
+  onPersistLocal
+}) {
+  const rateLimit = checkRateLimitByIp(clientIp, {
+    keyPrefix: "subscribe",
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS
+  });
+  if (!rateLimit.allowed) {
+    return {
+      status: 429,
+      headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
+      body: {
+        success: false,
+        message: "Too many subscription attempts right now. Please wait a few minutes and try again."
+      }
+    };
+  }
+  const parsed = parseJsonBody(rawBody);
+  if (!parsed.ok) {
+    return {
+      status: 400,
+      body: {
+        success: false,
+        message: "Invalid subscription payload received."
+      }
+    };
+  }
+  const body = parsed.data;
+  if (isHoneypotTriggered(body)) {
+    console.warn("[Subscribe] Filtered automated submission via honeypot.");
+    return {
+      status: 200,
+      body: {
+        success: true,
+        message: "Successfully subscribed to monthly updates.",
+        spamFiltered: true,
+        emailConfigured: true,
+        emailSent: false
+      }
+    };
+  }
+  const email = typeof body.email === "string" ? body.email.slice(0, 150).trim() : "";
+  if (!email || !EMAIL_REGEX.test(email)) {
+    return {
+      status: 400,
+      body: {
+        success: false,
+        message: "Please provide a valid email address."
+      }
+    };
+  }
+  console.log("[Subscribe] Processing newsletter subscription request.");
+  let savedLocally = false;
+  let totalSubscribers;
+  if (onPersistLocal) {
+    const result = await onPersistLocal(email);
+    savedLocally = result.savedLocally;
+    totalSubscribers = result.totalSubscribers;
+  }
+  const { apiKey, recipient, sender } = emailConfig;
+  const emailConfigured = Boolean(apiKey && recipient && sender);
+  let emailSent = false;
+  let resendData = null;
+  if (emailConfigured) {
+    try {
+      const resend = new Resend(apiKey);
+      const { data, error: emailError } = await resend.emails.send({
+        from: sender,
+        to: recipient,
+        subject: sanitizeHeaderText(`New Newsletter Subscriber: ${email}`),
+        html: generateNewsletterEmailHtml(email, totalSubscribers)
+      });
+      if (emailError) {
+        console.error("[Subscribe] Resend error delivering subscription alert:", emailError);
+        return {
+          status: 502,
+          body: {
+            success: false,
+            message: "Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly."
+          }
+        };
+      }
+      resendData = data;
+      emailSent = true;
+      console.log("Newsletter subscription email notification sent successfully via Resend");
+    } catch (emailErr) {
+      const msg = emailErr instanceof Error ? emailErr.message : String(emailErr);
+      console.error("[Subscribe] Resend dispatch exception:", msg);
+      return {
+        status: 502,
+        body: {
+          success: false,
+          message: "Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly."
+        }
+      };
+    }
+  } else {
+    console.warn(
+      "[Subscribe] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured."
+    );
+    if (!allowLocalSaveFallback) {
+      return {
+        status: 503,
+        body: {
+          success: false,
+          message: "Newsletter subscription delivery is currently unavailable. Please email sitterjourney@gmail.com directly."
+        }
+      };
+    }
+    if (!savedLocally) {
+      return {
+        status: 500,
+        body: {
+          success: false,
+          message: "Could not save your subscription. Please try again or email sitterjourney@gmail.com directly."
+        }
+      };
+    }
+  }
+  return {
+    status: 200,
+    body: {
+      success: true,
+      message: emailSent ? "Successfully subscribed to monthly updates." : "Subscription saved locally (email notifications not configured).",
+      email,
+      emailConfigured,
+      emailSent,
+      resendData
+    }
+  };
+}
+
+// api-src/subscribe.ts
+async function handler(req, res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  if (req.method === "OPTIONS") {
+    return res.status(200).end();
+  }
+  if (req.method !== "POST") {
+    return res.status(405).json({
+      success: false,
+      message: "Method Not Allowed"
+    });
+  }
+  try {
+    const result = await processSubscribeSubmission({
+      rawBody: req.body,
+      clientIp: getClientIp(req),
+      emailConfig: readEmailConfigFromEnv(),
+      allowLocalSaveFallback: false
+    });
+    if (result.headers) {
+      for (const [key, value] of Object.entries(result.headers)) {
+        res.setHeader(key, value);
+      }
+    }
+    return res.status(result.status).json(result.body);
+  } catch (error) {
+    console.error("Unhandled serverless exception in /api/subscribe:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly."
+    });
+  }
+}
+export {
+  handler as default
+};

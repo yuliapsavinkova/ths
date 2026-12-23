@@ -1,6 +1,5 @@
-import type { VercelRequest, VercelResponse } from '@vercel/node';
-
-const STALE_ASSET_RECOVERY_JS = `(function () {
+// server/utils/staleAsset.ts
+var STALE_ASSET_RECOVERY_JS = `(function () {
   var now = Date.now();
   var key = 'yulia_asset_reload_ts';
   try {
@@ -18,10 +17,14 @@ const STALE_ASSET_RECOVERY_JS = `(function () {
 })();
 `;
 
-export default function handler(_req: VercelRequest, res: VercelResponse) {
-  res.setHeader('Content-Type', 'application/javascript; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
-  res.setHeader('Pragma', 'no-cache');
-  res.setHeader('Expires', '0');
+// api-src/stale-asset.ts
+function handler(_req, res) {
+  res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate, max-age=0");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
   return res.status(200).send(STALE_ASSET_RECOVERY_JS);
 }
+export {
+  handler as default
+};

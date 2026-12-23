@@ -75,6 +75,13 @@ async function startServer() {
   app.use(
     express.static(path.join(process.cwd(), 'public'), {
       dotfiles: 'allow',
+      setHeaders: (res, filePath) => {
+        if (path.basename(filePath) === 'sw.js') {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+          res.setHeader('Pragma', 'no-cache');
+          res.setHeader('Expires', '0');
+        }
+      },
     }),
   );
 
@@ -110,7 +117,11 @@ async function startServer() {
       express.static(distPath, {
         dotfiles: 'allow',
         setHeaders: (res, filePath) => {
-          if (filePath.endsWith('.html')) {
+          if (path.basename(filePath) === 'sw.js') {
+            res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate, max-age=0');
+            res.setHeader('Pragma', 'no-cache');
+            res.setHeader('Expires', '0');
+          } else if (filePath.endsWith('.html')) {
             setHtmlCacheHeaders(res);
           } else if (filePath.endsWith('.webmanifest')) {
             res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');

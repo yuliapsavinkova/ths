@@ -1,4 +1,10 @@
-import type { Request } from 'express';
+export interface RequestLike {
+  ip?: string;
+  headers?: Record<string, string | string[] | undefined>;
+  socket?: {
+    remoteAddress?: string;
+  };
+}
 
 interface RateLimitBucket {
   count: number;
@@ -23,9 +29,26 @@ const MAX_BUCKETS = 5000;
 
 const buckets = new Map<string, RateLimitBucket>();
 
-export function getClientIp(req: Request): string {
+function getHeaderString(value: string | string[] | undefined): string {
+  if (typeof value === 'string') return value.trim();
+  if (Array.isArray(value) && typeof value[0] === 'string') return value[0].trim();
+  return '';
+}
+
+export function getClientIp(req: RequestLike): string {
   if (typeof req.ip === 'string' && req.ip.trim()) {
     return req.ip.trim().slice(0, 100);
+  }
+
+  const realIp = getHeaderString(req.headers?.['x-real-ip']);
+  if (realIp) {
+    return realIp.slice(0, 100);
+  }
+
+  const forwarded = getHeaderString(req.headers?.['x-forwarded-for']);
+  if (forwarded) {
+    const first = forwarded.split(',')[0]?.trim();
+    if (first) return first.slice(0, 100);
   }
 
   const remoteAddr = req.socket?.remoteAddress;
@@ -51,15 +74,15 @@ function pruneExpiredBuckets(now: number): void {
   }
 }
 
-export function checkRateLimit(
-  req: Request,
+export function checkRateLimitByIp(
+  clientIp: string,
   options: RateLimitOptions,
 ): RateLimitResult {
   const windowMs = options.windowMs ?? DEFAULT_WINDOW_MS;
   const maxRequests = options.maxRequests ?? DEFAULT_MAX_REQUESTS;
   const now = Date.now();
-  const clientIp = getClientIp(req);
-  const bucketKey = `${options.keyPrefix}:${clientIp}`;
+  const safeIp = clientIp.trim().slice(0, 100) || 'unknown';
+  const bucketKey = `${options.keyPrefix}:${safeIp}`;
 
   const existing = buckets.get(bucketKey);
 
