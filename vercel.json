@@ -67,6 +67,14 @@
   ],
   "rewrites": [
     {
+      "source": "/ai-catalog.json",
+      "destination": "/.well-known/ai-catalog.json"
+    },
+    {
+      "source": "/.well-known/ard.json",
+      "destination": "/.well-known/ai-catalog.json"
+    },
+    {
       "source": "/assets/:file(.*\\.m?js)",
       "destination": "/api/stale-asset"
     },

@@ -6,7 +6,7 @@ Full-stack TypeScript application built with React 19, Vite 6, Express, and a cu
 
 - **Shared dual-runtime backend:** Form validation, pricing logic, rate limiting, HTML escaping, and email templates live in a framework-free core (`server/core/`, `server/utils/`, `src/utils/`) shared by both Express and Vercel without duplicated code.
 - **Self-contained serverless bundles:** `esbuild` compiles thin Vercel wrappers (`api-src/*.ts`) into standalone ESM endpoints (`api/*.js`) during `pnpm build`, leaving only `resend` and `node:crypto` external.
-- **Custom CSS design system:** Modular stylesheets under `src/styles/` built on CSS custom properties and design tokens (`src/styles/tokens/`) — no Tailwind, no CSS-in-JS runtime, no inline `style` props, and no `!important`.
+- **Custom CSS design system:** Modular stylesheets under `src/styles/` built on CSS custom properties and design tokens (`src/styles/tokens/`), with no CSS-in-JS runtime or utility-class framework.
 - **Hardened API handlers:** Server-side input validation and explicit field allowlisting, server-computed pricing and derived fields, honeypot filtering, bounded in-memory IP rate limiting, `node:crypto` reference IDs, sanitized email headers, escaped HTML email templates, malformed-JSON `400` handling, and atomic queued writes for local JSON fallback files.
 - **Zero-downtime asset caching:** Immutable long-term caching for hashed `/assets/*` bundles, `must-revalidate` for HTML, a no-cache self-unregistering `public/sw.js` to retire legacy service workers, and a `/api/stale-asset` fallback that recovers open tabs from missing chunk hashes after deploys.
 
@@ -30,6 +30,7 @@ Full-stack TypeScript application built with React 19, Vite 6, Express, and a cu
    ```
 
    Configure what you need:
+
    - `RESEND_API_KEY` — API key for Resend transactional email
    - `SITTER_EMAIL_FROM` — verified sender address in Resend
    - `SITTER_EMAIL_TO` — destination address for notification emails
@@ -48,14 +49,14 @@ Full-stack TypeScript application built with React 19, Vite 6, Express, and a cu
 
 ## Scripts
 
-| Command        | What it does                                                                                           |
-| -------------- | ------------------------------------------------------------------------------------------------------ |
-| `pnpm dev`     | Starts Express with Vite middleware via `tsx` on port `3000`                                           |
-| `pnpm lint`    | Type-checks the repo with `tsc --noEmit`                                                               |
-| `pnpm build`   | Builds `dist/`, bundles `server.ts` into `dist/server.cjs`, and bundles `api-src/*.ts` into `api/*.js` |
-| `pnpm start`   | Starts the server with `node server.ts`                                                                |
-| `pnpm preview` | Previews the built frontend with Vite                                                                  |
-| `pnpm clean`   | Deletes `dist` and `server.js`                                                                         |
+| Command | What it does |
+|---|---|
+| `pnpm dev` | Starts Express with Vite middleware via `tsx` on port `3000` |
+| `pnpm lint` | Type-checks the repo with `tsc --noEmit` |
+| `pnpm build` | Builds `dist/`, bundles `server.ts` into `dist/server.cjs`, and bundles `api-src/*.ts` into `api/*.js` |
+| `pnpm start` | Starts the server with `node server.ts` |
+| `pnpm preview` | Previews the built frontend with Vite |
+| `pnpm clean` | Deletes `dist` and `server.js` |
 
 ## Project Layout
 
@@ -104,6 +105,6 @@ Set these in the hosting dashboard (never commit secrets):
 - **`public/sw.js`:** Minimal service worker served with `Cache-Control: no-cache, no-store, must-revalidate, max-age=0` (configured in both `vercel.json` and `server.ts`). Clears caches, unregisters any legacy worker, and reloads open clients. If deployed behind a CDN like Cloudflare, purge `/sw.js` once after deploying so edge caches don't keep an older response or `404`.
 - **`/api/stale-asset`:** Rewrites requests for missing hashed `/assets/*.js` and `*.mjs` files to a small no-cache script that triggers a single cache-busted reload (`?_v=...`) to protect open tabs after a deployment.
 
-## Code & Styling Conventions
+## Formatting
 
-See `AGENTS.md` for project rules: token-based CSS under `src/styles/`, no Tailwind utilities, no inline `style` props, no `!important`, single quotes, trailing commas, semicolons, and 2-space indentation.
+Code formatting is configured in `.prettierrc` and `.editorconfig`.
