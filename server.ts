@@ -10,8 +10,22 @@ import { STALE_ASSET_RECOVERY_JS } from './server/utils/staleAsset.ts';
 dotenv.config();
 
 const app = express();
+app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '50kb' }));
+app.use(
+  (
+    err: SyntaxError & { status?: number; body?: unknown },
+    _req: express.Request,
+    res: express.Response,
+    next: express.NextFunction,
+  ) => {
+    if (err instanceof SyntaxError && err.status === 400 && 'body' in err) {
+      return res.status(400).json({ success: false, message: 'Invalid JSON payload.' });
+    }
+    return next(err);
+  },
+);
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 
 

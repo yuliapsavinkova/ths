@@ -1,6 +1,7 @@
 import { CONTACT_EMAIL_PARTS } from '../data/site.ts';
 
-export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const EMAIL_REGEX =
+  /^[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+@[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]+\.[^\s@<>()[\]\\,;:"\u0000-\u001F\u007F]{2,}$/;
 
 export function getContactEmailAddress(): string {
   const [user, domain, tld] = CONTACT_EMAIL_PARTS;

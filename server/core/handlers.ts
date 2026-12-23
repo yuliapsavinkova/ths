@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import { Resend } from 'resend';
 import { calculateBookingPricing } from '../../src/utils/pricingUtils.ts';
 import { getDatesDiff, formatHumanDate, isValidDateStr } from '../../src/utils/calendarUtils.ts';
@@ -206,15 +207,31 @@ export async function processBookingSubmission({
   const dogCount = clampPetCount(booking.dogCount);
   const catCount = clampPetCount(booking.catCount);
   const otherCount = clampPetCount(booking.otherCount);
+  const totalPets = dogCount + catCount + otherCount;
+  if (totalPets > 4) {
+    return errorResponse(400, 'Please select up to 4 pets total.');
+  }
+
+  const derivedPetType: BookingRequest['petType'] =
+    (dogCount > 0 && catCount > 0) ||
+    (dogCount > 0 && otherCount > 0) ||
+    (catCount > 0 && otherCount > 0)
+      ? 'mixed'
+      : dogCount > 0
+        ? 'dog'
+        : catCount > 0
+          ? 'cat'
+          : otherCount > 0
+            ? 'other'
+            : 'none';
+
   const hasSeniorPets = Boolean(booking.hasSeniorPets);
   const hasMedications = Boolean(booking.hasMedications);
   const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
 
-  const bookingId = Math.random().toString(36).substring(2, 9);
-  const { hpTrap: _hp, ...cleanBooking } = booking;
+  const bookingId = randomBytes(4).toString('hex');
   const sanitizedBooking: BookingRequest = {
-    ...(cleanBooking as Partial<BookingRequest>),
     id: bookingId,
     startDate,
     endDate,
@@ -226,8 +243,8 @@ export async function processBookingSubmission({
     dogCount,
     catCount,
     otherCount,
-    petCount: dogCount + catCount + otherCount,
-    petType: typeof booking.petType === 'string' ? booking.petType : 'none',
+    petCount: totalPets,
+    petType: derivedPetType,
     hasSeniorPets,
     hasMedications,
     largeGarden,
@@ -267,7 +284,7 @@ export async function processBookingSubmission({
           `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || 'Location'})`,
         ),
         html: generateBookingEmailHtml(sanitizedBooking),
-        replyTo: sanitizedBooking.email || recipient,
+        replyTo: sanitizeHeaderText(sanitizedBooking.email || recipient),
       });
 
       if (sitterError) {
@@ -294,7 +311,7 @@ export async function processBookingSubmission({
           to: sanitizedBooking.email,
           subject: clientSubject,
           html: generateBookingConfirmationEmailHtml(sanitizedBooking),
-          replyTo: recipient,
+          replyTo: sanitizeHeaderText(recipient),
         });
 
         if (clientError) {
@@ -376,7 +393,7 @@ async function sendSingleSitterAlert(params: {
       to: recipient,
       subject: sanitizeHeaderText(params.subject),
       html: params.html,
-      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+      ...(params.replyTo ? { replyTo: sanitizeHeaderText(params.replyTo) } : {}),
     });
 
     if (emailError) {
@@ -440,7 +457,7 @@ export async function processFeedbackSubmission({
     messageLength: feedbackData.message.length,
   });
 
-  const feedbackId = Math.random().toString(36).substring(2, 9);
+  const feedbackId = randomBytes(4).toString('hex');
   const savedLocally = onPersistLocal ? await onPersistLocal(feedbackId, feedbackData) : false;
   const senderInfo = email ? `from ${email}` : 'from Website Visitor';
 
