@@ -1,32 +1,16 @@
 import React, { useState, useEffect, useMemo, useRef, FormEvent } from 'react';
+import { Calendar } from 'lucide-react';
 import { PrivacyDisclosure } from './PrivacyDisclosure';
-import { InfoTooltip } from './InfoTooltip';
 import { BookingConfirmation } from './BookingConfirmation';
-import { EmailTrigger } from './EmailTrigger';
+import { BookingPetsStep } from './BookingPetsStep';
+import { BookingContactStep } from './BookingContactStep';
+import { BookingReceiptCard } from './BookingReceiptCard';
 import ReferralPerkCard from './ReferralPerkCard';
 import { PawIcon } from './Icons';
-import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
-import {
-  getDatesDiff,
-  calculateEndDateStr,
-  formatHumanDate,
-  getLocalDateStr,
-} from '../utils/calendarUtils';
+import { getDatesDiff, calculateEndDateStr, getLocalDateStr } from '../utils/calendarUtils';
 import { calculateBookingPricing } from '../utils/pricingUtils';
 import { EMAIL_REGEX } from '../utils/emailUtils';
 import { BookingRequest } from '../types';
-import {
-  Calendar,
-  Plus,
-  Minus,
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  MessageSquare,
-  Info,
-  AlertCircle,
-} from 'lucide-react';
 
 interface MilestonePreset {
   days?: number;
@@ -540,122 +524,19 @@ export default function BookMySit({
               </div>
 
               {/* STEP 2: PET COUNTS (Horizontal compact counter) */}
-              <div className="bms-step-group bms-step-2">
-                <div className="bms-step-title">
-                  <span className="bms-number">2</span>
-                  Pets (4 max)
-                </div>
-
-                <div className="bms-pet-counters-container">
-                  {/* Dog */}
-                  <div className={`bms-pet-row ${dogCount > 0 ? 'has-pets' : ''}`}>
-                    <div className="bms-pet-label-group">
-                      <span className="bms-pet-emoji">🐶</span>
-                      <span className="bms-pet-name">Dogs</span>
-                    </div>
-                    <div className="bms-pet-stepper">
-                      <button
-                        type="button"
-                        disabled={dogCount <= 0}
-                        onClick={() => setDogCount((p) => Math.max(0, p - 1))}
-                        className="bms-circle-btn"
-                        aria-label="Decrease dog count"
-                      >
-                        <Minus size={12} />
-                      </button>
-                      <span className="bms-counter-value">{dogCount}</span>
-                      <button
-                        type="button"
-                        disabled={dogCount + catCount + otherCount >= 4}
-                        onClick={() => setDogCount((p) => Math.min(4, p + 1))}
-                        className="bms-circle-btn"
-                        aria-label="Increase dog count"
-                      >
-                        <Plus size={12} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Cat */}
-                  <div className={`bms-pet-row ${catCount > 0 ? 'has-pets' : ''}`}>
-                    <div className="bms-pet-label-group">
-                      <span className="bms-pet-emoji">🐱</span>
-                      <span className="bms-pet-name">Cats</span>
-                    </div>
-                    <div className="bms-pet-stepper">
-                      <button
-                        type="button"
-                        disabled={catCount <= 0}
-                        onClick={() => setCatCount((p) => Math.max(0, p - 1))}
-                        className="bms-circle-btn"
-                        aria-label="Decrease cat count"
-                      >
-                        <Minus size={12} />
-                      </button>
-                      <span className="bms-counter-value">{catCount}</span>
-                      <button
-                        type="button"
-                        disabled={dogCount + catCount + otherCount >= 4}
-                        onClick={() => setCatCount((p) => Math.min(4, p + 1))}
-                        className="bms-circle-btn"
-                        aria-label="Increase cat count"
-                      >
-                        <Plus size={12} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Other */}
-                  <div className={`bms-pet-row ${otherCount > 0 ? 'has-pets' : ''}`}>
-                    <div className="bms-pet-label-group">
-                      <span className="bms-pet-emoji">🦜</span>
-                      <span className="bms-pet-name">Other</span>
-                    </div>
-                    <div className="bms-pet-stepper">
-                      <button
-                        type="button"
-                        disabled={otherCount <= 0}
-                        onClick={() => setOtherCount((p) => Math.max(0, p - 1))}
-                        className="bms-circle-btn"
-                        aria-label="Decrease other pet count"
-                      >
-                        <Minus size={12} />
-                      </button>
-                      <span className="bms-counter-value">{otherCount}</span>
-                      <button
-                        type="button"
-                        disabled={dogCount + catCount + otherCount >= 4}
-                        onClick={() => setOtherCount((p) => Math.min(4, p + 1))}
-                        className="bms-circle-btn"
-                        aria-label="Increase other pet count"
-                      >
-                        <Plus size={12} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Home Only */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDogCount(0);
-                      setCatCount(0);
-                      setOtherCount(0);
-                    }}
-                    className={`bms-pet-row bms-home-only-tile ${
-                      dogCount === 0 && catCount === 0 && otherCount === 0 ? 'active' : ''
-                    }`}
-                  >
-                    <div className="bms-pet-label-group">
-                      <span className="bms-pet-emoji">🏡</span>
-                      <span className="bms-pet-name">Home Only</span>
-                    </div>
-                    <span className="bms-toggle-indicator">
-                      {dogCount === 0 && catCount === 0 && otherCount === 0 ? '✓' : ''}
-                    </span>
-                  </button>
-                </div>
-              </div>
+              <BookingPetsStep
+                dogCount={dogCount}
+                catCount={catCount}
+                otherCount={otherCount}
+                onDogCountChange={setDogCount}
+                onCatCountChange={setCatCount}
+                onOtherCountChange={setOtherCount}
+                onSelectHomeOnly={() => {
+                  setDogCount(0);
+                  setCatCount(0);
+                  setOtherCount(0);
+                }}
+              />
 
               {/* 
               TEMPORARILY COMMENTED OUT - DO NOT DELETE:
@@ -717,309 +598,38 @@ export default function BookMySit({
             */}
 
               {/* STEP 3 (formerly STEP 4): CONTACT DETAILS */}
-              <div className="bms-step-group bms-step-4">
-                <div className="bms-step-title">
-                  <span className="bms-number">3</span>
-                  Contact Details
-                </div>
-
-                <div className="bms-fields-grid">
-                  <div className="bms-field">
-                    <label htmlFor="bms-name-input" className="bms-field-label">
-                      <User size={12} /> Name
-                    </label>
-                    <input
-                      id="bms-name-input"
-                      type="text"
-                      required
-                      autoComplete="name"
-                      placeholder="e.g. John Smith"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      maxLength={150}
-                      className="bms-text-input"
-                      aria-label="Your full name"
-                    />
-                  </div>
-
-                  <div className="bms-field">
-                    <label htmlFor="bms-email-input" className="bms-field-label">
-                      <Mail size={12} /> Email
-                    </label>
-                    <input
-                      id="bms-email-input"
-                      type="email"
-                      required
-                      autoComplete="email"
-                      placeholder="e.g. john@mail.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      maxLength={150}
-                      className="bms-text-input"
-                      aria-label="Your email address"
-                    />
-                  </div>
-
-                  <div className="bms-field">
-                    <label htmlFor="bms-phone-input" className="bms-field-label">
-                      <Phone size={12} /> Phone
-                    </label>
-                    <input
-                      id="bms-phone-input"
-                      type="tel"
-                      autoComplete="tel"
-                      placeholder="e.g. (555) 234-5678"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      maxLength={50}
-                      className="bms-text-input"
-                      aria-label="Your phone number"
-                    />
-                  </div>
-
-                  <div className="bms-field">
-                    <label htmlFor="bms-location-input" className="bms-field-label">
-                      <MapPin size={12} /> Location
-                    </label>
-                    <input
-                      id="bms-location-input"
-                      type="text"
-                      placeholder="e.g. San Francisco"
-                      value={location}
-                      onChange={(e) => setLocation(e.target.value)}
-                      maxLength={150}
-                      className="bms-text-input"
-                      aria-label="Your location or neighborhood"
-                    />
-                  </div>
-
-                  <div className="bms-field col-span-2">
-                    <label htmlFor="bms-notes-input" className="bms-field-label">
-                      <MessageSquare size={12} />
-                      Message
-                    </label>
-                    <textarea
-                      id="bms-notes-input"
-                      placeholder="Tell me about your trip, pet's routine, or any special needs..."
-                      rows={5}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      maxLength={3000}
-                      className="bms-textarea"
-                      aria-label="Additional notes or details about your sit"
-                    />
-                  </div>
-                </div>
-              </div>
+              <BookingContactStep
+                name={name}
+                email={email}
+                phone={phone}
+                location={location}
+                notes={notes}
+                onNameChange={setName}
+                onEmailChange={setEmail}
+                onPhoneChange={setPhone}
+                onLocationChange={setLocation}
+                onNotesChange={setNotes}
+              />
             </div>
 
             <div className="bms-flex-col bms-col-right">
               {/* STEP 5: REVIEW AND SUBMIT */}
-              <div className="bms-receipt-card bms-step-5">
-                <div className="bms-receipt-header">
-                  <div className="bms-step-title bms-review-title">
-                    <span>Review & Submit</span>
-                  </div>
-                  <div className="bms-nights-pill">
-                    <span>
-                      {effectiveDuration} {effectiveDuration === 1 ? 'night' : 'nights'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Dynamic Dates Badge */}
-                <div className="bms-receipt-dates">
-                  <div>
-                    <span className="bms-date-label">Check-in</span>
-                    <span className="bms-date-val">
-                      {startDate ? formatHumanDate(startDate) : '---'}
-                    </span>
-                  </div>
-                  <div className="bms-arrow-sep">➔</div>
-                  <div>
-                    <span className="bms-date-label">Check-out</span>
-                    <span className="bms-date-val">
-                      {endDate ? formatHumanDate(endDate) : '---'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Pets Summary Row */}
-                <div className="bms-receipt-pets">
-                  <div>
-                    <span className="bms-pets-label">Selected Pets</span>
-                    <span className="bms-pets-val">
-                      {dogCount + catCount + otherCount === 0
-                        ? 'No pets added'
-                        : [
-                            dogCount > 0 ? `${dogCount} ${dogCount === 1 ? 'Dog' : 'Dogs'}` : '',
-                            catCount > 0 ? `${catCount} ${catCount === 1 ? 'Cat' : 'Cats'}` : '',
-                            otherCount > 0
-                              ? `${otherCount} ${otherCount === 1 ? 'Other' : 'Others'}`
-                              : '',
-                          ]
-                            .filter(Boolean)
-                            .join(', ')}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Line items */}
-                <div className="bms-line-items">
-                  <div className="bms-line-item">
-                    <span className="bms-item-name">
-                      Base Rate ({effectiveDuration} {effectiveDuration === 1 ? 'night' : 'nights'})
-                    </span>
-                    <span className="bms-item-price">${pricing.baseRate}</span>
-                  </div>
-
-                  {pricing.petSurcharge > 0 && (
-                    <div className="bms-line-item">
-                      <span className="bms-item-name">
-                        Pet Surcharge
-                        <InfoTooltip
-                          content={
-                            <span className="bms-tooltip-multiline">
-                              <span>1st pet included in base rate</span>
-                              <span>+$10/day per dog</span>
-                              <span>+$5/day per cat or other</span>
-                            </span>
-                          }
-                          iconSize={13}
-                          align="left"
-                          ariaLabel="Pet surcharge details"
-                        />
-                      </span>
-                      <span className="bms-item-price">+${pricing.petSurcharge}</span>
-                    </div>
-                  )}
-
-                  {pricing.seniorSurcharge > 0 && (
-                    <div className="bms-line-item">
-                      <span className="bms-item-name">
-                        {SPECIALIZED_CARE_OPTIONS.highEnergy.label}
-                      </span>
-                      <span className="bms-item-price">+${pricing.seniorSurcharge}</span>
-                    </div>
-                  )}
-
-                  {pricing.medsSurcharge > 0 && (
-                    <div className="bms-line-item">
-                      <span className="bms-item-name">
-                        {SPECIALIZED_CARE_OPTIONS.medications.label}
-                      </span>
-                      <span className="bms-item-price">+${pricing.medsSurcharge}</span>
-                    </div>
-                  )}
-
-                  {pricing.gardenSurcharge > 0 && (
-                    <div className="bms-line-item">
-                      <span className="bms-item-name">{SPECIALIZED_CARE_OPTIONS.garden.label}</span>
-                      <span className="bms-item-price">+${pricing.gardenSurcharge}</span>
-                    </div>
-                  )}
-
-                  {/* Repeat Client Discount (Combined Checkbox & Line Item) */}
-                  <label
-                    htmlFor="bms-repeat-client-toggle"
-                    className={`bms-line-item bms-repeat-client-line ${isRepeatClient ? 'is-active' : ''}`}
-                    id="bms-receipt-repeat-discount-row"
-                  >
-                    <span className="bms-item-name bms-repeat-item-name">
-                      <input
-                        id="bms-repeat-client-toggle"
-                        type="checkbox"
-                        checked={isRepeatClient}
-                        onChange={(e) => setIsRepeatClient(e.target.checked)}
-                        onClick={(e) => e.stopPropagation()}
-                        className="bms-checkbox"
-                      />
-                      <span>Repeat Client</span>
-                    </span>
-                    <span
-                      className={`bms-item-price bms-repeat-item-price ${isRepeatClient ? 'bms-discount-active' : 'bms-discount-dormant'}`}
-                    >
-                      {isRepeatClient && pricing.repeatClientDiscount > 0
-                        ? `-$${pricing.repeatClientDiscount}`
-                        : '10% off'}
-                    </span>
-                  </label>
-                </div>
-
-                {/* Bottom section (Total Estimate & Submit CTA) */}
-                <div className="bms-receipt-bottom-group">
-                  <div className="bms-receipt-total">
-                    <div className="bms-total-row">
-                      <span className="bms-total-label">Total Estimate</span>
-                      <span className="bms-total-price">${pricing.total}</span>
-                    </div>
-                    <div className="bms-per-night">
-                      ~<span className="bms-per-night-amount">${pricing.perDay.toFixed(2)}</span>
-                      /night
-                    </div>
-                  </div>
-
-                  {/* Submission Error Banner */}
-                  {submitError && (
-                    <div className="bms-error-banner" id="bms-submit-error-alert" role="alert">
-                      <AlertCircle
-                        size={16}
-                        className="bms-error-banner-icon"
-                        aria-hidden="true"
-                      />
-                      <div className="bms-error-banner-content">
-                        <p className="bms-error-banner-text">{submitError}</p>
-                        <p className="bms-error-banner-fallback">
-                          You can also email me directly at{' '}
-                          <EmailTrigger
-                            className="bms-error-fallback-link"
-                            ariaLabel="Email Yulia directly"
-                          />
-                          .
-                        </p>
-                      </div>
-                    </div>
-                  )}
-
-                  {/* CTA submit button */}
-                  <button
-                    type="submit"
-                    disabled={isSubmitting || !isFormValid}
-                    className={`bms-submit-cta ${!isFormValid ? 'bms-submit-cta-disabled' : ''}`}
-                  >
-                    {isSubmitting ? (
-                      <span>Submitting Request...</span>
-                    ) : (
-                      <span>Submit Your Booking</span>
-                    )}
-                  </button>
-
-                  {/* Status note bar under button */}
-                  <div className="bms-cta-status-bar">
-                    {!name.trim() || !trimmedEmail ? (
-                      <span className="bms-status-hint bms-status-pending">
-                        * Please enter your name &amp; email
-                      </span>
-                    ) : !isEmailValid ? (
-                      <span className="bms-status-hint bms-status-error">
-                        * Please enter a valid email address
-                      </span>
-                    ) : (
-                      <span className="bms-status-hint bms-status-ready">
-                        ✓ All required fields complete
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Non-binding Estimate Disclosure */}
-                  <div className="bms-estimate-disclosure" id="bms-receipt-estimate-disclosure">
-                    <Info size={13} className="bms-estimate-disclosure-icon" aria-hidden="true" />
-                    <span className="bms-estimate-disclosure-text">
-                      <strong>Estimate only:</strong> Final rates confirmed during our intro call.
-                    </span>
-                  </div>
-                </div>
-              </div>
+              <BookingReceiptCard
+                startDate={startDate}
+                endDate={endDate}
+                effectiveDuration={effectiveDuration}
+                dogCount={dogCount}
+                catCount={catCount}
+                otherCount={otherCount}
+                pricing={pricing}
+                isRepeatClient={isRepeatClient}
+                onRepeatClientChange={setIsRepeatClient}
+                submitError={submitError}
+                isSubmitting={isSubmitting}
+                isFormValid={isFormValid}
+                hasRequiredContact={Boolean(name.trim() && trimmedEmail)}
+                isEmailValid={isEmailValid}
+              />
             </div>
           </div>
 
