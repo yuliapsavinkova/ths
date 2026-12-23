@@ -22,12 +22,40 @@ export const getLocalDateStr = (date: Date = new Date()): string => {
 };
 
 /**
+ * Validates that a YYYY-MM-DD string represents a real calendar date (no rollover like 2027-02-30).
+ */
+export const isValidDateStr = (dateStr?: string): boolean => {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [yearStr, monthStr, dayStr] = dateStr.split('-');
+  const year = parseInt(yearStr, 10);
+  const monthIndex = parseInt(monthStr, 10) - 1;
+  const day = parseInt(dayStr, 10);
+  const date = new Date(Date.UTC(year, monthIndex, day));
+  return (
+    date.getUTCFullYear() === year &&
+    date.getUTCMonth() === monthIndex &&
+    date.getUTCDate() === day
+  );
+};
+
+/**
  * Formats a local date string (YYYY-MM-DD) into a friendly human-readable format.
  */
-export const formatHumanDate = (dateStr: string): string => {
+export const formatHumanDate = (dateStr?: string): string => {
   if (!dateStr) return '';
-  const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  if (!isValidDateStr(dateStr)) {
+    return dateStr;
+  }
+  const [yearStr, monthStr, dayStr] = dateStr.split('-');
+  const date = new Date(
+    Date.UTC(parseInt(yearStr, 10), parseInt(monthStr, 10) - 1, parseInt(dayStr, 10)),
+  );
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
 };
 
 /**

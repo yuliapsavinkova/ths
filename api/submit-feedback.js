@@ -36,6 +36,17 @@ var BASE_PRICE_BY_NIGHT = {
 };
 var RATE_PER_NIGHT_AFTER_30 = BASE_PRICE_BY_NIGHT[30] / 30;
 
+// src/data/site.ts
+var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
+var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
+
+// src/utils/emailUtils.ts
+var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function getContactEmailAddress() {
+  const [user, domain, tld] = CONTACT_EMAIL_PARTS;
+  return `${user}@${domain}.${tld}`;
+}
+
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -53,68 +64,87 @@ function sanitizeHeaderText(value) {
   return String(value).replace(/[\r\n\t]+/g, " ").trim();
 }
 
-// server/utils/feedbackEmail.ts
-function generateFeedbackEmailHtml(feedback) {
-  const submittedAt = (/* @__PURE__ */ new Date()).toLocaleString("en-US", {
+// server/utils/emailLayout.ts
+function wrapEmailShell(innerHtml) {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+      ${innerHtml}
+    </div>
+  `;
+}
+function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding = "20px") {
+  const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
+  const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
+  return `
+    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+      ${innerHtml}
+    </div>
+  `;
+}
+function formatSubmittedTimestamp() {
+  return (/* @__PURE__ */ new Date()).toLocaleString("en-US", {
     timeZone: "America/Los_Angeles",
     dateStyle: "full",
     timeStyle: "short"
   });
+}
+
+// server/utils/bookingEmail.ts
+var CONTACT_EMAIL = getContactEmailAddress();
+
+// server/utils/feedbackEmail.ts
+function generateFeedbackEmailHtml(feedback) {
+  const submittedAt = formatSubmittedTimestamp();
   const safeMessage = escapeHtml(feedback.message);
   const safeName = escapeHtml(feedback.name?.trim() || "");
   const safeEmail = escapeHtml(feedback.email?.trim() || "");
   const safeCategory = escapeHtml(feedback.category?.trim() || "");
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
-          Website Feedback
-        </span>
-        <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Visitor Feedback &amp; Questions</h2>
-        <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Website</p>
-      </div>
-
-      <!-- Feedback Content Box -->
-      <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-        <h3 style="margin-top: 0; color: #b08c40; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Message</h3>
-        <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.6; white-space: pre-wrap; font-style: normal; background-color: #fcfaf7; padding: 14px 16px; border-radius: 8px; border-left: 3px solid #b08c40;">
-          ${safeMessage}
-        </p>
-      </div>
-
-      <!-- Sender Details Card -->
-      <div style="background-color: #ffffff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2;">
-        <h3 style="margin-top: 0; color: #1a1a1a; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; margin-bottom: 12px;">Submitted Details</h3>
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-          ${safeName ? `
-          <tr>
-            <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Name:</td>
-            <td style="padding: 5px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
-          </tr>` : ""}
-          <tr>
-            <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Email:</td>
-            <td style="padding: 5px 0; color: #1a1a1a;">
-              ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "Not provided (Anonymous)"}
-            </td>
-          </tr>
-          ${safeCategory ? `
-          <tr>
-            <td style="padding: 5px 0; color: #666666; font-weight: 500;">Category:</td>
-            <td style="padding: 5px 0; color: #1a1a1a;">${safeCategory}</td>
-          </tr>` : ""}
-          <tr>
-            <td style="padding: 5px 0; color: #666666; font-weight: 500;">Submitted Time:</td>
-            <td style="padding: 5px 0; color: #666666; font-size: 13px;">${submittedAt} (PT)</td>
-          </tr>
-        </table>
-      </div>
-
-      <!-- Quick Action Footer -->
-      <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999;">
-        ${safeEmail ? `To reply directly to this visitor, email <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>.` : "Submitted anonymously through the website feedback form."}
-      </div>
+  return wrapEmailShell(`
+    <div style="text-align: center; margin-bottom: 24px;">
+      <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
+        Website Feedback
+      </span>
+      <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Visitor Feedback &amp; Questions</h2>
+      <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Website</p>
     </div>
-  `;
+
+    ${wrapEmailCard(`
+      <h3 style="margin-top: 0; color: #b08c40; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Message</h3>
+      <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.6; white-space: pre-wrap; font-style: normal; background-color: #fcfaf7; padding: 14px 16px; border-radius: 8px; border-left: 3px solid #b08c40;">
+        ${safeMessage}
+      </p>
+    `)}
+
+    ${wrapEmailCard(`
+      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; margin-bottom: 12px;">Submitted Details</h3>
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+        ${safeName ? `
+        <tr>
+          <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Name:</td>
+          <td style="padding: 5px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
+        </tr>` : ""}
+        <tr>
+          <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Email:</td>
+          <td style="padding: 5px 0; color: #1a1a1a;">
+            ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "Not provided (Anonymous)"}
+          </td>
+        </tr>
+        ${safeCategory ? `
+        <tr>
+          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Category:</td>
+          <td style="padding: 5px 0; color: #1a1a1a;">${safeCategory}</td>
+        </tr>` : ""}
+        <tr>
+          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Submitted Time:</td>
+          <td style="padding: 5px 0; color: #666666; font-size: 13px;">${submittedAt} (PT)</td>
+        </tr>
+      </table>
+    `, "padding: 18px 20px;")}
+
+    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999;">
+      ${safeEmail ? `To reply directly to this visitor, email <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>.` : "Submitted anonymously through the website feedback form."}
+    </div>
+  `);
 }
 
 // server/utils/rateLimit.ts
@@ -198,9 +228,16 @@ function isHoneypotTriggered(body) {
 }
 
 // server/core/handlers.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var RATE_LIMIT_WINDOW_MS = 10 * 60 * 1e3;
 var RATE_LIMIT_MAX_REQUESTS = 5;
+var CONTACT_EMAIL2 = getContactEmailAddress();
+function errorResponse(status, message, headers) {
+  return {
+    status,
+    ...headers ? { headers } : {},
+    body: { success: false, message }
+  };
+}
 function parseJsonBody(rawBody) {
   let parsed = rawBody;
   if (typeof parsed === "string") {
@@ -216,12 +253,89 @@ function parseJsonBody(rawBody) {
   }
   return { ok: true, data: parsed };
 }
+function prepareSubmission(params) {
+  const rateLimit = checkRateLimitByIp(params.clientIp, {
+    keyPrefix: params.keyPrefix,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS
+  });
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      response: errorResponse(429, params.rateLimitMessage, {
+        "Retry-After": String(rateLimit.retryAfterSeconds)
+      })
+    };
+  }
+  const parsed = parseJsonBody(params.rawBody);
+  if (!parsed.ok) {
+    return { ok: false, response: errorResponse(400, params.invalidPayloadMessage) };
+  }
+  if (isHoneypotTriggered(parsed.data)) {
+    console.warn(`[${params.logLabel}] Filtered automated submission via honeypot.`);
+    return {
+      ok: false,
+      response: {
+        status: 200,
+        body: { ...params.honeypotBody, success: true, spamFiltered: true, emailConfigured: true }
+      }
+    };
+  }
+  return { ok: true, data: parsed.data };
+}
+function checkMissingEmailConfig(params) {
+  console.warn(
+    `[${params.logLabel}] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.`
+  );
+  if (!params.allowLocalSaveFallback) {
+    return errorResponse(503, params.unavailableMessage);
+  }
+  if (!params.savedLocally) {
+    return errorResponse(500, params.saveFailedMessage);
+  }
+  return null;
+}
 function readEmailConfigFromEnv(fallback) {
   return {
     apiKey: process.env.RESEND_API_KEY || fallback?.apiKey || "",
     recipient: process.env.SITTER_EMAIL_TO || fallback?.recipient || "",
     sender: process.env.SITTER_EMAIL_FROM || fallback?.sender || ""
   };
+}
+async function sendSingleSitterAlert(params) {
+  const { apiKey, recipient, sender } = params.emailConfig;
+  const emailConfigured = Boolean(apiKey && recipient && sender);
+  if (!emailConfigured) {
+    const missingResp = checkMissingEmailConfig({
+      logLabel: params.logLabel,
+      allowLocalSaveFallback: params.allowLocalSaveFallback,
+      savedLocally: params.savedLocally,
+      unavailableMessage: params.unavailableMessage,
+      saveFailedMessage: params.saveFailedMessage
+    });
+    if (missingResp) return { ok: false, response: missingResp };
+    return { ok: true, emailConfigured: false, emailSent: false, resendData: null };
+  }
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error: emailError } = await resend.emails.send({
+      from: sender,
+      to: recipient,
+      subject: sanitizeHeaderText(params.subject),
+      html: params.html,
+      ...params.replyTo ? { replyTo: params.replyTo } : {}
+    });
+    if (emailError) {
+      console.error(`[${params.logLabel}] Resend error delivering email:`, emailError);
+      return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+    }
+    console.log(`[${params.logLabel}] Email sent successfully via Resend:`, data);
+    return { ok: true, emailConfigured: true, emailSent: true, resendData: data };
+  } catch (emailErr) {
+    const errorMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
+    console.error(`[${params.logLabel}] Resend dispatch exception:`, errorMsg);
+    return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+  }
 }
 async function processFeedbackSubmission({
   rawBody,
@@ -230,68 +344,30 @@ async function processFeedbackSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal
 }) {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: "feedback",
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS
+    logLabel: "Feedback",
+    rateLimitMessage: "Too many submissions right now. Please wait a few minutes before trying again.",
+    invalidPayloadMessage: "Invalid feedback payload received.",
+    honeypotBody: {
+      message: "Thank you for sharing your thoughts! Your feedback has been received.",
+      emailSent: false
+    }
   });
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message: "Too many submissions right now. Please wait a few minutes before trying again."
-      }
-    };
-  }
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Invalid feedback payload received."
-      }
-    };
-  }
-  const body = parsed.data;
-  if (isHoneypotTriggered(body)) {
-    console.warn("[Feedback] Filtered automated submission via honeypot.");
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: "Thank you for sharing your thoughts! Your feedback has been received.",
-        spamFiltered: true,
-        emailConfigured: true,
-        emailSent: false
-      }
-    };
-  }
+  if ("response" in prep) return prep.response;
+  const body = prep.data;
   const rawMessage = typeof body.message === "string" ? body.message.trim() : "";
   if (!rawMessage) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please provide a feedback message before submitting."
-      }
-    };
+    return errorResponse(400, "Please provide a feedback message before submitting.");
   }
-  const message = rawMessage.slice(0, 3e3);
   const email = typeof body.email === "string" ? body.email.slice(0, 150).trim() : "";
   if (email && !EMAIL_REGEX.test(email)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please provide a valid email address or leave the field blank."
-      }
-    };
+    return errorResponse(400, "Please provide a valid email address or leave the field blank.");
   }
   const feedbackData = {
-    message,
+    message: rawMessage.slice(0, 3e3),
     category: typeof body.category === "string" ? body.category.slice(0, 100).trim() : "General Feedback",
     name: typeof body.name === "string" ? body.name.slice(0, 150).trim() : "",
     email,
@@ -300,85 +376,33 @@ async function processFeedbackSubmission({
   console.log("[Feedback] Received feedback submission:", {
     category: feedbackData.category,
     hasEmail: Boolean(feedbackData.email),
-    messageLength: message.length
+    messageLength: feedbackData.message.length
   });
   const feedbackId = Math.random().toString(36).substring(2, 9);
-  let savedLocally = false;
-  if (onPersistLocal) {
-    savedLocally = await onPersistLocal(feedbackId, feedbackData);
-  }
-  const { apiKey, recipient, sender } = emailConfig;
-  const emailConfigured = Boolean(apiKey && recipient && sender);
-  let emailSent = false;
-  let resendData = null;
-  if (emailConfigured) {
-    try {
-      const resend = new Resend(apiKey);
-      const emailHtml = generateFeedbackEmailHtml(feedbackData);
-      const senderInfo = feedbackData.email?.trim() ? `from ${feedbackData.email.trim()}` : "from Website Visitor";
-      const { data, error: emailError } = await resend.emails.send({
-        from: sender,
-        to: recipient,
-        subject: sanitizeHeaderText(`\u{1F4A1} New Website Feedback ${senderInfo}`),
-        html: emailHtml,
-        replyTo: feedbackData.email?.trim() || recipient
-      });
-      if (emailError) {
-        console.error("[Feedback] Resend error delivering feedback email:", emailError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message: "Unable to deliver your feedback right now. Please try again or email sitterjourney@gmail.com directly."
-          }
-        };
-      }
-      resendData = data;
-      emailSent = true;
-      console.log("[Feedback] Email sent successfully via Resend:", resendData);
-    } catch (emailErr) {
-      const errorMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      console.error("[Feedback] Resend dispatch exception:", errorMsg);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message: "Unable to deliver your feedback right now. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-  } else {
-    console.warn(
-      "[Feedback] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured."
-    );
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message: "Feedback email delivery is currently unavailable. Please email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message: "Could not save your feedback. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-  }
+  const savedLocally = onPersistLocal ? await onPersistLocal(feedbackId, feedbackData) : false;
+  const senderInfo = email ? `from ${email}` : "from Website Visitor";
+  const sendResult = await sendSingleSitterAlert({
+    logLabel: "Feedback",
+    emailConfig,
+    allowLocalSaveFallback,
+    savedLocally,
+    subject: `\u{1F4A1} New Website Feedback ${senderInfo}`,
+    html: generateFeedbackEmailHtml(feedbackData),
+    replyTo: email || emailConfig.recipient,
+    deliveryErrorMessage: `Unable to deliver your feedback right now. Please try again or email ${CONTACT_EMAIL2} directly.`,
+    unavailableMessage: `Feedback email delivery is currently unavailable. Please email ${CONTACT_EMAIL2} directly.`,
+    saveFailedMessage: `Could not save your feedback. Please try again or email ${CONTACT_EMAIL2} directly.`
+  });
+  if ("response" in sendResult) return sendResult.response;
   return {
     status: 200,
     body: {
       success: true,
-      message: emailSent ? "Thank you for sharing your thoughts! Your feedback has been received." : "Feedback saved locally (email notifications not configured).",
+      message: sendResult.emailSent ? "Thank you for sharing your thoughts! Your feedback has been received." : "Feedback saved locally (email notifications not configured).",
       feedbackId,
-      emailConfigured,
-      emailSent,
-      resendData
+      emailConfigured: sendResult.emailConfigured,
+      emailSent: sendResult.emailSent,
+      resendData: sendResult.resendData
     }
   };
 }

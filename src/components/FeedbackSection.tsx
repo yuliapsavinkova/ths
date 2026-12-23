@@ -10,8 +10,7 @@ import {
 import { PawIcon } from './Icons';
 import { PawWatermark } from './PawWatermark';
 import { EmailTrigger } from './EmailTrigger';
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { EMAIL_REGEX } from '../utils/emailUtils';
 
 export const FeedbackSection: React.FC = () => {
   const [message, setMessage] = useState<string>('');

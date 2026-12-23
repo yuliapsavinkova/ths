@@ -13,6 +13,7 @@ import {
   getLocalDateStr,
 } from '../utils/calendarUtils';
 import { calculateBookingPricing } from '../utils/pricingUtils';
+import { EMAIL_REGEX } from '../utils/emailUtils';
 import { BookingRequest } from '../types';
 import {
   Calendar,
@@ -355,7 +356,7 @@ export default function BookMySit({
   };
 
   const trimmedEmail = email.trim();
-  const isEmailValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail);
+  const isEmailValid = EMAIL_REGEX.test(trimmedEmail);
 
   const isFormValid =
     name.trim().length > 0 &&

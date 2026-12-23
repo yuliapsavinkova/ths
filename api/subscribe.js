@@ -36,6 +36,17 @@ var BASE_PRICE_BY_NIGHT = {
 };
 var RATE_PER_NIGHT_AFTER_30 = BASE_PRICE_BY_NIGHT[30] / 30;
 
+// src/data/site.ts
+var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
+var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
+
+// src/utils/emailUtils.ts
+var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function getContactEmailAddress() {
+  const [user, domain, tld] = CONTACT_EMAIL_PARTS;
+  return `${user}@${domain}.${tld}`;
+}
+
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -58,53 +69,75 @@ function toFiniteNumber(value) {
   return Number.isFinite(num) ? num : void 0;
 }
 
-// server/utils/newsletterEmail.ts
-function generateNewsletterEmailHtml(email, totalSubscribers) {
-  const subscribedAt = (/* @__PURE__ */ new Date()).toLocaleString("en-US", {
+// server/utils/emailLayout.ts
+function wrapEmailShell(innerHtml) {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+      ${innerHtml}
+    </div>
+  `;
+}
+function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding = "20px") {
+  const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
+  const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
+  return `
+    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+      ${innerHtml}
+    </div>
+  `;
+}
+function formatSubmittedTimestamp() {
+  return (/* @__PURE__ */ new Date()).toLocaleString("en-US", {
     timeZone: "America/Los_Angeles",
     dateStyle: "full",
     timeStyle: "short"
   });
+}
+
+// server/utils/bookingEmail.ts
+var CONTACT_EMAIL = getContactEmailAddress();
+
+// server/utils/newsletterEmail.ts
+function generateNewsletterEmailHtml(email, totalSubscribers) {
+  const subscribedAt = formatSubmittedTimestamp();
   const safeEmail = escapeHtml(email.trim());
   const safeTotal = toFiniteNumber(totalSubscribers);
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
-          Availability Updates
-        </span>
-        <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Newsletter Subscriber!</h2>
-        <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-      </div>
-
-      <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px; text-align: center;">
-        <p style="margin: 0 0 12px 0; font-size: 14px; color: #555555; line-height: 1.5;">
-          A new subscriber signed up to receive your monthly calendar availability and updates:
-        </p>
-        <div style="font-size: 18px; font-weight: 600; background-color: #fcfaf7; color: #b08c40; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid #f3ebd8; word-break: break-all;">
-          <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none;">${safeEmail}</a>
-        </div>
-      </div>
-
-      <div style="background-color: #ffffff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2;">
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-          <tr>
-            <td style="padding: 5px 0; color: #666666; width: 140px; font-weight: 500;">Subscribed Date:</td>
-            <td style="padding: 5px 0; color: #1a1a1a;">${subscribedAt} (PT)</td>
-          </tr>
-          ${safeTotal !== void 0 ? `
-          <tr>
-            <td style="padding: 5px 0; color: #666666; font-weight: 500;">Total Active List:</td>
-            <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${Math.floor(safeTotal)} subscribers</td>
-          </tr>` : ""}
-        </table>
-      </div>
-
-      <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #888888; line-height: 1.6;">
-        Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates
-      </div>
+  return wrapEmailShell(`
+    <div style="text-align: center; margin-bottom: 24px;">
+      <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
+        Availability Updates
+      </span>
+      <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Newsletter Subscriber!</h2>
+      <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
     </div>
-  `;
+
+    ${wrapEmailCard(`
+      <p style="margin: 0 0 12px 0; font-size: 14px; color: #555555; line-height: 1.5;">
+        A new subscriber signed up to receive your monthly calendar availability and updates:
+      </p>
+      <div style="font-size: 18px; font-weight: 600; background-color: #fcfaf7; color: #b08c40; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid #f3ebd8; word-break: break-all;">
+        <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none;">${safeEmail}</a>
+      </div>
+    `, "margin-bottom: 16px; text-align: center;")}
+
+    ${wrapEmailCard(`
+      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+        <tr>
+          <td style="padding: 5px 0; color: #666666; width: 140px; font-weight: 500;">Subscribed Date:</td>
+          <td style="padding: 5px 0; color: #1a1a1a;">${subscribedAt} (PT)</td>
+        </tr>
+        ${safeTotal !== void 0 ? `
+        <tr>
+          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Total Active List:</td>
+          <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${Math.floor(safeTotal)} subscribers</td>
+        </tr>` : ""}
+      </table>
+    `, "padding: 18px 20px;")}
+
+    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #888888; line-height: 1.6;">
+      Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates
+    </div>
+  `);
 }
 
 // server/utils/rateLimit.ts
@@ -188,9 +221,16 @@ function isHoneypotTriggered(body) {
 }
 
 // server/core/handlers.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 var RATE_LIMIT_WINDOW_MS = 10 * 60 * 1e3;
 var RATE_LIMIT_MAX_REQUESTS = 5;
+var CONTACT_EMAIL2 = getContactEmailAddress();
+function errorResponse(status, message, headers) {
+  return {
+    status,
+    ...headers ? { headers } : {},
+    body: { success: false, message }
+  };
+}
 function parseJsonBody(rawBody) {
   let parsed = rawBody;
   if (typeof parsed === "string") {
@@ -206,12 +246,89 @@ function parseJsonBody(rawBody) {
   }
   return { ok: true, data: parsed };
 }
+function prepareSubmission(params) {
+  const rateLimit = checkRateLimitByIp(params.clientIp, {
+    keyPrefix: params.keyPrefix,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS
+  });
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      response: errorResponse(429, params.rateLimitMessage, {
+        "Retry-After": String(rateLimit.retryAfterSeconds)
+      })
+    };
+  }
+  const parsed = parseJsonBody(params.rawBody);
+  if (!parsed.ok) {
+    return { ok: false, response: errorResponse(400, params.invalidPayloadMessage) };
+  }
+  if (isHoneypotTriggered(parsed.data)) {
+    console.warn(`[${params.logLabel}] Filtered automated submission via honeypot.`);
+    return {
+      ok: false,
+      response: {
+        status: 200,
+        body: { ...params.honeypotBody, success: true, spamFiltered: true, emailConfigured: true }
+      }
+    };
+  }
+  return { ok: true, data: parsed.data };
+}
+function checkMissingEmailConfig(params) {
+  console.warn(
+    `[${params.logLabel}] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.`
+  );
+  if (!params.allowLocalSaveFallback) {
+    return errorResponse(503, params.unavailableMessage);
+  }
+  if (!params.savedLocally) {
+    return errorResponse(500, params.saveFailedMessage);
+  }
+  return null;
+}
 function readEmailConfigFromEnv(fallback) {
   return {
     apiKey: process.env.RESEND_API_KEY || fallback?.apiKey || "",
     recipient: process.env.SITTER_EMAIL_TO || fallback?.recipient || "",
     sender: process.env.SITTER_EMAIL_FROM || fallback?.sender || ""
   };
+}
+async function sendSingleSitterAlert(params) {
+  const { apiKey, recipient, sender } = params.emailConfig;
+  const emailConfigured = Boolean(apiKey && recipient && sender);
+  if (!emailConfigured) {
+    const missingResp = checkMissingEmailConfig({
+      logLabel: params.logLabel,
+      allowLocalSaveFallback: params.allowLocalSaveFallback,
+      savedLocally: params.savedLocally,
+      unavailableMessage: params.unavailableMessage,
+      saveFailedMessage: params.saveFailedMessage
+    });
+    if (missingResp) return { ok: false, response: missingResp };
+    return { ok: true, emailConfigured: false, emailSent: false, resendData: null };
+  }
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error: emailError } = await resend.emails.send({
+      from: sender,
+      to: recipient,
+      subject: sanitizeHeaderText(params.subject),
+      html: params.html,
+      ...params.replyTo ? { replyTo: params.replyTo } : {}
+    });
+    if (emailError) {
+      console.error(`[${params.logLabel}] Resend error delivering email:`, emailError);
+      return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+    }
+    console.log(`[${params.logLabel}] Email sent successfully via Resend:`, data);
+    return { ok: true, emailConfigured: true, emailSent: true, resendData: data };
+  } catch (emailErr) {
+    const errorMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
+    console.error(`[${params.logLabel}] Resend dispatch exception:`, errorMsg);
+    return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+  }
 }
 async function processSubscribeSubmission({
   rawBody,
@@ -220,132 +337,46 @@ async function processSubscribeSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal
 }) {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: "subscribe",
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS
+    logLabel: "Subscribe",
+    rateLimitMessage: "Too many subscription attempts right now. Please wait a few minutes and try again.",
+    invalidPayloadMessage: "Invalid subscription payload received.",
+    honeypotBody: {
+      message: "Successfully subscribed to monthly updates.",
+      emailSent: false
+    }
   });
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message: "Too many subscription attempts right now. Please wait a few minutes and try again."
-      }
-    };
-  }
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Invalid subscription payload received."
-      }
-    };
-  }
-  const body = parsed.data;
-  if (isHoneypotTriggered(body)) {
-    console.warn("[Subscribe] Filtered automated submission via honeypot.");
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: "Successfully subscribed to monthly updates.",
-        spamFiltered: true,
-        emailConfigured: true,
-        emailSent: false
-      }
-    };
-  }
-  const email = typeof body.email === "string" ? body.email.slice(0, 150).trim() : "";
+  if ("response" in prep) return prep.response;
+  const email = typeof prep.data.email === "string" ? prep.data.email.slice(0, 150).trim() : "";
   if (!email || !EMAIL_REGEX.test(email)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please provide a valid email address."
-      }
-    };
+    return errorResponse(400, "Please provide a valid email address.");
   }
   console.log("[Subscribe] Processing newsletter subscription request.");
-  let savedLocally = false;
-  let totalSubscribers;
-  if (onPersistLocal) {
-    const result = await onPersistLocal(email);
-    savedLocally = result.savedLocally;
-    totalSubscribers = result.totalSubscribers;
-  }
-  const { apiKey, recipient, sender } = emailConfig;
-  const emailConfigured = Boolean(apiKey && recipient && sender);
-  let emailSent = false;
-  let resendData = null;
-  if (emailConfigured) {
-    try {
-      const resend = new Resend(apiKey);
-      const { data, error: emailError } = await resend.emails.send({
-        from: sender,
-        to: recipient,
-        subject: sanitizeHeaderText(`New Newsletter Subscriber: ${email}`),
-        html: generateNewsletterEmailHtml(email, totalSubscribers)
-      });
-      if (emailError) {
-        console.error("[Subscribe] Resend error delivering subscription alert:", emailError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message: "Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly."
-          }
-        };
-      }
-      resendData = data;
-      emailSent = true;
-      console.log("Newsletter subscription email notification sent successfully via Resend");
-    } catch (emailErr) {
-      const msg = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      console.error("[Subscribe] Resend dispatch exception:", msg);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message: "Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-  } else {
-    console.warn(
-      "[Subscribe] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured."
-    );
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message: "Newsletter subscription delivery is currently unavailable. Please email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message: "Could not save your subscription. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-  }
+  const persisted = onPersistLocal ? await onPersistLocal(email) : { savedLocally: false, totalSubscribers: void 0 };
+  const sendResult = await sendSingleSitterAlert({
+    logLabel: "Subscribe",
+    emailConfig,
+    allowLocalSaveFallback,
+    savedLocally: persisted.savedLocally,
+    subject: `New Newsletter Subscriber: ${email}`,
+    html: generateNewsletterEmailHtml(email, persisted.totalSubscribers),
+    deliveryErrorMessage: `Unable to complete your subscription right now. Please try again or email ${CONTACT_EMAIL2} directly.`,
+    unavailableMessage: `Newsletter subscription delivery is currently unavailable. Please email ${CONTACT_EMAIL2} directly.`,
+    saveFailedMessage: `Could not save your subscription. Please try again or email ${CONTACT_EMAIL2} directly.`
+  });
+  if ("response" in sendResult) return sendResult.response;
   return {
     status: 200,
     body: {
       success: true,
-      message: emailSent ? "Successfully subscribed to monthly updates." : "Subscription saved locally (email notifications not configured).",
+      message: sendResult.emailSent ? "Successfully subscribed to monthly updates." : "Subscription saved locally (email notifications not configured).",
       email,
-      emailConfigured,
-      emailSent,
-      resendData
+      emailConfigured: sendResult.emailConfigured,
+      emailSent: sendResult.emailSent,
+      resendData: sendResult.resendData
     }
   };
 }

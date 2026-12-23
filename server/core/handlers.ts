@@ -1,10 +1,10 @@
 import { Resend } from 'resend';
 import { calculateBookingPricing } from '../../src/utils/pricingUtils.ts';
-import { getDatesDiff } from '../../src/utils/calendarUtils.ts';
+import { getDatesDiff, formatHumanDate, isValidDateStr } from '../../src/utils/calendarUtils.ts';
+import { EMAIL_REGEX, getContactEmailAddress } from '../../src/utils/emailUtils.ts';
 import {
   generateBookingEmailHtml,
   generateBookingConfirmationEmailHtml,
-  formatHumanDate,
   type BookingRequest,
 } from '../utils/bookingEmail.ts';
 import { generateFeedbackEmailHtml, type FeedbackPayload } from '../utils/feedbackEmail.ts';
@@ -12,10 +12,9 @@ import { generateNewsletterEmailHtml } from '../utils/newsletterEmail.ts';
 import { sanitizeHeaderText } from '../utils/htmlEscape.ts';
 import { checkRateLimitByIp, isHoneypotTriggered } from '../utils/rateLimit.ts';
 
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
 const RATE_LIMIT_MAX_REQUESTS = 5;
+const CONTACT_EMAIL = getContactEmailAddress();
 
 export interface EmailConfig {
   apiKey: string;
@@ -55,12 +54,21 @@ export interface SubscribeSubmissionOptions {
   ) => Promise<{ savedLocally: boolean; totalSubscribers?: number }>;
 }
 
-function parseJsonBody(rawBody: unknown): {
-  ok: true;
-  data: Record<string, unknown>;
-} | {
-  ok: false;
-} {
+function errorResponse(
+  status: number,
+  message: string,
+  headers?: Record<string, string>,
+): CoreResponse {
+  return {
+    status,
+    ...(headers ? { headers } : {}),
+    body: { success: false, message },
+  };
+}
+
+function parseJsonBody(
+  rawBody: unknown,
+): { ok: true; data: Record<string, unknown> } | { ok: false } {
   let parsed = rawBody;
   if (typeof parsed === 'string') {
     try {
@@ -70,17 +78,78 @@ function parseJsonBody(rawBody: unknown): {
       return { ok: false };
     }
   }
-
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return { ok: false };
   }
-
   return { ok: true, data: parsed as Record<string, unknown> };
 }
 
 function clampPetCount(val: unknown): number {
   const num = Number(val);
   return Number.isFinite(num) ? Math.max(0, Math.min(4, Math.floor(num))) : 0;
+}
+
+function prepareSubmission(params: {
+  rawBody: unknown;
+  clientIp: string;
+  keyPrefix: string;
+  logLabel: string;
+  rateLimitMessage: string;
+  invalidPayloadMessage: string;
+  honeypotBody: Record<string, unknown>;
+}): { ok: true; data: Record<string, unknown> } | { ok: false; response: CoreResponse } {
+  const rateLimit = checkRateLimitByIp(params.clientIp, {
+    keyPrefix: params.keyPrefix,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+  });
+
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      response: errorResponse(429, params.rateLimitMessage, {
+        'Retry-After': String(rateLimit.retryAfterSeconds),
+      }),
+    };
+  }
+
+  const parsed = parseJsonBody(params.rawBody);
+  if (!parsed.ok) {
+    return { ok: false, response: errorResponse(400, params.invalidPayloadMessage) };
+  }
+
+  if (isHoneypotTriggered(parsed.data)) {
+    console.warn(`[${params.logLabel}] Filtered automated submission via honeypot.`);
+    return {
+      ok: false,
+      response: {
+        status: 200,
+        body: { ...params.honeypotBody, success: true, spamFiltered: true, emailConfigured: true },
+      },
+    };
+  }
+
+  return { ok: true, data: parsed.data };
+}
+
+function checkMissingEmailConfig(params: {
+  logLabel: string;
+  allowLocalSaveFallback: boolean;
+  savedLocally: boolean;
+  unavailableMessage: string;
+  saveFailedMessage: string;
+}): CoreResponse | null {
+  console.warn(
+    `[${params.logLabel}] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.`,
+  );
+
+  if (!params.allowLocalSaveFallback) {
+    return errorResponse(503, params.unavailableMessage);
+  }
+  if (!params.savedLocally) {
+    return errorResponse(500, params.saveFailedMessage);
+  }
+  return null;
 }
 
 export function readEmailConfigFromEnv(fallback?: Partial<EmailConfig>): EmailConfig {
@@ -98,84 +167,39 @@ export async function processBookingSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal,
 }: BookingSubmissionOptions): Promise<CoreResponse> {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: 'booking',
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+    logLabel: 'Booking',
+    rateLimitMessage:
+      'Too many booking requests from this network. Please wait a few minutes and try again.',
+    invalidPayloadMessage: 'Invalid booking data received.',
+    honeypotBody: {
+      message: 'Booking request received.',
+      sitterEmailSent: false,
+      clientConfirmationSent: false,
+    },
   });
+  if ('response' in prep) return prep.response;
 
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message:
-          'Too many booking requests from this network. Please wait a few minutes and try again.',
-      },
-    };
-  }
-
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Invalid booking data received.',
-      },
-    };
-  }
-
-  const booking = parsed.data;
-
-  if (isHoneypotTriggered(booking)) {
-    console.warn('[Booking] Filtered automated submission via honeypot.');
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: 'Booking request received.',
-        spamFiltered: true,
-        emailConfigured: true,
-        sitterEmailSent: false,
-        clientConfirmationSent: false,
-      },
-    };
-  }
-
+  const booking = prep.data;
   const trimmedName = typeof booking.name === 'string' ? booking.name.slice(0, 150).trim() : '';
   const trimmedEmail = typeof booking.email === 'string' ? booking.email.slice(0, 150).trim() : '';
   if (!trimmedName) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please provide your name before submitting.',
-      },
-    };
+    return errorResponse(400, 'Please provide your name before submitting.');
   }
-
   if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please provide a valid email address so I can follow up with you.',
-      },
-    };
+    return errorResponse(400, 'Please provide a valid email address so I can follow up with you.');
   }
 
   const startDate = typeof booking.startDate === 'string' ? booking.startDate.trim() : '';
   const endDate = typeof booking.endDate === 'string' ? booking.endDate.trim() : '';
-  if (!DATE_REGEX.test(startDate) || !DATE_REGEX.test(endDate)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please select valid start and end travel dates.',
-      },
-    };
+  if (!isValidDateStr(startDate) || !isValidDateStr(endDate)) {
+    return errorResponse(400, 'Please select valid start and end travel dates.');
+  }
+  if (endDate <= startDate) {
+    return errorResponse(400, 'Please select an end date after your start date.');
   }
 
   const duration = getDatesDiff(startDate, endDate);
@@ -186,17 +210,6 @@ export async function processBookingSubmission({
   const hasMedications = Boolean(booking.hasMedications);
   const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
-
-  const computedPricing = calculateBookingPricing({
-    duration,
-    dogCount,
-    catCount,
-    otherCount,
-    hasSeniorPets,
-    hasMedications,
-    largeGarden,
-    isRepeatClient,
-  });
 
   const bookingId = Math.random().toString(36).substring(2, 9);
   const { hpTrap: _hp, ...cleanBooking } = booking;
@@ -220,22 +233,24 @@ export async function processBookingSubmission({
     largeGarden,
     isRepeatClient,
     notes: typeof booking.notes === 'string' ? booking.notes.slice(0, 3000).trim() : '',
-    pricing: computedPricing,
+    pricing: calculateBookingPricing({
+      duration,
+      dogCount,
+      catCount,
+      otherCount,
+      hasSeniorPets,
+      hasMedications,
+      largeGarden,
+      isRepeatClient,
+    }),
   };
 
-  console.log('[Booking] Processing booking request:', {
-    startDate,
-    endDate,
-    duration,
-  });
-
-  let savedLocally = false;
-  if (onPersistLocal) {
-    savedLocally = await onPersistLocal(bookingId, sanitizedBooking);
-  }
+  console.log('[Booking] Processing booking request:', { startDate, endDate, duration });
+  const savedLocally = onPersistLocal ? await onPersistLocal(bookingId, sanitizedBooking) : false;
 
   const { apiKey, recipient, sender } = emailConfig;
   const emailConfigured = Boolean(apiKey && recipient && sender);
+  const deliveryErrorMessage = `Unable to deliver your booking request right now. Please try again or email ${CONTACT_EMAIL} directly.`;
 
   let sitterData = null;
   let sitterEmailSent = false;
@@ -245,29 +260,19 @@ export async function processBookingSubmission({
   if (emailConfigured) {
     try {
       const resend = new Resend(apiKey);
-      const emailHtml = generateBookingEmailHtml(sanitizedBooking);
-      const sitterSubject = sanitizeHeaderText(
-        `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || 'Location'})`,
-      );
-
       const { data, error: sitterError } = await resend.emails.send({
         from: sender,
         to: recipient,
-        subject: sitterSubject,
-        html: emailHtml,
+        subject: sanitizeHeaderText(
+          `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || 'Location'})`,
+        ),
+        html: generateBookingEmailHtml(sanitizedBooking),
         replyTo: sanitizedBooking.email || recipient,
       });
 
       if (sitterError) {
         console.error('Resend error delivering sitter notification:', sitterError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message:
-              'Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
-          },
-        };
+        return errorResponse(502, deliveryErrorMessage);
       }
 
       sitterData = data;
@@ -275,7 +280,6 @@ export async function processBookingSubmission({
       console.log('Sitter notification email sent successfully via Resend:', sitterData);
 
       try {
-        const clientEmailHtml = generateBookingConfirmationEmailHtml(sanitizedBooking);
         const clientFirstName = sanitizeHeaderText(
           sanitizedBooking.name.trim().split(/\s+/)[0] || '',
         );
@@ -289,7 +293,7 @@ export async function processBookingSubmission({
           from: sender,
           to: sanitizedBooking.email,
           subject: clientSubject,
-          html: clientEmailHtml,
+          html: generateBookingConfirmationEmailHtml(sanitizedBooking),
           replyTo: recipient,
         });
 
@@ -305,41 +309,17 @@ export async function processBookingSubmission({
       }
     } catch (error: unknown) {
       console.error('[Booking] Resend dispatch exception:', error);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message:
-            'Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
+      return errorResponse(502, deliveryErrorMessage);
     }
   } else {
-    console.warn(
-      '[Booking] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.',
-    );
-
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message:
-            'Booking email delivery is currently unavailable. Please email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message:
-            'Could not save your booking request. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
+    const missingResp = checkMissingEmailConfig({
+      logLabel: 'Booking',
+      allowLocalSaveFallback,
+      savedLocally,
+      unavailableMessage: `Booking email delivery is currently unavailable. Please email ${CONTACT_EMAIL} directly.`,
+      saveFailedMessage: `Could not save your booking request. Please try again or email ${CONTACT_EMAIL} directly.`,
+    });
+    if (missingResp) return missingResp;
   }
 
   return {
@@ -359,6 +339,60 @@ export async function processBookingSubmission({
   };
 }
 
+async function sendSingleSitterAlert(params: {
+  logLabel: string;
+  emailConfig: EmailConfig;
+  allowLocalSaveFallback: boolean;
+  savedLocally: boolean;
+  subject: string;
+  html: string;
+  replyTo?: string;
+  deliveryErrorMessage: string;
+  unavailableMessage: string;
+  saveFailedMessage: string;
+}): Promise<
+  | { ok: true; emailConfigured: boolean; emailSent: boolean; resendData: unknown }
+  | { ok: false; response: CoreResponse }
+> {
+  const { apiKey, recipient, sender } = params.emailConfig;
+  const emailConfigured = Boolean(apiKey && recipient && sender);
+
+  if (!emailConfigured) {
+    const missingResp = checkMissingEmailConfig({
+      logLabel: params.logLabel,
+      allowLocalSaveFallback: params.allowLocalSaveFallback,
+      savedLocally: params.savedLocally,
+      unavailableMessage: params.unavailableMessage,
+      saveFailedMessage: params.saveFailedMessage,
+    });
+    if (missingResp) return { ok: false, response: missingResp };
+    return { ok: true, emailConfigured: false, emailSent: false, resendData: null };
+  }
+
+  try {
+    const resend = new Resend(apiKey);
+    const { data, error: emailError } = await resend.emails.send({
+      from: sender,
+      to: recipient,
+      subject: sanitizeHeaderText(params.subject),
+      html: params.html,
+      ...(params.replyTo ? { replyTo: params.replyTo } : {}),
+    });
+
+    if (emailError) {
+      console.error(`[${params.logLabel}] Resend error delivering email:`, emailError);
+      return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+    }
+
+    console.log(`[${params.logLabel}] Email sent successfully via Resend:`, data);
+    return { ok: true, emailConfigured: true, emailSent: true, resendData: data };
+  } catch (emailErr: unknown) {
+    const errorMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
+    console.error(`[${params.logLabel}] Resend dispatch exception:`, errorMsg);
+    return { ok: false, response: errorResponse(502, params.deliveryErrorMessage) };
+  }
+}
+
 export async function processFeedbackSubmission({
   rawBody,
   clientIp,
@@ -366,75 +400,33 @@ export async function processFeedbackSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal,
 }: FeedbackSubmissionOptions): Promise<CoreResponse> {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: 'feedback',
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+    logLabel: 'Feedback',
+    rateLimitMessage: 'Too many submissions right now. Please wait a few minutes before trying again.',
+    invalidPayloadMessage: 'Invalid feedback payload received.',
+    honeypotBody: {
+      message: 'Thank you for sharing your thoughts! Your feedback has been received.',
+      emailSent: false,
+    },
   });
+  if ('response' in prep) return prep.response;
 
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message: 'Too many submissions right now. Please wait a few minutes before trying again.',
-      },
-    };
-  }
-
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Invalid feedback payload received.',
-      },
-    };
-  }
-
-  const body = parsed.data;
-
-  if (isHoneypotTriggered(body)) {
-    console.warn('[Feedback] Filtered automated submission via honeypot.');
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: 'Thank you for sharing your thoughts! Your feedback has been received.',
-        spamFiltered: true,
-        emailConfigured: true,
-        emailSent: false,
-      },
-    };
-  }
-
+  const body = prep.data;
   const rawMessage = typeof body.message === 'string' ? body.message.trim() : '';
   if (!rawMessage) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please provide a feedback message before submitting.',
-      },
-    };
+    return errorResponse(400, 'Please provide a feedback message before submitting.');
   }
 
-  const message = rawMessage.slice(0, 3000);
   const email = typeof body.email === 'string' ? body.email.slice(0, 150).trim() : '';
   if (email && !EMAIL_REGEX.test(email)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please provide a valid email address or leave the field blank.',
-      },
-    };
+    return errorResponse(400, 'Please provide a valid email address or leave the field blank.');
   }
 
   const feedbackData: FeedbackPayload = {
-    message,
+    message: rawMessage.slice(0, 3000),
     category:
       typeof body.category === 'string' ? body.category.slice(0, 100).trim() : 'General Feedback',
     name: typeof body.name === 'string' ? body.name.slice(0, 150).trim() : '',
@@ -445,103 +437,38 @@ export async function processFeedbackSubmission({
   console.log('[Feedback] Received feedback submission:', {
     category: feedbackData.category,
     hasEmail: Boolean(feedbackData.email),
-    messageLength: message.length,
+    messageLength: feedbackData.message.length,
   });
 
   const feedbackId = Math.random().toString(36).substring(2, 9);
-  let savedLocally = false;
-  if (onPersistLocal) {
-    savedLocally = await onPersistLocal(feedbackId, feedbackData);
-  }
+  const savedLocally = onPersistLocal ? await onPersistLocal(feedbackId, feedbackData) : false;
+  const senderInfo = email ? `from ${email}` : 'from Website Visitor';
 
-  const { apiKey, recipient, sender } = emailConfig;
-  const emailConfigured = Boolean(apiKey && recipient && sender);
-
-  let emailSent = false;
-  let resendData = null;
-
-  if (emailConfigured) {
-    try {
-      const resend = new Resend(apiKey);
-      const emailHtml = generateFeedbackEmailHtml(feedbackData);
-      const senderInfo = feedbackData.email?.trim()
-        ? `from ${feedbackData.email.trim()}`
-        : 'from Website Visitor';
-
-      const { data, error: emailError } = await resend.emails.send({
-        from: sender,
-        to: recipient,
-        subject: sanitizeHeaderText(`💡 New Website Feedback ${senderInfo}`),
-        html: emailHtml,
-        replyTo: feedbackData.email?.trim() || recipient,
-      });
-
-      if (emailError) {
-        console.error('[Feedback] Resend error delivering feedback email:', emailError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message:
-              'Unable to deliver your feedback right now. Please try again or email sitterjourney@gmail.com directly.',
-          },
-        };
-      }
-
-      resendData = data;
-      emailSent = true;
-      console.log('[Feedback] Email sent successfully via Resend:', resendData);
-    } catch (emailErr: unknown) {
-      const errorMsg = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      console.error('[Feedback] Resend dispatch exception:', errorMsg);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message:
-            'Unable to deliver your feedback right now. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-  } else {
-    console.warn(
-      '[Feedback] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.',
-    );
-
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message:
-            'Feedback email delivery is currently unavailable. Please email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message:
-            'Could not save your feedback. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-  }
+  const sendResult = await sendSingleSitterAlert({
+    logLabel: 'Feedback',
+    emailConfig,
+    allowLocalSaveFallback,
+    savedLocally,
+    subject: `💡 New Website Feedback ${senderInfo}`,
+    html: generateFeedbackEmailHtml(feedbackData),
+    replyTo: email || emailConfig.recipient,
+    deliveryErrorMessage: `Unable to deliver your feedback right now. Please try again or email ${CONTACT_EMAIL} directly.`,
+    unavailableMessage: `Feedback email delivery is currently unavailable. Please email ${CONTACT_EMAIL} directly.`,
+    saveFailedMessage: `Could not save your feedback. Please try again or email ${CONTACT_EMAIL} directly.`,
+  });
+  if ('response' in sendResult) return sendResult.response;
 
   return {
     status: 200,
     body: {
       success: true,
-      message: emailSent
+      message: sendResult.emailSent
         ? 'Thank you for sharing your thoughts! Your feedback has been received.'
         : 'Feedback saved locally (email notifications not configured).',
       feedbackId,
-      emailConfigured,
-      emailSent,
-      resendData,
+      emailConfigured: sendResult.emailConfigured,
+      emailSent: sendResult.emailSent,
+      resendData: sendResult.resendData,
     },
   };
 }
@@ -553,154 +480,55 @@ export async function processSubscribeSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal,
 }: SubscribeSubmissionOptions): Promise<CoreResponse> {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: 'subscribe',
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS,
+    logLabel: 'Subscribe',
+    rateLimitMessage:
+      'Too many subscription attempts right now. Please wait a few minutes and try again.',
+    invalidPayloadMessage: 'Invalid subscription payload received.',
+    honeypotBody: {
+      message: 'Successfully subscribed to monthly updates.',
+      emailSent: false,
+    },
   });
+  if ('response' in prep) return prep.response;
 
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { 'Retry-After': String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message:
-          'Too many subscription attempts right now. Please wait a few minutes and try again.',
-      },
-    };
-  }
-
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Invalid subscription payload received.',
-      },
-    };
-  }
-
-  const body = parsed.data;
-
-  if (isHoneypotTriggered(body)) {
-    console.warn('[Subscribe] Filtered automated submission via honeypot.');
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: 'Successfully subscribed to monthly updates.',
-        spamFiltered: true,
-        emailConfigured: true,
-        emailSent: false,
-      },
-    };
-  }
-
-  const email = typeof body.email === 'string' ? body.email.slice(0, 150).trim() : '';
+  const email = typeof prep.data.email === 'string' ? prep.data.email.slice(0, 150).trim() : '';
   if (!email || !EMAIL_REGEX.test(email)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: 'Please provide a valid email address.',
-      },
-    };
+    return errorResponse(400, 'Please provide a valid email address.');
   }
 
   console.log('[Subscribe] Processing newsletter subscription request.');
+  const persisted = onPersistLocal
+    ? await onPersistLocal(email)
+    : { savedLocally: false, totalSubscribers: undefined };
 
-  let savedLocally = false;
-  let totalSubscribers: number | undefined;
-  if (onPersistLocal) {
-    const result = await onPersistLocal(email);
-    savedLocally = result.savedLocally;
-    totalSubscribers = result.totalSubscribers;
-  }
-
-  const { apiKey, recipient, sender } = emailConfig;
-  const emailConfigured = Boolean(apiKey && recipient && sender);
-
-  let emailSent = false;
-  let resendData = null;
-
-  if (emailConfigured) {
-    try {
-      const resend = new Resend(apiKey);
-      const { data, error: emailError } = await resend.emails.send({
-        from: sender,
-        to: recipient,
-        subject: sanitizeHeaderText(`New Newsletter Subscriber: ${email}`),
-        html: generateNewsletterEmailHtml(email, totalSubscribers),
-      });
-
-      if (emailError) {
-        console.error('[Subscribe] Resend error delivering subscription alert:', emailError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message:
-              'Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly.',
-          },
-        };
-      }
-
-      resendData = data;
-      emailSent = true;
-      console.log('Newsletter subscription email notification sent successfully via Resend');
-    } catch (emailErr: unknown) {
-      const msg = emailErr instanceof Error ? emailErr.message : String(emailErr);
-      console.error('[Subscribe] Resend dispatch exception:', msg);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message:
-            'Unable to complete your subscription right now. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-  } else {
-    console.warn(
-      '[Subscribe] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.',
-    );
-
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message:
-            'Newsletter subscription delivery is currently unavailable. Please email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message:
-            'Could not save your subscription. Please try again or email sitterjourney@gmail.com directly.',
-        },
-      };
-    }
-  }
+  const sendResult = await sendSingleSitterAlert({
+    logLabel: 'Subscribe',
+    emailConfig,
+    allowLocalSaveFallback,
+    savedLocally: persisted.savedLocally,
+    subject: `New Newsletter Subscriber: ${email}`,
+    html: generateNewsletterEmailHtml(email, persisted.totalSubscribers),
+    deliveryErrorMessage: `Unable to complete your subscription right now. Please try again or email ${CONTACT_EMAIL} directly.`,
+    unavailableMessage: `Newsletter subscription delivery is currently unavailable. Please email ${CONTACT_EMAIL} directly.`,
+    saveFailedMessage: `Could not save your subscription. Please try again or email ${CONTACT_EMAIL} directly.`,
+  });
+  if ('response' in sendResult) return sendResult.response;
 
   return {
     status: 200,
     body: {
       success: true,
-      message: emailSent
+      message: sendResult.emailSent
         ? 'Successfully subscribed to monthly updates.'
         : 'Subscription saved locally (email notifications not configured).',
       email,
-      emailConfigured,
-      emailSent,
-      resendData,
+      emailConfigured: sendResult.emailConfigured,
+      emailSent: sendResult.emailSent,
+      resendData: sendResult.resendData,
     },
   };
 }

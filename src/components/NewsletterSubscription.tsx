@@ -8,13 +8,12 @@
 import React, { useState } from 'react';
 import { Mail, Loader2, CheckCircle2, AlertCircle } from 'lucide-react';
 import { PrivacyDisclosure } from './PrivacyDisclosure';
+import { EMAIL_REGEX } from '../utils/emailUtils';
 
 interface NewsletterSubscriptionProps {
   variant?: 'hero' | 'card' | 'inline';
   className?: string;
 }
-
-const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const NewsletterSubscription: React.FC<NewsletterSubscriptionProps> = ({
   variant = 'card',

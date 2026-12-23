@@ -85,6 +85,31 @@ function calculateBookingPricing({
 }
 
 // src/utils/calendarUtils.ts
+var isValidDateStr = (dateStr) => {
+  if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [yearStr, monthStr, dayStr] = dateStr.split("-");
+  const year = parseInt(yearStr, 10);
+  const monthIndex = parseInt(monthStr, 10) - 1;
+  const day = parseInt(dayStr, 10);
+  const date = new Date(Date.UTC(year, monthIndex, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === monthIndex && date.getUTCDate() === day;
+};
+var formatHumanDate = (dateStr) => {
+  if (!dateStr) return "";
+  if (!isValidDateStr(dateStr)) {
+    return dateStr;
+  }
+  const [yearStr, monthStr, dayStr] = dateStr.split("-");
+  const date = new Date(
+    Date.UTC(parseInt(yearStr, 10), parseInt(monthStr, 10) - 1, parseInt(dayStr, 10))
+  );
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC"
+  });
+};
 var getDatesDiff = (startStr, endStr) => {
   if (!startStr || !endStr) return 1;
   const [sY, sM, sD] = startStr.split("-").map(Number);
@@ -95,6 +120,58 @@ var getDatesDiff = (startStr, endStr) => {
   const diff = Math.round((eUtc - sUtc) / (1e3 * 60 * 60 * 24));
   return Math.max(1, diff);
 };
+
+// src/data/site.ts
+var CURRENT_YEAR = (/* @__PURE__ */ new Date()).getFullYear();
+var CONTACT_EMAIL_PARTS = ["sitterjourney", "gmail", "com"];
+
+// src/utils/emailUtils.ts
+var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+function getContactEmailAddress() {
+  const [user, domain, tld] = CONTACT_EMAIL_PARTS;
+  return `${user}@${domain}.${tld}`;
+}
+
+// src/utils/formatUtils.ts
+function toSafeCount(value) {
+  const num = Number(value);
+  return Number.isFinite(num) ? Math.max(0, Math.floor(num)) : 0;
+}
+function formatPetTypeLabel(booking) {
+  if (booking.dogCount !== void 0 || booking.catCount !== void 0 || booking.otherCount !== void 0) {
+    const dogs = toSafeCount(booking.dogCount);
+    const cats = toSafeCount(booking.catCount);
+    const others = toSafeCount(booking.otherCount);
+    const parts = [];
+    if (dogs > 0) {
+      parts.push(`${dogs} ${dogs === 1 ? "Dog" : "Dogs"}`);
+    }
+    if (cats > 0) {
+      parts.push(`${cats} ${cats === 1 ? "Cat" : "Cats"}`);
+    }
+    if (others > 0) {
+      parts.push(`${others} ${others === 1 ? "Other" : "Others"}`);
+    }
+    if (parts.length > 0) {
+      return parts.join(", ");
+    }
+    return "No Pets";
+  }
+  const petCount = toSafeCount(booking.petCount);
+  if (booking.petType === "none" || petCount <= 0) return "No Pets";
+  if (booking.petType === "dog") return `${petCount} ${petCount === 1 ? "Dog" : "Dogs"}`;
+  if (booking.petType === "cat") return `${petCount} ${petCount === 1 ? "Cat" : "Cats"}`;
+  if (booking.petType === "other") return `${petCount} ${petCount === 1 ? "Other" : "Others"}`;
+  if (booking.petType === "mixed") return `${petCount} Mixed Pets`;
+  return `${petCount} Pets`;
+}
+function formatBookingDuration(booking) {
+  const nights = toSafeCount(booking.duration);
+  if (nights <= 0) {
+    return "Not specified";
+  }
+  return `${nights} ${nights === 1 ? "night" : "nights"}`;
+}
 
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
@@ -122,59 +199,26 @@ function toFiniteNumber(value) {
   return Number.isFinite(num) ? num : void 0;
 }
 
+// server/utils/emailLayout.ts
+function wrapEmailShell(innerHtml) {
+  return `
+    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+      ${innerHtml}
+    </div>
+  `;
+}
+function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding = "20px") {
+  const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
+  const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
+  return `
+    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+      ${innerHtml}
+    </div>
+  `;
+}
+
 // server/utils/bookingEmail.ts
-function formatHumanDate(dateStr) {
-  if (!dateStr) return "";
-  try {
-    const [yearStr, monthStr, dayStr] = dateStr.split("-");
-    const year = parseInt(yearStr, 10);
-    const monthIndex = parseInt(monthStr, 10) - 1;
-    const day = parseInt(dayStr, 10);
-    if (!Number.isFinite(year) || !Number.isFinite(monthIndex) || !Number.isFinite(day)) {
-      return escapeHtml(dateStr);
-    }
-    const date = new Date(Date.UTC(year, monthIndex, day));
-    if (Number.isNaN(date.getTime())) {
-      return escapeHtml(dateStr);
-    }
-    return date.toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-      timeZone: "UTC"
-    });
-  } catch {
-    return escapeHtml(dateStr);
-  }
-}
-function formatPetTypeLabel(booking) {
-  if (booking.dogCount !== void 0 || booking.catCount !== void 0 || booking.otherCount !== void 0) {
-    const dogs = Math.max(0, Math.floor(toFiniteNumber(booking.dogCount) ?? 0));
-    const cats = Math.max(0, Math.floor(toFiniteNumber(booking.catCount) ?? 0));
-    const others = Math.max(0, Math.floor(toFiniteNumber(booking.otherCount) ?? 0));
-    const parts = [];
-    if (dogs > 0) {
-      parts.push(`${dogs} ${dogs === 1 ? "Dog" : "Dogs"}`);
-    }
-    if (cats > 0) {
-      parts.push(`${cats} ${cats === 1 ? "Cat" : "Cats"}`);
-    }
-    if (others > 0) {
-      parts.push(`${others} ${others === 1 ? "Other" : "Others"}`);
-    }
-    if (parts.length > 0) {
-      return parts.join(", ");
-    }
-    return "No Pets";
-  }
-  const petCount = Math.max(0, Math.floor(toFiniteNumber(booking.petCount) ?? 0));
-  if (booking.petType === "none" || petCount <= 0) return "No Pets";
-  if (booking.petType === "dog") return `${petCount} ${petCount === 1 ? "Dog" : "Dogs"}`;
-  if (booking.petType === "cat") return `${petCount} ${petCount === 1 ? "Cat" : "Cats"}`;
-  if (booking.petType === "other") return `${petCount} ${petCount === 1 ? "Other" : "Others"}`;
-  if (booking.petType === "mixed") return `${petCount} Mixed Pets`;
-  return `${petCount} Pets`;
-}
+var CONTACT_EMAIL = getContactEmailAddress();
 function formatStayDatesHtml(startDate, endDate) {
   const startHuman = startDate ? escapeHtml(formatHumanDate(startDate)) : "";
   const endHuman = endDate ? escapeHtml(formatHumanDate(endDate)) : "";
@@ -199,83 +243,69 @@ function formatClientDetailsHtml(booking) {
   const safePhone = escapeHtml((booking.phone || "").trim());
   const safeTelHref = sanitizeTelHref(booking.phone);
   const safeLocation = escapeHtml(booking.location || "");
-  return `
-    <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">
-        Contact Details
-      </h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-        <tr>
-          <td style="padding: 6px 0; color: #666666; width: 140px; font-weight: 500;">Name:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Email:</td>
-          <td style="padding: 6px 0; color: #1a1a1a;">
-            ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : ""}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Phone:</td>
-          <td style="padding: 6px 0; color: #1a1a1a;">
-            ${safePhone ? safeTelHref ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>` : safePhone : ""}
-          </td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Location / Area:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 500;">${safeLocation}</td>
-        </tr>
-        ${booking.isRepeatClient ? `
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Client Status:</td>
-          <td style="padding: 6px 0; color: #2e7d32; font-weight: 600;">Repeat Client (10% Discount Applied)</td>
-        </tr>` : ""}
-      </table>
-    </div>
-  `;
-}
-function formatBookingDuration(booking) {
-  const nightsNum = toFiniteNumber(booking.duration);
-  if (!nightsNum || nightsNum <= 0) {
-    return "Not specified";
-  }
-  const nights = Math.floor(nightsNum);
-  return `${nights} ${nights === 1 ? "night" : "nights"}`;
+  return wrapEmailCard(`
+    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">
+      Contact Details
+    </h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+      <tr>
+        <td style="padding: 6px 0; color: #666666; width: 140px; font-weight: 500;">Name:</td>
+        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Email:</td>
+        <td style="padding: 6px 0; color: #1a1a1a;">
+          ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : ""}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Phone:</td>
+        <td style="padding: 6px 0; color: #1a1a1a;">
+          ${safePhone ? safeTelHref ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>` : safePhone : ""}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Location / Area:</td>
+        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 500;">${safeLocation}</td>
+      </tr>
+      ${booking.isRepeatClient ? `
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Client Status:</td>
+        <td style="padding: 6px 0; color: #2e7d32; font-weight: 600;">Repeat Client (10% Discount Applied)</td>
+      </tr>` : ""}
+    </table>
+  `);
 }
 function formatStayDetailsHtml(booking) {
   const petTypeLabel = escapeHtml(formatPetTypeLabel(booking));
   const durationStr = escapeHtml(formatBookingDuration(booking));
-  return `
-    <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay &amp; Care Details</h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-        ${formatStayDatesHtml(booking.startDate, booking.endDate)}
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Duration:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${durationStr}</td>
-        </tr>
-        <tr>
-          <td style="padding: 6px 0; color: #666666; font-weight: 500;">Pets:</td>
-          <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${petTypeLabel}</td>
-        </tr>
-      </table>
-    </div>
-  `;
+  return wrapEmailCard(`
+    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay &amp; Care Details</h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+      ${formatStayDatesHtml(booking.startDate, booking.endDate)}
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Duration:</td>
+        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${durationStr}</td>
+      </tr>
+      <tr>
+        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Pets:</td>
+        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${petTypeLabel}</td>
+      </tr>
+    </table>
+  `);
 }
 function formatNotesHtml(notes) {
   if (!notes || !notes.trim()) {
     return "";
   }
-  return `
-    <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 12px;">
-        Notes
-      </h3>
-      <p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.6; white-space: pre-wrap; font-style: italic; background-color: #fcfaf7; padding: 12px 14px; border-radius: 8px; border-left: 3px solid #b08c40;">
-        "${escapeHtml(notes.trim())}"
-      </p>
-    </div>
-  `;
+  return wrapEmailCard(`
+    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 12px;">
+      Notes
+    </h3>
+    <p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.6; white-space: pre-wrap; font-style: italic; background-color: #fcfaf7; padding: 12px 14px; border-radius: 8px; border-left: 3px solid #b08c40;">
+      "${escapeHtml(notes.trim())}"
+    </p>
+  `);
 }
 function formatPricingBreakdownHtml(p, booking) {
   const total = toFiniteNumber(p?.total);
@@ -294,61 +324,59 @@ function formatPricingBreakdownHtml(p, booking) {
   const repeatDiscount = rawRepeatDiscount > 0 ? rawRepeatDiscount : isRepeat && baseRate ? Math.round(
     ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) * 0.1
   ) : 0;
-  return `
-    <div style="background-color: #ffffff; padding: 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Estimated Pricing Breakdown</h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6;">
-        ${baseRate !== void 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #666666;">Base Rate:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">$${baseRate}</td>
-        </tr>` : ""}
-        ${petSurcharge > 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #666666;">Additional Pets Surcharge:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${petSurcharge}</td>
-        </tr>` : ""}
-        ${seniorSurcharge > 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #666666;">High-Energy / Senior Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${seniorSurcharge}</td>
-        </tr>` : ""}
-        ${medsSurcharge > 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #666666;">Specialized Medical Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${medsSurcharge}</td>
-        </tr>` : ""}
-        ${gardenSurcharge > 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #666666;">Garden / Plant Care:</td>
-          <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${gardenSurcharge}</td>
-        </tr>` : ""}
-        ${durationDiscount > 0 ? `
-        <tr>
-          <td style="padding: 4px 0; color: #2e7d32;">Long-Stay Savings:</td>
-          <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 500;">-$${durationDiscount}</td>
-        </tr>` : ""}
-        ${isRepeat ? `
-        <tr>
-          <td style="padding: 4px 0; color: #2e7d32; font-weight: 500;">Repeat Client (10% Off):</td>
-          <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 600;">-${repeatDiscount > 0 ? `$${repeatDiscount}` : "10% Off"}</td>
-        </tr>` : ""}
-        <tr style="border-top: 1px solid #f0f2f5; font-size: 15px;">
-          <td style="padding: 10px 0 4px 0; color: #1a1a1a; font-weight: 700;">Total Estimated Cost:</td>
-          <td style="padding: 10px 0 4px 0; color: #b08c40; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
-        </tr>
-        ${perDay !== void 0 ? `
-        <tr>
-          <td style="padding: 4px 0 4px 0; font-size: 13px;" colspan="2">
-            <span style="color: #666666;">Average daily rate:</span> <span style="color: #2e7d32; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
-          </td>
-        </tr>` : ""}
-      </table>
-      <div style="background-color: #f7f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #555555; line-height: 1.5;">
-        <strong style="color: #2d3748;">\u{1F4CC} Estimate only:</strong> Final rates and booking are confirmed during our intro call.
-      </div>
+  return wrapEmailCard(`
+    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Estimated Pricing Breakdown</h3>
+    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6;">
+      ${baseRate !== void 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #666666;">Base Rate:</td>
+        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">$${baseRate}</td>
+      </tr>` : ""}
+      ${petSurcharge > 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #666666;">Additional Pets Surcharge:</td>
+        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${petSurcharge}</td>
+      </tr>` : ""}
+      ${seniorSurcharge > 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #666666;">High-Energy / Senior Care:</td>
+        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${seniorSurcharge}</td>
+      </tr>` : ""}
+      ${medsSurcharge > 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #666666;">Specialized Medical Care:</td>
+        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${medsSurcharge}</td>
+      </tr>` : ""}
+      ${gardenSurcharge > 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #666666;">Garden / Plant Care:</td>
+        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${gardenSurcharge}</td>
+      </tr>` : ""}
+      ${durationDiscount > 0 ? `
+      <tr>
+        <td style="padding: 4px 0; color: #2e7d32;">Long-Stay Savings:</td>
+        <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 500;">-$${durationDiscount}</td>
+      </tr>` : ""}
+      ${isRepeat ? `
+      <tr>
+        <td style="padding: 4px 0; color: #2e7d32; font-weight: 500;">Repeat Client (10% Off):</td>
+        <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 600;">-${repeatDiscount > 0 ? `$${repeatDiscount}` : "10% Off"}</td>
+      </tr>` : ""}
+      <tr style="border-top: 1px solid #f0f2f5; font-size: 15px;">
+        <td style="padding: 10px 0 4px 0; color: #1a1a1a; font-weight: 700;">Total Estimated Cost:</td>
+        <td style="padding: 10px 0 4px 0; color: #b08c40; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
+      </tr>
+      ${perDay !== void 0 ? `
+      <tr>
+        <td style="padding: 4px 0 4px 0; font-size: 13px;" colspan="2">
+          <span style="color: #666666;">Average daily rate:</span> <span style="color: #2e7d32; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
+        </td>
+      </tr>` : ""}
+    </table>
+    <div style="background-color: #f7f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #555555; line-height: 1.5;">
+      <strong style="color: #2d3748;">\u{1F4CC} Estimate only:</strong> Final rates and booking are confirmed during our intro call.
     </div>
-  `;
+  `);
 }
 function formatReferralPerkHtml() {
   return `
@@ -370,88 +398,82 @@ function formatReferralPerkHtml() {
 }
 function generateBookingEmailHtml(booking) {
   const durationStr = escapeHtml(formatBookingDuration(booking));
-  const p = booking.pricing;
   const startLabel = booking.startDate ? escapeHtml(formatHumanDate(booking.startDate)) : "selected dates";
   const endLabel = booking.endDate ? escapeHtml(formatHumanDate(booking.endDate)) : "selected end date";
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">New Booking Request</h2>
-        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-      </div>
-
-      <div style="background-color: #ffffff; padding: 18px 20px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-        <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.5;">
-          You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
-        </p>
-      </div>
-
-      ${formatReferralPerkHtml()}
-      ${formatStayDetailsHtml(booking)}
-      ${formatClientDetailsHtml(booking)}
-      ${formatNotesHtml(booking.notes)}
-      ${formatPricingBreakdownHtml(p, booking)}
-
-      <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999; line-height: 1.5;">
-        <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-      </div>
-      <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-        ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
-      </div>
+  return wrapEmailShell(`
+    <div style="text-align: center; margin-bottom: 24px;">
+      <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">New Booking Request</h2>
+      <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
     </div>
-  `;
+
+    ${wrapEmailCard(`
+      <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.5;">
+        You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
+      </p>
+    `, "padding: 18px 20px; margin-bottom: 16px;")}
+
+    ${formatReferralPerkHtml()}
+    ${formatStayDetailsHtml(booking)}
+    ${formatClientDetailsHtml(booking)}
+    ${formatNotesHtml(booking.notes)}
+    ${formatPricingBreakdownHtml(booking.pricing, booking)}
+
+    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999; line-height: 1.5;">
+      <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
+    </div>
+    <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
+      ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
+    </div>
+  `);
 }
 function generateBookingConfirmationEmailHtml(booking) {
   const durationStr = escapeHtml(formatBookingDuration(booking));
-  const p = booking.pricing;
   const clientFirstName = escapeHtml(
     booking.name ? booking.name.trim().split(/\s+/)[0] || "there" : "there"
   );
   const startLabel = booking.startDate ? escapeHtml(formatHumanDate(booking.startDate)) : "your selected dates";
   const endLabel = booking.endDate ? escapeHtml(formatHumanDate(booking.endDate)) : "selected end date";
-  return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
-      <div style="text-align: center; margin-bottom: 24px;">
-        <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">Thank You for Your Request!</h2>
-        <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-      </div>
-
-      <div style="background-color: #ffffff; padding: 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-bottom: 16px;">
-        <h3 style="margin-top: 0; color: #1a1a1a; font-size: 18px; font-weight: 600; margin-bottom: 12px;">Hi ${clientFirstName},</h3>
-        <p style="margin: 0 0 14px 0; font-size: 15px; color: #333333; line-height: 1.6;">
-          Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
-        </p>
-        <div style="background-color: #fcfaf7; border-left: 3px solid #b08c40; padding: 12px 16px; border-radius: 4px; margin-top: 14px;">
-          <p style="margin: 0; font-size: 14px; color: #1a1a1a; font-weight: 500; line-height: 1.5;">
-            \u{1F552} <strong>What happens next:</strong> I will review your trip details and reach out to you directly <strong>within 24 hours</strong> to connect and coordinate next steps.
-          </p>
-        </div>
-      </div>
-
-      ${formatReferralPerkHtml()}
-      ${formatStayDetailsHtml(booking)}
-      ${formatClientDetailsHtml(booking)}
-      ${formatNotesHtml(booking.notes)}
-      ${formatPricingBreakdownHtml(p, booking)}
-
-      <div style="background-color: #ffffff; padding: 22px 24px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; margin-top: 16px; text-align: left;">
-        <div style="font-size: 15px; color: #333333; line-height: 1.6; margin-bottom: 14px;">
-          Warm regards,<br>
-          <strong style="color: #1a1a1a; font-size: 16px; display: inline-block; margin-top: 4px;">Yulia</strong>
-        </div>
-        <div style="border-top: 1px solid #f0f2f5; padding-top: 14px; font-size: 13px; color: #555555; line-height: 1.5;">
-          \u{1F4AC} <strong>Questions or updates?</strong> Reply directly to this email or contact me at <a href="mailto:sitterjourney@gmail.com" style="color: #b08c40; text-decoration: none; font-weight: 600;">sitterjourney@gmail.com</a> anytime.
-        </div>
-      </div>
-
-      <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #999999; line-height: 1.5;">
-        <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-      </div>
-      <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-        ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
-      </div>
+  return wrapEmailShell(`
+    <div style="text-align: center; margin-bottom: 24px;">
+      <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">Thank You for Your Request!</h2>
+      <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
     </div>
-  `;
+
+    ${wrapEmailCard(`
+      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 18px; font-weight: 600; margin-bottom: 12px;">Hi ${clientFirstName},</h3>
+      <p style="margin: 0 0 14px 0; font-size: 15px; color: #333333; line-height: 1.6;">
+        Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
+      </p>
+      <div style="background-color: #fcfaf7; border-left: 3px solid #b08c40; padding: 12px 16px; border-radius: 4px; margin-top: 14px;">
+        <p style="margin: 0; font-size: 14px; color: #1a1a1a; font-weight: 500; line-height: 1.5;">
+          \u{1F552} <strong>What happens next:</strong> I will review your trip details and reach out to you directly <strong>within 24 hours</strong> to connect and coordinate next steps.
+        </p>
+      </div>
+    `, "padding: 24px; margin-bottom: 16px;")}
+
+    ${formatReferralPerkHtml()}
+    ${formatStayDetailsHtml(booking)}
+    ${formatClientDetailsHtml(booking)}
+    ${formatNotesHtml(booking.notes)}
+    ${formatPricingBreakdownHtml(booking.pricing, booking)}
+
+    ${wrapEmailCard(`
+      <div style="font-size: 15px; color: #333333; line-height: 1.6; margin-bottom: 14px;">
+        Warm regards,<br>
+        <strong style="color: #1a1a1a; font-size: 16px; display: inline-block; margin-top: 4px;">Yulia</strong>
+      </div>
+      <div style="border-top: 1px solid #f0f2f5; padding-top: 14px; font-size: 13px; color: #555555; line-height: 1.5;">
+        \u{1F4AC} <strong>Questions or updates?</strong> Reply directly to this email or contact me at <a href="mailto:${CONTACT_EMAIL}" style="color: #b08c40; text-decoration: none; font-weight: 600;">${CONTACT_EMAIL}</a> anytime.
+      </div>
+    `, "padding: 22px 24px; margin-top: 16px; text-align: left;")}
+
+    <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #999999; line-height: 1.5;">
+      <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
+    </div>
+    <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
+      ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
+    </div>
+  `);
 }
 
 // server/utils/rateLimit.ts
@@ -535,10 +557,16 @@ function isHoneypotTriggered(body) {
 }
 
 // server/core/handlers.ts
-var EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-var DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 var RATE_LIMIT_WINDOW_MS = 10 * 60 * 1e3;
 var RATE_LIMIT_MAX_REQUESTS = 5;
+var CONTACT_EMAIL2 = getContactEmailAddress();
+function errorResponse(status, message, headers) {
+  return {
+    status,
+    ...headers ? { headers } : {},
+    body: { success: false, message }
+  };
+}
 function parseJsonBody(rawBody) {
   let parsed = rawBody;
   if (typeof parsed === "string") {
@@ -558,6 +586,48 @@ function clampPetCount(val) {
   const num = Number(val);
   return Number.isFinite(num) ? Math.max(0, Math.min(4, Math.floor(num))) : 0;
 }
+function prepareSubmission(params) {
+  const rateLimit = checkRateLimitByIp(params.clientIp, {
+    keyPrefix: params.keyPrefix,
+    windowMs: RATE_LIMIT_WINDOW_MS,
+    maxRequests: RATE_LIMIT_MAX_REQUESTS
+  });
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      response: errorResponse(429, params.rateLimitMessage, {
+        "Retry-After": String(rateLimit.retryAfterSeconds)
+      })
+    };
+  }
+  const parsed = parseJsonBody(params.rawBody);
+  if (!parsed.ok) {
+    return { ok: false, response: errorResponse(400, params.invalidPayloadMessage) };
+  }
+  if (isHoneypotTriggered(parsed.data)) {
+    console.warn(`[${params.logLabel}] Filtered automated submission via honeypot.`);
+    return {
+      ok: false,
+      response: {
+        status: 200,
+        body: { ...params.honeypotBody, success: true, spamFiltered: true, emailConfigured: true }
+      }
+    };
+  }
+  return { ok: true, data: parsed.data };
+}
+function checkMissingEmailConfig(params) {
+  console.warn(
+    `[${params.logLabel}] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured.`
+  );
+  if (!params.allowLocalSaveFallback) {
+    return errorResponse(503, params.unavailableMessage);
+  }
+  if (!params.savedLocally) {
+    return errorResponse(500, params.saveFailedMessage);
+  }
+  return null;
+}
 function readEmailConfigFromEnv(fallback) {
   return {
     apiKey: process.env.RESEND_API_KEY || fallback?.apiKey || "",
@@ -572,76 +642,36 @@ async function processBookingSubmission({
   allowLocalSaveFallback = false,
   onPersistLocal
 }) {
-  const rateLimit = checkRateLimitByIp(clientIp, {
+  const prep = prepareSubmission({
+    rawBody,
+    clientIp,
     keyPrefix: "booking",
-    windowMs: RATE_LIMIT_WINDOW_MS,
-    maxRequests: RATE_LIMIT_MAX_REQUESTS
+    logLabel: "Booking",
+    rateLimitMessage: "Too many booking requests from this network. Please wait a few minutes and try again.",
+    invalidPayloadMessage: "Invalid booking data received.",
+    honeypotBody: {
+      message: "Booking request received.",
+      sitterEmailSent: false,
+      clientConfirmationSent: false
+    }
   });
-  if (!rateLimit.allowed) {
-    return {
-      status: 429,
-      headers: { "Retry-After": String(rateLimit.retryAfterSeconds) },
-      body: {
-        success: false,
-        message: "Too many booking requests from this network. Please wait a few minutes and try again."
-      }
-    };
-  }
-  const parsed = parseJsonBody(rawBody);
-  if (!parsed.ok) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Invalid booking data received."
-      }
-    };
-  }
-  const booking = parsed.data;
-  if (isHoneypotTriggered(booking)) {
-    console.warn("[Booking] Filtered automated submission via honeypot.");
-    return {
-      status: 200,
-      body: {
-        success: true,
-        message: "Booking request received.",
-        spamFiltered: true,
-        emailConfigured: true,
-        sitterEmailSent: false,
-        clientConfirmationSent: false
-      }
-    };
-  }
+  if ("response" in prep) return prep.response;
+  const booking = prep.data;
   const trimmedName = typeof booking.name === "string" ? booking.name.slice(0, 150).trim() : "";
   const trimmedEmail = typeof booking.email === "string" ? booking.email.slice(0, 150).trim() : "";
   if (!trimmedName) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please provide your name before submitting."
-      }
-    };
+    return errorResponse(400, "Please provide your name before submitting.");
   }
   if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please provide a valid email address so I can follow up with you."
-      }
-    };
+    return errorResponse(400, "Please provide a valid email address so I can follow up with you.");
   }
   const startDate = typeof booking.startDate === "string" ? booking.startDate.trim() : "";
   const endDate = typeof booking.endDate === "string" ? booking.endDate.trim() : "";
-  if (!DATE_REGEX.test(startDate) || !DATE_REGEX.test(endDate)) {
-    return {
-      status: 400,
-      body: {
-        success: false,
-        message: "Please select valid start and end travel dates."
-      }
-    };
+  if (!isValidDateStr(startDate) || !isValidDateStr(endDate)) {
+    return errorResponse(400, "Please select valid start and end travel dates.");
+  }
+  if (endDate <= startDate) {
+    return errorResponse(400, "Please select an end date after your start date.");
   }
   const duration = getDatesDiff(startDate, endDate);
   const dogCount = clampPetCount(booking.dogCount);
@@ -651,16 +681,6 @@ async function processBookingSubmission({
   const hasMedications = Boolean(booking.hasMedications);
   const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
-  const computedPricing = calculateBookingPricing({
-    duration,
-    dogCount,
-    catCount,
-    otherCount,
-    hasSeniorPets,
-    hasMedications,
-    largeGarden,
-    isRepeatClient
-  });
   const bookingId = Math.random().toString(36).substring(2, 9);
   const { hpTrap: _hp, ...cleanBooking } = booking;
   const sanitizedBooking = {
@@ -683,19 +703,22 @@ async function processBookingSubmission({
     largeGarden,
     isRepeatClient,
     notes: typeof booking.notes === "string" ? booking.notes.slice(0, 3e3).trim() : "",
-    pricing: computedPricing
+    pricing: calculateBookingPricing({
+      duration,
+      dogCount,
+      catCount,
+      otherCount,
+      hasSeniorPets,
+      hasMedications,
+      largeGarden,
+      isRepeatClient
+    })
   };
-  console.log("[Booking] Processing booking request:", {
-    startDate,
-    endDate,
-    duration
-  });
-  let savedLocally = false;
-  if (onPersistLocal) {
-    savedLocally = await onPersistLocal(bookingId, sanitizedBooking);
-  }
+  console.log("[Booking] Processing booking request:", { startDate, endDate, duration });
+  const savedLocally = onPersistLocal ? await onPersistLocal(bookingId, sanitizedBooking) : false;
   const { apiKey, recipient, sender } = emailConfig;
   const emailConfigured = Boolean(apiKey && recipient && sender);
+  const deliveryErrorMessage = `Unable to deliver your booking request right now. Please try again or email ${CONTACT_EMAIL2} directly.`;
   let sitterData = null;
   let sitterEmailSent = false;
   let clientConfirmationSent = false;
@@ -703,32 +726,23 @@ async function processBookingSubmission({
   if (emailConfigured) {
     try {
       const resend = new Resend(apiKey);
-      const emailHtml = generateBookingEmailHtml(sanitizedBooking);
-      const sitterSubject = sanitizeHeaderText(
-        `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || "Location"})`
-      );
       const { data, error: sitterError } = await resend.emails.send({
         from: sender,
         to: recipient,
-        subject: sitterSubject,
-        html: emailHtml,
+        subject: sanitizeHeaderText(
+          `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || "Location"})`
+        ),
+        html: generateBookingEmailHtml(sanitizedBooking),
         replyTo: sanitizedBooking.email || recipient
       });
       if (sitterError) {
         console.error("Resend error delivering sitter notification:", sitterError);
-        return {
-          status: 502,
-          body: {
-            success: false,
-            message: "Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly."
-          }
-        };
+        return errorResponse(502, deliveryErrorMessage);
       }
       sitterData = data;
       sitterEmailSent = true;
       console.log("Sitter notification email sent successfully via Resend:", sitterData);
       try {
-        const clientEmailHtml = generateBookingConfirmationEmailHtml(sanitizedBooking);
         const clientFirstName = sanitizeHeaderText(
           sanitizedBooking.name.trim().split(/\s+/)[0] || ""
         );
@@ -739,7 +753,7 @@ async function processBookingSubmission({
           from: sender,
           to: sanitizedBooking.email,
           subject: clientSubject,
-          html: clientEmailHtml,
+          html: generateBookingConfirmationEmailHtml(sanitizedBooking),
           replyTo: recipient
         });
         if (clientError) {
@@ -754,36 +768,17 @@ async function processBookingSubmission({
       }
     } catch (error) {
       console.error("[Booking] Resend dispatch exception:", error);
-      return {
-        status: 502,
-        body: {
-          success: false,
-          message: "Unable to deliver your booking request right now. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
+      return errorResponse(502, deliveryErrorMessage);
     }
   } else {
-    console.warn(
-      "[Booking] RESEND_API_KEY, SITTER_EMAIL_TO, or SITTER_EMAIL_FROM not configured."
-    );
-    if (!allowLocalSaveFallback) {
-      return {
-        status: 503,
-        body: {
-          success: false,
-          message: "Booking email delivery is currently unavailable. Please email sitterjourney@gmail.com directly."
-        }
-      };
-    }
-    if (!savedLocally) {
-      return {
-        status: 500,
-        body: {
-          success: false,
-          message: "Could not save your booking request. Please try again or email sitterjourney@gmail.com directly."
-        }
-      };
-    }
+    const missingResp = checkMissingEmailConfig({
+      logLabel: "Booking",
+      allowLocalSaveFallback,
+      savedLocally,
+      unavailableMessage: `Booking email delivery is currently unavailable. Please email ${CONTACT_EMAIL2} directly.`,
+      saveFailedMessage: `Could not save your booking request. Please try again or email ${CONTACT_EMAIL2} directly.`
+    });
+    if (missingResp) return missingResp;
   }
   return {
     status: 200,
