@@ -73,40 +73,73 @@ function toFiniteNumber(value) {
 }
 
 // server/utils/emailLayout.ts
+var EMAIL_COLORS = {
+  brandGold: "#b08c40",
+  brandGoldBg: "#f3ebd8",
+  brandGoldDark: "#7d5b1d",
+  brandGoldMuted: "#8a7350",
+  brandGoldBorder: "#d4c5ad",
+  ink: "#1a1a1a",
+  inkWarm: "#2d241e",
+  body: "#333333",
+  bodyWarm: "#4a4439",
+  mutedDark: "#555555",
+  muted: "#666666",
+  mutedLight: "#999999",
+  success: "#2e7d32",
+  bgShell: "#fafafa",
+  bgCard: "#ffffff",
+  bgCallout: "#fcfaf7",
+  bgPerk: "#faf7f2",
+  bgPerkBadge: "#f2e9dc",
+  bgNotice: "#f7f8fa",
+  borderShell: "#eaeaea",
+  borderCard: "#eef0f2",
+  borderDivider: "#f0f2f5",
+  borderNotice: "#e2e8f0",
+  noticeText: "#2d3748"
+};
+var EMAIL_FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 function renderEmailHeader({
   title,
   subtitle,
   badge,
-  titleColor = "#1a1a1a",
-  titleSize = "22px",
-  subtitleSize = "13px",
-  titleWeight = 700
+  titleColor = EMAIL_COLORS.brandGold,
+  titleSize = "24px",
+  subtitleSize = "14px",
+  titleWeight = 600
 }) {
-  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: ${EMAIL_COLORS.brandGoldBg}; color: ${EMAIL_COLORS.brandGold}; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
   return `
     <div style="text-align: center; margin-bottom: 24px;">
       ${badgeHtml}
       <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
-      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+      <p style="color: ${EMAIL_COLORS.muted}; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
     </div>
   `;
+}
+function renderEmailTable(rowsHtml, lineHeight = "1.5") {
+  return `<table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: ${lineHeight};">${rowsHtml}</table>`;
 }
 function renderEmailRow(label, valueHtml, options = {}) {
   const {
     labelWidth,
     padding = "6px 0",
-    labelStyle = "color: #666666; font-weight: 500;",
-    valueStyle = "color: #1a1a1a;"
+    labelStyle = `color: ${EMAIL_COLORS.muted}; font-weight: 500;`,
+    valueStyle = `color: ${EMAIL_COLORS.ink};`
   } = options;
   const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
   return `
     <tr>
-      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
-      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+      <td style="padding: ${padding};${widthStyle} vertical-align: top; ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; vertical-align: top; ${valueStyle}">${valueHtml}</td>
     </tr>
   `;
 }
-function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+function renderEmailLink(href, label, color = EMAIL_COLORS.brandGold, fontWeight = 500) {
+  return `<a href="${href}" style="color: ${color}; text-decoration: none; font-weight: ${fontWeight};">${label}</a>`;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = EMAIL_COLORS.mutedLight) {
   return `
     <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
       ${contentHtml}
@@ -115,7 +148,7 @@ function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
 }
 function wrapEmailShell(innerHtml) {
   return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+    <div style="font-family: ${EMAIL_FONT_FAMILY}; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid ${EMAIL_COLORS.borderShell}; border-radius: 16px; background-color: ${EMAIL_COLORS.bgShell};">
       ${innerHtml}
     </div>
   `;
@@ -124,7 +157,7 @@ function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding =
   const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
   const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
   return `
-    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+    <div style="background-color: ${EMAIL_COLORS.bgCard}; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid ${EMAIL_COLORS.borderCard}; ${extraStyle}">
       ${innerHtml}
     </div>
   `;
@@ -145,40 +178,39 @@ function generateNewsletterEmailHtml(email, totalSubscribers) {
   const subscribedAt = formatSubmittedTimestamp();
   const safeEmail = escapeHtml(email.trim());
   const safeTotal = toFiniteNumber(totalSubscribers);
+  const safeServiceName = escapeHtml(SERVICE_NAME);
   return wrapEmailShell(`
     ${renderEmailHeader({
     badge: "Availability Updates",
     title: "New Newsletter Subscriber!",
-    subtitle: escapeHtml(SERVICE_NAME)
+    subtitle: safeServiceName
   })}
 
-    ${wrapEmailCard(`
-      <p style="margin: 0 0 12px 0; font-size: 14px; color: #555555; line-height: 1.5;">
+    ${wrapEmailCard(
+    `
+      <p style="margin: 0 0 12px 0; font-size: 14px; color: ${EMAIL_COLORS.mutedDark}; line-height: 1.5;">
         A new subscriber signed up to receive your monthly calendar availability and updates:
       </p>
-      <div style="font-size: 18px; font-weight: 600; background-color: #fcfaf7; color: #b08c40; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid #f3ebd8; word-break: break-all;">
-        <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none;">${safeEmail}</a>
+      <div style="font-size: 18px; font-weight: 600; background-color: ${EMAIL_COLORS.bgCallout}; color: ${EMAIL_COLORS.brandGold}; padding: 12px 20px; border-radius: 8px; display: inline-block; border: 1px solid ${EMAIL_COLORS.brandGoldBg}; word-break: break-all;">
+        ${renderEmailLink(`mailto:${safeEmail}`, safeEmail, EMAIL_COLORS.brandGold, 600)}
       </div>
-    `, "margin-bottom: 16px; text-align: center;")}
-
-    ${wrapEmailCard(`
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-        ${renderEmailRow("Subscribed Date:", `${subscribedAt} (PT)`, {
-    labelWidth: "140px",
-    padding: "5px 0"
-  })}
-        ${safeTotal !== void 0 ? renderEmailRow("Total Active List:", `${Math.floor(safeTotal)} subscribers`, {
-    padding: "5px 0",
-    valueStyle: "color: #2e7d32; font-weight: 600;"
-  }) : ""}
-      </table>
-    `, "padding: 18px 20px;")}
-
-    ${renderEmailFooter(
-    "Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates",
-    "24px",
-    "#888888"
+    `,
+    "margin-bottom: 16px; text-align: center;"
   )}
+
+    ${wrapEmailCard(
+    renderEmailTable(`
+        ${renderEmailRow("Subscribed Date:", `${subscribedAt} (PT)`, {
+      labelWidth: "140px"
+    })}
+        ${safeTotal !== void 0 ? renderEmailRow("Total Active List:", `${Math.floor(safeTotal)} subscribers`, {
+      valueStyle: `color: ${EMAIL_COLORS.success}; font-weight: 600;`
+    }) : ""}
+      `),
+    ""
+  )}
+
+    ${renderEmailFooter(`${safeServiceName} \u2022 Availability &amp; Travel Updates`)}
   `);
 }
 

@@ -48,6 +48,9 @@ function getContactEmailAddress() {
   return `${user}@${domain}.${tld}`;
 }
 
+// src/data/policies.ts
+var SERVICE_NAME = "Yulia's House Sitting & Pet Care Services";
+
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -66,40 +69,83 @@ function sanitizeHeaderText(value) {
 }
 
 // server/utils/emailLayout.ts
+var EMAIL_COLORS = {
+  brandGold: "#b08c40",
+  brandGoldBg: "#f3ebd8",
+  brandGoldDark: "#7d5b1d",
+  brandGoldMuted: "#8a7350",
+  brandGoldBorder: "#d4c5ad",
+  ink: "#1a1a1a",
+  inkWarm: "#2d241e",
+  body: "#333333",
+  bodyWarm: "#4a4439",
+  mutedDark: "#555555",
+  muted: "#666666",
+  mutedLight: "#999999",
+  success: "#2e7d32",
+  bgShell: "#fafafa",
+  bgCard: "#ffffff",
+  bgCallout: "#fcfaf7",
+  bgPerk: "#faf7f2",
+  bgPerkBadge: "#f2e9dc",
+  bgNotice: "#f7f8fa",
+  borderShell: "#eaeaea",
+  borderCard: "#eef0f2",
+  borderDivider: "#f0f2f5",
+  borderNotice: "#e2e8f0",
+  noticeText: "#2d3748"
+};
+var EMAIL_FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 function renderEmailHeader({
   title,
   subtitle,
   badge,
-  titleColor = "#1a1a1a",
-  titleSize = "22px",
-  subtitleSize = "13px",
-  titleWeight = 700
+  titleColor = EMAIL_COLORS.brandGold,
+  titleSize = "24px",
+  subtitleSize = "14px",
+  titleWeight = 600
 }) {
-  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: ${EMAIL_COLORS.brandGoldBg}; color: ${EMAIL_COLORS.brandGold}; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
   return `
     <div style="text-align: center; margin-bottom: 24px;">
       ${badgeHtml}
       <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
-      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+      <p style="color: ${EMAIL_COLORS.muted}; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
     </div>
   `;
+}
+function renderEmailCardTitle(title, marginBottom = "14px") {
+  return `<h3 style="margin: 0 0 ${marginBottom} 0; color: ${EMAIL_COLORS.ink}; font-size: 16px; font-weight: 600; border-bottom: 1px solid ${EMAIL_COLORS.borderDivider}; padding-bottom: 10px;">${title}</h3>`;
+}
+function renderEmailTable(rowsHtml, lineHeight = "1.5") {
+  return `<table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: ${lineHeight};">${rowsHtml}</table>`;
 }
 function renderEmailRow(label, valueHtml, options = {}) {
   const {
     labelWidth,
     padding = "6px 0",
-    labelStyle = "color: #666666; font-weight: 500;",
-    valueStyle = "color: #1a1a1a;"
+    labelStyle = `color: ${EMAIL_COLORS.muted}; font-weight: 500;`,
+    valueStyle = `color: ${EMAIL_COLORS.ink};`
   } = options;
   const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
   return `
     <tr>
-      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
-      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+      <td style="padding: ${padding};${widthStyle} vertical-align: top; ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; vertical-align: top; ${valueStyle}">${valueHtml}</td>
     </tr>
   `;
 }
-function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+function renderEmailLink(href, label, color = EMAIL_COLORS.brandGold, fontWeight = 500) {
+  return `<a href="${href}" style="color: ${color}; text-decoration: none; font-weight: ${fontWeight};">${label}</a>`;
+}
+function renderEmailCallout(contentHtml, extraStyle = "") {
+  return `
+    <div style="background-color: ${EMAIL_COLORS.bgCallout}; border-left: 3px solid ${EMAIL_COLORS.brandGold}; border-radius: 8px; padding: 12px 14px; ${extraStyle}">
+      ${contentHtml}
+    </div>
+  `;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = EMAIL_COLORS.mutedLight) {
   return `
     <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
       ${contentHtml}
@@ -108,7 +154,7 @@ function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
 }
 function wrapEmailShell(innerHtml) {
   return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+    <div style="font-family: ${EMAIL_FONT_FAMILY}; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid ${EMAIL_COLORS.borderShell}; border-radius: 16px; background-color: ${EMAIL_COLORS.bgShell};">
       ${innerHtml}
     </div>
   `;
@@ -117,7 +163,7 @@ function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding =
   const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
   const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
   return `
-    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+    <div style="background-color: ${EMAIL_COLORS.bgCard}; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid ${EMAIL_COLORS.borderCard}; ${extraStyle}">
       ${innerHtml}
     </div>
   `;
@@ -140,40 +186,41 @@ function generateFeedbackEmailHtml(feedback) {
   const safeName = escapeHtml(feedback.name?.trim() || "");
   const safeEmail = escapeHtml(feedback.email?.trim() || "");
   const safeCategory = escapeHtml(feedback.category?.trim() || "");
-  const emailValueHtml = safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "Not provided (Anonymous)";
+  const emailValueHtml = safeEmail ? renderEmailLink(`mailto:${safeEmail}`, safeEmail) : "Not provided";
   return wrapEmailShell(`
     ${renderEmailHeader({
     badge: "Website Feedback",
     title: "New Visitor Feedback &amp; Questions",
-    subtitle: "Yulia's House Sitting &amp; Pet Care Website"
+    subtitle: escapeHtml(SERVICE_NAME)
   })}
 
     ${wrapEmailCard(`
-      <h3 style="margin-top: 0; color: #b08c40; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Message</h3>
-      <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.6; white-space: pre-wrap; font-style: normal; background-color: #fcfaf7; padding: 14px 16px; border-radius: 8px; border-left: 3px solid #b08c40;">
-        ${safeMessage}
-      </p>
+      ${renderEmailCardTitle("Message")}
+      ${renderEmailCallout(
+    `<p style="margin: 0; font-size: 15px; color: ${EMAIL_COLORS.ink}; line-height: 1.6; white-space: pre-wrap;">${safeMessage}</p>`
+  )}
     `)}
 
-    ${wrapEmailCard(`
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; margin-bottom: 12px;">Submitted Details</h3>
-      <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+    ${wrapEmailCard(
+    `
+      ${renderEmailCardTitle("Submitted Details")}
+      ${renderEmailTable(`
         ${safeName ? renderEmailRow("Name:", safeName, {
-    labelWidth: "130px",
-    padding: "5px 0",
-    valueStyle: "color: #1a1a1a; font-weight: 600;"
-  }) : ""}
-        ${renderEmailRow("Email:", emailValueHtml, { labelWidth: "130px", padding: "5px 0" })}
-        ${safeCategory ? renderEmailRow("Category:", safeCategory, { padding: "5px 0" }) : ""}
+      labelWidth: "140px",
+      valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;`
+    }) : ""}
+        ${renderEmailRow("Email:", emailValueHtml, { labelWidth: "140px" })}
+        ${safeCategory ? renderEmailRow("Category:", safeCategory) : ""}
         ${renderEmailRow("Submitted Time:", `${submittedAt} (PT)`, {
-    padding: "5px 0",
-    valueStyle: "color: #666666; font-size: 13px;"
-  })}
-      </table>
-    `, "padding: 18px 20px;")}
+      valueStyle: `color: ${EMAIL_COLORS.muted}; font-size: 13px;`
+    })}
+      `)}
+    `,
+    ""
+  )}
 
     ${renderEmailFooter(
-    safeEmail ? `To reply directly to this visitor, email <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>.` : "Submitted anonymously through the website feedback form."
+    safeEmail ? `To reply directly to this visitor, email ${renderEmailLink(`mailto:${safeEmail}`, safeEmail)}.` : "Submitted through the website contact form."
   )}
   `);
 }
@@ -394,8 +441,8 @@ async function processFeedbackSubmission({
     return errorResponse(400, "Please provide a feedback message before submitting.");
   }
   const email = typeof body.email === "string" ? body.email.slice(0, 150).trim() : "";
-  if (email && !EMAIL_REGEX.test(email)) {
-    return errorResponse(400, "Please provide a valid email address or leave the field blank.");
+  if (!email || !EMAIL_REGEX.test(email)) {
+    return errorResponse(400, "Please provide a valid email address.");
   }
   const feedbackData = {
     message: rawMessage.slice(0, 3e3),

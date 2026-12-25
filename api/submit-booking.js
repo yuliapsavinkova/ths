@@ -215,49 +215,100 @@ function toFiniteNumber(value) {
 }
 
 // server/utils/emailLayout.ts
+var EMAIL_COLORS = {
+  brandGold: "#b08c40",
+  brandGoldBg: "#f3ebd8",
+  brandGoldDark: "#7d5b1d",
+  brandGoldMuted: "#8a7350",
+  brandGoldBorder: "#d4c5ad",
+  ink: "#1a1a1a",
+  inkWarm: "#2d241e",
+  body: "#333333",
+  bodyWarm: "#4a4439",
+  mutedDark: "#555555",
+  muted: "#666666",
+  mutedLight: "#999999",
+  success: "#2e7d32",
+  bgShell: "#fafafa",
+  bgCard: "#ffffff",
+  bgCallout: "#fcfaf7",
+  bgPerk: "#faf7f2",
+  bgPerkBadge: "#f2e9dc",
+  bgNotice: "#f7f8fa",
+  borderShell: "#eaeaea",
+  borderCard: "#eef0f2",
+  borderDivider: "#f0f2f5",
+  borderNotice: "#e2e8f0",
+  noticeText: "#2d3748"
+};
+var EMAIL_FONT_FAMILY = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif";
 function renderEmailHeader({
   title,
   subtitle,
   badge,
-  titleColor = "#1a1a1a",
-  titleSize = "22px",
-  subtitleSize = "13px",
-  titleWeight = 700
+  titleColor = EMAIL_COLORS.brandGold,
+  titleSize = "24px",
+  subtitleSize = "14px",
+  titleWeight = 600
 }) {
-  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: ${EMAIL_COLORS.brandGoldBg}; color: ${EMAIL_COLORS.brandGold}; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
   return `
     <div style="text-align: center; margin-bottom: 24px;">
       ${badgeHtml}
       <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
-      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+      <p style="color: ${EMAIL_COLORS.muted}; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
     </div>
   `;
+}
+function renderEmailCardTitle(title, marginBottom = "14px") {
+  return `<h3 style="margin: 0 0 ${marginBottom} 0; color: ${EMAIL_COLORS.ink}; font-size: 16px; font-weight: 600; border-bottom: 1px solid ${EMAIL_COLORS.borderDivider}; padding-bottom: 10px;">${title}</h3>`;
+}
+function renderEmailTable(rowsHtml, lineHeight = "1.5") {
+  return `<table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: ${lineHeight};">${rowsHtml}</table>`;
 }
 function renderEmailRow(label, valueHtml, options = {}) {
   const {
     labelWidth,
     padding = "6px 0",
-    labelStyle = "color: #666666; font-weight: 500;",
-    valueStyle = "color: #1a1a1a;"
+    labelStyle = `color: ${EMAIL_COLORS.muted}; font-weight: 500;`,
+    valueStyle = `color: ${EMAIL_COLORS.ink};`
   } = options;
   const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
   return `
     <tr>
-      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
-      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+      <td style="padding: ${padding};${widthStyle} vertical-align: top; ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; vertical-align: top; ${valueStyle}">${valueHtml}</td>
     </tr>
   `;
 }
-function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+function renderEmailLink(href, label, color = EMAIL_COLORS.brandGold, fontWeight = 500) {
+  return `<a href="${href}" style="color: ${color}; text-decoration: none; font-weight: ${fontWeight};">${label}</a>`;
+}
+function renderEmailCallout(contentHtml, extraStyle = "") {
+  return `
+    <div style="background-color: ${EMAIL_COLORS.bgCallout}; border-left: 3px solid ${EMAIL_COLORS.brandGold}; border-radius: 8px; padding: 12px 14px; ${extraStyle}">
+      ${contentHtml}
+    </div>
+  `;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = EMAIL_COLORS.mutedLight) {
   return `
     <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
       ${contentHtml}
     </div>
   `;
 }
+function renderEmailHiddenRef(refId) {
+  if (!refId) return "";
+  return `
+    <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: ${EMAIL_COLORS.bgShell};">
+      Ref: ${refId}
+    </div>
+  `;
+}
 function wrapEmailShell(innerHtml) {
   return `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
+    <div style="font-family: ${EMAIL_FONT_FAMILY}; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid ${EMAIL_COLORS.borderShell}; border-radius: 16px; background-color: ${EMAIL_COLORS.bgShell};">
       ${innerHtml}
     </div>
   `;
@@ -266,7 +317,7 @@ function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding =
   const hasCustomPadding = /(?:^|;)\s*padding\s*:/i.test(extraStyle);
   const paddingStyle = hasCustomPadding ? "" : `padding: ${padding}; `;
   return `
-    <div style="background-color: #ffffff; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid #eef0f2; ${extraStyle}">
+    <div style="background-color: ${EMAIL_COLORS.bgCard}; ${paddingStyle}border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.02); border: 1px solid ${EMAIL_COLORS.borderCard}; ${extraStyle}">
       ${innerHtml}
     </div>
   `;
@@ -274,18 +325,27 @@ function wrapEmailCard(innerHtml, extraStyle = "margin-bottom: 16px;", padding =
 
 // server/utils/bookingEmail.ts
 var CONTACT_EMAIL = getContactEmailAddress();
+function renderPricingRow(label, value, {
+  color = EMAIL_COLORS.ink,
+  labelColor = EMAIL_COLORS.muted,
+  labelWeight = 400,
+  valueWeight = 500
+} = {}) {
+  return `
+      <tr>
+        <td style="padding: 4px 0; color: ${labelColor}; font-weight: ${labelWeight};">${label}</td>
+        <td style="padding: 4px 0; color: ${color}; text-align: right; font-weight: ${valueWeight};">${value}</td>
+      </tr>`;
+}
 function formatStayDatesHtml(startDate, endDate) {
   const startHuman = startDate ? escapeHtml(formatHumanDate(startDate)) : "";
   const endHuman = endDate ? escapeHtml(formatHumanDate(endDate)) : "";
-  return renderEmailRow(
-    "Start Date:",
-    startDate ? `<span style="color: #1a1a1a;">${startHuman}</span>` : "Not specified",
-    { labelWidth: "140px", valueStyle: "color: #1a1a1a; font-weight: 600;" }
-  ) + renderEmailRow(
-    "End Date:",
-    endDate ? `<span style="color: #1a1a1a;">${endHuman}</span>` : "Not specified",
-    { valueStyle: "color: #1a1a1a; font-weight: 600;" }
-  );
+  return renderEmailRow("Start Date:", startDate ? startHuman : "Not specified", {
+    labelWidth: "140px",
+    valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;`
+  }) + renderEmailRow("End Date:", endDate ? endHuman : "Not specified", {
+    valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;`
+  });
 }
 function formatClientDetailsHtml(booking) {
   const safeName = escapeHtml(booking.name || "");
@@ -293,33 +353,31 @@ function formatClientDetailsHtml(booking) {
   const safePhone = escapeHtml((booking.phone || "").trim());
   const safeTelHref = sanitizeTelHref(booking.phone);
   const safeLocation = escapeHtml(booking.location || "");
-  const phoneHtml = safePhone ? safeTelHref ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>` : safePhone : "";
-  const emailHtml = safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "";
+  const phoneHtml = safePhone ? safeTelHref ? renderEmailLink(`tel:${escapeHtml(safeTelHref)}`, safePhone, EMAIL_COLORS.ink, 400) : safePhone : "";
+  const emailHtml = safeEmail ? renderEmailLink(`mailto:${safeEmail}`, safeEmail) : "";
   return wrapEmailCard(`
-    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">
-      Contact Details
-    </h3>
-    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-      ${renderEmailRow("Name:", safeName, { labelWidth: "140px", valueStyle: "color: #1a1a1a; font-weight: 600;" })}
-      ${renderEmailRow("Email:", emailHtml)}
-      ${renderEmailRow("Phone:", phoneHtml)}
-      ${renderEmailRow("Location / Area:", safeLocation, { valueStyle: "color: #1a1a1a; font-weight: 500;" })}
+    ${renderEmailCardTitle("Contact Details")}
+    ${renderEmailTable(`
+      ${renderEmailRow("Name:", safeName, { labelWidth: "140px", valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;` })}
+      ${emailHtml ? renderEmailRow("Email:", emailHtml) : ""}
+      ${phoneHtml ? renderEmailRow("Phone:", phoneHtml) : ""}
+      ${safeLocation ? renderEmailRow("Location / Area:", safeLocation, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 500;` }) : ""}
       ${booking.isRepeatClient ? renderEmailRow("Client Status:", "Repeat Client (10% Discount Applied)", {
-    valueStyle: "color: #2e7d32; font-weight: 600;"
+    valueStyle: `color: ${EMAIL_COLORS.success}; font-weight: 600;`
   }) : ""}
-    </table>
+    `)}
   `);
 }
 function formatStayDetailsHtml(booking) {
   const petTypeLabel = escapeHtml(formatPetTypeLabel(booking));
   const durationStr = escapeHtml(formatBookingDuration(booking));
   return wrapEmailCard(`
-    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay &amp; Care Details</h3>
-    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
+    ${renderEmailCardTitle("Stay &amp; Care Details")}
+    ${renderEmailTable(`
       ${formatStayDatesHtml(booking.startDate, booking.endDate)}
-      ${renderEmailRow("Duration:", durationStr, { valueStyle: "color: #1a1a1a; font-weight: 600;" })}
-      ${renderEmailRow("Pets:", petTypeLabel, { valueStyle: "color: #1a1a1a; font-weight: 600;" })}
-    </table>
+      ${renderEmailRow("Duration:", durationStr, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;` })}
+      ${renderEmailRow("Pets:", petTypeLabel, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;` })}
+    `)}
   `);
 }
 function formatNotesHtml(notes) {
@@ -327,15 +385,13 @@ function formatNotesHtml(notes) {
     return "";
   }
   return wrapEmailCard(`
-    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 12px;">
-      Notes
-    </h3>
-    <p style="margin: 0; font-size: 14px; color: #333333; line-height: 1.6; white-space: pre-wrap; font-style: italic; background-color: #fcfaf7; padding: 12px 14px; border-radius: 8px; border-left: 3px solid #b08c40;">
-      "${escapeHtml(notes.trim())}"
-    </p>
+    ${renderEmailCardTitle("Notes")}
+    ${renderEmailCallout(
+    `<p style="margin: 0; font-size: 14px; color: ${EMAIL_COLORS.body}; line-height: 1.6; white-space: pre-wrap; font-style: italic;">"${escapeHtml(notes.trim())}"</p>`
+  )}
   `);
 }
-function formatPricingBreakdownHtml(p, booking) {
+function formatPricingBreakdownHtml(p, booking, extraStyle = "margin-bottom: 16px;") {
   const total = toFiniteNumber(p?.total);
   if (!p || total === void 0) {
     return "";
@@ -353,72 +409,59 @@ function formatPricingBreakdownHtml(p, booking) {
     ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) * 0.1
   ) : 0;
   return wrapEmailCard(`
-    <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Estimated Pricing Breakdown</h3>
-    <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.6;">
-      ${baseRate !== void 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #666666;">Base Rate:</td>
-        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">$${baseRate}</td>
-      </tr>` : ""}
-      ${petSurcharge > 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #666666;">Additional Pets Surcharge:</td>
-        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${petSurcharge}</td>
-      </tr>` : ""}
-      ${seniorSurcharge > 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #666666;">High-Energy / Senior Care:</td>
-        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${seniorSurcharge}</td>
-      </tr>` : ""}
-      ${medsSurcharge > 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #666666;">Specialized Medical Care:</td>
-        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${medsSurcharge}</td>
-      </tr>` : ""}
-      ${gardenSurcharge > 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #666666;">Garden / Plant Care:</td>
-        <td style="padding: 4px 0; color: #1a1a1a; text-align: right; font-weight: 500;">+$${gardenSurcharge}</td>
-      </tr>` : ""}
-      ${durationDiscount > 0 ? `
-      <tr>
-        <td style="padding: 4px 0; color: #2e7d32;">Long-Stay Savings:</td>
-        <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 500;">-$${durationDiscount}</td>
-      </tr>` : ""}
-      ${isRepeat ? `
-      <tr>
-        <td style="padding: 4px 0; color: #2e7d32; font-weight: 500;">Repeat Client (10% Off):</td>
-        <td style="padding: 4px 0; color: #2e7d32; text-align: right; font-weight: 600;">-${repeatDiscount > 0 ? `$${repeatDiscount}` : "10% Off"}</td>
-      </tr>` : ""}
-      <tr style="border-top: 1px solid #f0f2f5; font-size: 15px;">
-        <td style="padding: 10px 0 4px 0; color: #1a1a1a; font-weight: 700;">Total Estimated Cost:</td>
-        <td style="padding: 10px 0 4px 0; color: #b08c40; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
+    ${renderEmailCardTitle("Estimated Pricing Breakdown")}
+    ${renderEmailTable(
+    `
+      ${baseRate !== void 0 ? renderPricingRow("Base Rate:", `$${baseRate}`) : ""}
+      ${petSurcharge > 0 ? renderPricingRow("Additional Pets Surcharge:", `+$${petSurcharge}`) : ""}
+      ${seniorSurcharge > 0 ? renderPricingRow("High-Energy / Senior Care:", `+$${seniorSurcharge}`) : ""}
+      ${medsSurcharge > 0 ? renderPricingRow("Specialized Medical Care:", `+$${medsSurcharge}`) : ""}
+      ${gardenSurcharge > 0 ? renderPricingRow("Garden / Plant Care:", `+$${gardenSurcharge}`) : ""}
+      ${durationDiscount > 0 ? renderPricingRow("Long-Stay Savings:", `-$${durationDiscount}`, {
+      color: EMAIL_COLORS.success,
+      labelColor: EMAIL_COLORS.success
+    }) : ""}
+      ${isRepeat ? renderPricingRow(
+      "Repeat Client (10% Off):",
+      `-${repeatDiscount > 0 ? `$${repeatDiscount}` : "10% Off"}`,
+      {
+        color: EMAIL_COLORS.success,
+        labelColor: EMAIL_COLORS.success,
+        labelWeight: 500,
+        valueWeight: 600
+      }
+    ) : ""}
+      <tr style="font-size: 15px;">
+        <td style="padding: 10px 0 4px 0; border-top: 1px solid ${EMAIL_COLORS.borderDivider}; color: ${EMAIL_COLORS.ink}; font-weight: 700;">Total Estimated Cost:</td>
+        <td style="padding: 10px 0 4px 0; border-top: 1px solid ${EMAIL_COLORS.borderDivider}; color: ${EMAIL_COLORS.brandGold}; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
       </tr>
       ${perDay !== void 0 ? `
       <tr>
         <td style="padding: 4px 0 4px 0; font-size: 13px;" colspan="2">
-          <span style="color: #666666;">Average daily rate:</span> <span style="color: #2e7d32; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
+          <span style="color: ${EMAIL_COLORS.muted};">Average daily rate:</span> <span style="color: ${EMAIL_COLORS.success}; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
         </td>
       </tr>` : ""}
-    </table>
-    <div style="background-color: #f7f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #555555; line-height: 1.5;">
-      <strong style="color: #2d3748;">\u{1F4CC} ${escapeHtml(ESTIMATE_POLICY.label)}</strong> ${escapeHtml(ESTIMATE_POLICY.confirmationText)}
+    `,
+    "1.6"
+  )}
+    <div style="background-color: ${EMAIL_COLORS.bgNotice}; border: 1px solid ${EMAIL_COLORS.borderNotice}; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: ${EMAIL_COLORS.mutedDark}; line-height: 1.5;">
+      <strong style="color: ${EMAIL_COLORS.noticeText};">\u{1F4CC} ${escapeHtml(ESTIMATE_POLICY.label)}</strong> ${escapeHtml(ESTIMATE_POLICY.confirmationText)}
     </div>
-  `);
+  `, extraStyle);
 }
 function formatReferralPerkHtml() {
   return `
-    <div style="background-color: #faf7f2; border: 1px dashed #d4c5ad; border-radius: 8px; padding: 14px 18px; margin: 0 0 16px 0; text-align: left;">
+    <div style="background-color: ${EMAIL_COLORS.bgPerk}; border: 1px dashed ${EMAIL_COLORS.brandGoldBorder}; border-radius: 8px; padding: 14px 18px; margin: 0 0 16px 0; text-align: left;">
       <div style="margin-bottom: 6px;">
-        <span style="display: inline-block; background-color: #f2e9dc; color: #7d5b1d; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 4px;">${escapeHtml(REFERRAL_PERK.badge)}</span>
+        <span style="display: inline-block; background-color: ${EMAIL_COLORS.bgPerkBadge}; color: ${EMAIL_COLORS.brandGoldDark}; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 4px;">${escapeHtml(REFERRAL_PERK.badge)}</span>
       </div>
-      <div style="font-weight: 700; font-size: 14px; color: #2d241e; margin-bottom: 6px; line-height: 1.35;">
+      <div style="font-weight: 700; font-size: 14px; color: ${EMAIL_COLORS.inkWarm}; margin-bottom: 6px; line-height: 1.35;">
         \u{1F381} ${escapeHtml(REFERRAL_PERK.title)}
       </div>
-      <p style="margin: 0 0 6px 0; font-size: 13px; color: #4a4439; line-height: 1.5;">
+      <p style="margin: 0 0 6px 0; font-size: 13px; color: ${EMAIL_COLORS.bodyWarm}; line-height: 1.5;">
         ${escapeHtml(REFERRAL_PERK.description)}
       </p>
-      <div style="font-size: 11px; color: #8a7350; font-style: italic;">
+      <div style="font-size: 11px; color: ${EMAIL_COLORS.brandGoldMuted}; font-style: italic;">
         ${escapeHtml(REFERRAL_PERK.disclaimer)}
       </div>
     </div>
@@ -432,29 +475,23 @@ function generateBookingEmailHtml(booking) {
   return wrapEmailShell(`
     ${renderEmailHeader({
     title: "New Booking Request",
-    subtitle: safeServiceName,
-    titleColor: "#b08c40",
-    titleSize: "24px",
-    subtitleSize: "14px",
-    titleWeight: 600
+    subtitle: safeServiceName
   })}
 
     ${wrapEmailCard(`
-      <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.5;">
+      <p style="margin: 0; font-size: 15px; color: ${EMAIL_COLORS.ink}; line-height: 1.5;">
         You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
       </p>
-    `, "padding: 18px 20px; margin-bottom: 16px;")}
+    `)}
 
     ${formatReferralPerkHtml()}
     ${formatStayDetailsHtml(booking)}
     ${formatClientDetailsHtml(booking)}
     ${formatNotesHtml(booking.notes)}
-    ${formatPricingBreakdownHtml(booking.pricing, booking)}
+    ${formatPricingBreakdownHtml(booking.pricing, booking, "")}
 
     ${renderEmailFooter(`<p style="margin: 0;">${safeServiceName}</p>`)}
-    <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-      ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
-    </div>
+    ${renderEmailHiddenRef(booking.id ? escapeHtml(booking.id) : void 0)}
   `);
 }
 function generateBookingConfirmationEmailHtml(booking) {
@@ -468,24 +505,24 @@ function generateBookingConfirmationEmailHtml(booking) {
   return wrapEmailShell(`
     ${renderEmailHeader({
     title: "Thank You for Your Request!",
-    subtitle: safeServiceName,
-    titleColor: "#b08c40",
-    titleSize: "24px",
-    subtitleSize: "14px",
-    titleWeight: 600
+    subtitle: safeServiceName
   })}
 
-    ${wrapEmailCard(`
-      <h3 style="margin-top: 0; color: #1a1a1a; font-size: 18px; font-weight: 600; margin-bottom: 12px;">Hi ${clientFirstName},</h3>
-      <p style="margin: 0 0 14px 0; font-size: 15px; color: #333333; line-height: 1.6;">
+    ${wrapEmailCard(
+    `
+      <h3 style="margin: 0 0 12px 0; color: ${EMAIL_COLORS.ink}; font-size: 18px; font-weight: 600;">Hi ${clientFirstName},</h3>
+      <p style="margin: 0 0 14px 0; font-size: 15px; color: ${EMAIL_COLORS.body}; line-height: 1.6;">
         Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
       </p>
-      <div style="background-color: #fcfaf7; border-left: 3px solid #b08c40; padding: 12px 16px; border-radius: 4px; margin-top: 14px;">
-        <p style="margin: 0; font-size: 14px; color: #1a1a1a; font-weight: 500; line-height: 1.5;">
+      ${renderEmailCallout(
+      `<p style="margin: 0; font-size: 14px; color: ${EMAIL_COLORS.ink}; font-weight: 500; line-height: 1.5;">
           \u{1F552} <strong>What happens next:</strong> I will review your trip details and reach out to you directly <strong>within 24 hours</strong> to connect and coordinate next steps.
-        </p>
-      </div>
-    `, "padding: 24px; margin-bottom: 16px;")}
+        </p>`,
+      "margin-top: 14px;"
+    )}
+    `,
+    "padding: 24px; margin-bottom: 16px;"
+  )}
 
     ${formatReferralPerkHtml()}
     ${formatStayDetailsHtml(booking)}
@@ -493,20 +530,21 @@ function generateBookingConfirmationEmailHtml(booking) {
     ${formatNotesHtml(booking.notes)}
     ${formatPricingBreakdownHtml(booking.pricing, booking)}
 
-    ${wrapEmailCard(`
-      <div style="font-size: 15px; color: #333333; line-height: 1.6; margin-bottom: 14px;">
+    ${wrapEmailCard(
+    `
+      <div style="font-size: 15px; color: ${EMAIL_COLORS.body}; line-height: 1.6; margin-bottom: 14px;">
         Warm regards,<br>
-        <strong style="color: #1a1a1a; font-size: 16px; display: inline-block; margin-top: 4px;">Yulia</strong>
+        <strong style="color: ${EMAIL_COLORS.ink}; font-size: 16px; display: inline-block; margin-top: 4px;">Yulia</strong>
       </div>
-      <div style="border-top: 1px solid #f0f2f5; padding-top: 14px; font-size: 13px; color: #555555; line-height: 1.5;">
-        \u{1F4AC} <strong>Questions or updates?</strong> Reply directly to this email or contact me at <a href="mailto:${CONTACT_EMAIL}" style="color: #b08c40; text-decoration: none; font-weight: 600;">${CONTACT_EMAIL}</a> anytime.
+      <div style="border-top: 1px solid ${EMAIL_COLORS.borderDivider}; padding-top: 14px; font-size: 13px; color: ${EMAIL_COLORS.mutedDark}; line-height: 1.5;">
+        \u{1F4AC} <strong>Questions or updates?</strong> Reply directly to this email or contact me at ${renderEmailLink(`mailto:${CONTACT_EMAIL}`, CONTACT_EMAIL, EMAIL_COLORS.brandGold, 600)} anytime.
       </div>
-    `, "padding: 22px 24px; margin-top: 16px; text-align: left;")}
+    `,
+    "padding: 22px 24px; text-align: left;"
+  )}
 
-    ${renderEmailFooter(`<p style="margin: 0;">${safeServiceName}</p>`, "20px")}
-    <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
-      ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
-    </div>
+    ${renderEmailFooter(`<p style="margin: 0;">${safeServiceName}</p>`)}
+    ${renderEmailHiddenRef(booking.id ? escapeHtml(booking.id) : void 0)}
   `);
 }
 
@@ -767,7 +805,7 @@ async function processBookingSubmission({
         from: sender,
         to: recipient,
         subject: sanitizeHeaderText(
-          `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || "Location"})`
+          `New Sit Request from ${sanitizedBooking.name}${sanitizedBooking.location ? ` (${sanitizedBooking.location})` : ""}`
         ),
         html: generateBookingEmailHtml(sanitizedBooking),
         replyTo: sanitizeHeaderText(sanitizedBooking.email || recipient)
