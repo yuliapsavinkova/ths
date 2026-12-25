@@ -79,7 +79,7 @@ export default function App() {
           <BookMySit />
         </Suspense>
 
-        {/* ─── Visitor Thoughts & Feedback Section ─────────────────────────────── */}
+        {/* ─── Contact Me Section ─────────────────────────────── */}
         <Suspense fallback={<section id="feedback-section" aria-hidden="true" />}>
           <FeedbackSection />
         </Suspense>

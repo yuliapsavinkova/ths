@@ -281,7 +281,7 @@ export async function processBookingSubmission({
         from: sender,
         to: recipient,
         subject: sanitizeHeaderText(
-          `New Sit Request from ${sanitizedBooking.name} (${sanitizedBooking.location || 'Location'})`,
+          `New Sit Request from ${sanitizedBooking.name}${sanitizedBooking.location ? ` (${sanitizedBooking.location})` : ''}`,
         ),
         html: generateBookingEmailHtml(sanitizedBooking),
         replyTo: sanitizeHeaderText(sanitizedBooking.email || recipient),
@@ -438,8 +438,8 @@ export async function processFeedbackSubmission({
   }
 
   const email = typeof body.email === 'string' ? body.email.slice(0, 150).trim() : '';
-  if (email && !EMAIL_REGEX.test(email)) {
-    return errorResponse(400, 'Please provide a valid email address or leave the field blank.');
+  if (!email || !EMAIL_REGEX.test(email)) {
+    return errorResponse(400, 'Please provide a valid email address.');
   }
 
   const feedbackData: FeedbackPayload = {

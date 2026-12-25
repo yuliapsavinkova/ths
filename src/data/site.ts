@@ -27,19 +27,6 @@ export const SPECIALIZED_CARE_OPTIONS = {
   },
 } as const;
 
-export const COVERAGE_AREAS = [
-  'Los Altos',
-  'Los Gatos',
-  'Monte Sereno',
-  'Mountain View',
-  'San Francisco',
-  'San Jose',
-  'San Mateo',
-  'Santa Cruz',
-  'Saratoga',
-  'Sunnyvale',
-];
-
 export const SITTER_IMAGES = {
   // Hero & Core sections
   hero: '/images/daisy.webp',
@@ -63,4 +50,6 @@ export const SITTER_IMAGES = {
 
   // "WHERE I SIT" Section
   whereISitMap: '/images/where-i-sit-map.webp',
+  promoDestinations: '/images/destinations-beach-home.webp',
+  promoPetCare: '/images/pet-care-cat-sleeping.webp',
 };

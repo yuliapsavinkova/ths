@@ -3,6 +3,7 @@ import { BookingRequest } from '../types';
 import { formatHumanDate } from '../utils/calendarUtils';
 import { formatBookingDuration, formatPetTypeLabel } from '../utils/formatUtils';
 import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
+import { ESTIMATE_POLICY } from '../data/policies';
 import { Check, RotateCcw, Sparkles, Info } from 'lucide-react';
 import ReferralPerkCard from './ReferralPerkCard';
 import { EmailTrigger } from './EmailTrigger';
@@ -130,14 +131,18 @@ export function BookingConfirmation({
               <span className="bms-confirmation-label">Email:</span>
               <span className="bms-confirmation-value">{booking.email || ''}</span>
             </div>
-            <div className="bms-confirmation-row">
-              <span className="bms-confirmation-label">Phone:</span>
-              <span className="bms-confirmation-value">{booking.phone || ''}</span>
-            </div>
-            <div className="bms-confirmation-row">
-              <span className="bms-confirmation-label">Location / Area:</span>
-              <span className="bms-confirmation-value">{booking.location || ''}</span>
-            </div>
+            {booking.phone && booking.phone.trim() && (
+              <div className="bms-confirmation-row">
+                <span className="bms-confirmation-label">Phone:</span>
+                <span className="bms-confirmation-value">{booking.phone.trim()}</span>
+              </div>
+            )}
+            {booking.location && booking.location.trim() && (
+              <div className="bms-confirmation-row">
+                <span className="bms-confirmation-label">Location / Area:</span>
+                <span className="bms-confirmation-value">{booking.location.trim()}</span>
+              </div>
+            )}
             {booking.isRepeatClient && (
               <div className="bms-confirmation-row">
                 <span className="bms-confirmation-label">Client Status:</span>
@@ -246,7 +251,7 @@ export function BookingConfirmation({
         <div className="bms-confirmation-estimate-card" id="bms-confirmation-estimate-notice">
           <Info size={16} className="bms-confirmation-estimate-icon" aria-hidden="true" />
           <div className="bms-confirmation-estimate-content">
-            <strong>Estimate only:</strong> Final rates and booking are confirmed during our intro call.
+            <strong>{ESTIMATE_POLICY.label}</strong> {ESTIMATE_POLICY.confirmationText}
           </div>
         </div>
       </div>

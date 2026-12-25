@@ -1,16 +1,22 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 
 interface HeaderProps {
   scrolled: boolean;
 }
 
+const NAV_LINKS = [
+  { href: '#about-section', label: 'About' },
+  { href: '#services-section', label: 'Services' },
+  { href: '#testimonials-section', label: 'Reviews' },
+  { href: '#faq-section', label: 'FAQs' },
+] as const;
+
 export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const headerRef = useRef<HTMLElement>(null);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
-  const closeBtnRef = useRef<HTMLButtonElement>(null);
-  const drawerRef = useRef<HTMLElement>(null);
 
   const toggleMobileMenu = () => {
     setMobileMenuOpen((prev) => !prev);
@@ -26,58 +32,76 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
   };
 
   useEffect(() => {
-    if (!mobileMenuOpen) {
-      document.body.classList.remove('mobile-menu-locked');
-      return;
-    }
-
-    document.body.classList.add('mobile-menu-locked');
-    closeBtnRef.current?.focus();
+    if (!mobileMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         event.preventDefault();
         closeMobileMenu(true);
-        return;
       }
+    };
 
-      if (event.key === 'Tab' && drawerRef.current) {
-        const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
-        );
-        if (focusable.length === 0) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      if (headerRef.current && !headerRef.current.contains(event.target as Node)) {
+        setMobileMenuOpen(false);
+      }
+    };
 
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        const active = document.activeElement;
-
-        if (event.shiftKey && (active === first || !drawerRef.current.contains(active))) {
-          event.preventDefault();
-          last.focus();
-        } else if (!event.shiftKey && (active === last || !drawerRef.current.contains(active))) {
-          event.preventDefault();
-          first.focus();
-        }
+    const handleResize = () => {
+      if (window.innerWidth >= 768) {
+        setMobileMenuOpen(false);
       }
     };
 
     document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('resize', handleResize);
     return () => {
-      document.body.classList.remove('mobile-menu-locked');
       document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('resize', handleResize);
     };
   }, [mobileMenuOpen]);
 
+  const handleAnnouncementClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileMenuOpen(false);
+    const target = document.getElementById('no-cost-sit-info');
+    if (!target) return;
+
+    e.preventDefault();
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    target.scrollIntoView({
+      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      block: 'center',
+    });
+
+    if (window.location.hash !== '#no-cost-sit-info') {
+      window.history.pushState(null, '', '#no-cost-sit-info');
+    }
+  };
+
+  const tabIndex = mobileMenuOpen ? 0 : -1;
+
   return (
-    <header
-      className={`${scrolled ? 'scrolled' : ''} ${mobileMenuOpen ? 'mobile-menu-active' : ''}`}
-      role="banner"
-    >
+    <header ref={headerRef} className={scrolled ? 'scrolled' : ''} role="banner">
+      <div className="header-announcement" role="region" aria-label="Limited opportunity notice">
+        <p className="header-announcement-text">
+          <span className="header-announcement-label">Limited opportunity:</span>{' '}
+          No fee on select dates &amp; locations — just cover travel.{' '}
+          <a
+            href="#no-cost-sit-info"
+            className="header-announcement-link"
+            onClick={handleAnnouncementClick}
+          >
+            <span className="header-announcement-link-text">Learn more</span>
+            <ChevronRight size={13} className="header-announcement-arrow" aria-hidden="true" />
+          </a>
+        </p>
+      </div>
+
       <div className="wrap-wide header-container" id="header-container-el">
-        {/* Logo / Brand */}
         <BrandLogo variant="header" onClick={() => closeMobileMenu()} id="header-logo-link" />
 
-        {/* Hamburger Toggle Button (Mobile Only) */}
         <button
           ref={toggleBtnRef}
           type="button"
@@ -91,74 +115,54 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
 
-        {/* Desktop Sitter status bar */}
         <div className="header-status-wrapper" id="header-status-wrap">
           <nav className="nav-links" id="header-nav-links" aria-label="Main Navigation">
-            <a href="#about-section">About</a>
-            <a href="#services-section">Services</a>
-            <a href="#testimonials-section">Reviews</a>
-            <a href="#faq-section">FAQs</a>
+            {NAV_LINKS.map((link) => (
+              <a key={link.href} href={link.href}>
+                {link.label}
+              </a>
+            ))}
             <a href="#booking-form-section" className="nav-cta-btn">
-              Book a Sit
+              Get Estimate
             </a>
           </nav>
         </div>
       </div>
 
-      {/* Mobile Drawer Menu Overlay */}
-      {mobileMenuOpen && (
-        <div className="mobile-drawer-overlay" onClick={() => closeMobileMenu(true)}>
-          <nav
-            ref={drawerRef}
-            className="mobile-drawer-menu"
-            id="mobile-nav-menu"
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            aria-label="Mobile Navigation"
-          >
-            <div className="mobile-drawer-header">
-              <span className="mobile-drawer-title">Navigation</span>
-              <button
-                ref={closeBtnRef}
-                type="button"
-                className="mobile-drawer-close"
-                onClick={() => closeMobileMenu(true)}
-                aria-label="Close menu"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="mobile-drawer-body">
-              <div className="mobile-drawer-links">
-                <a href="#about-section" onClick={() => closeMobileMenu()}>
-                  About
-                </a>
-                <a href="#services-section" onClick={() => closeMobileMenu()}>
-                  Services
-                </a>
-                <a href="#testimonials-section" onClick={() => closeMobileMenu()}>
-                  Reviews
-                </a>
-                <a href="#faq-section" onClick={() => closeMobileMenu()}>
-                  FAQs
-                </a>
-              </div>
-
-              <div className="mobile-drawer-action">
+      <div
+        id="mobile-nav-menu"
+        className={`mobile-menu-panel${mobileMenuOpen ? ' open' : ''}`}
+        aria-hidden={!mobileMenuOpen}
+      >
+        <div className="mobile-menu-panel-inner">
+          <div className="mobile-menu-content">
+            <nav className="mobile-nav-stack" aria-label="Mobile Navigation Links">
+              {NAV_LINKS.map((link) => (
                 <a
-                  href="#booking-form-section"
-                  className="mobile-drawer-cta-btn"
+                  key={link.href}
+                  href={link.href}
+                  className="mobile-menu-item"
+                  tabIndex={tabIndex}
                   onClick={() => closeMobileMenu()}
                 >
-                  Book a Sit
+                  {link.label}
                 </a>
-              </div>
+              ))}
+            </nav>
+
+            <div className="mobile-menu-action">
+              <a
+                href="#booking-form-section"
+                className="mobile-menu-cta-btn"
+                tabIndex={tabIndex}
+                onClick={() => closeMobileMenu()}
+              >
+                Get Estimate
+              </a>
             </div>
-          </nav>
+          </div>
         </div>
-      )}
+      </div>
     </header>
   );
 };

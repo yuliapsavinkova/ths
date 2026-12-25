@@ -1,5 +1,6 @@
 import React from 'react';
 import { Gift } from 'lucide-react';
+import { REFERRAL_PERK } from '../data/policies';
 
 interface ReferralPerkCardProps {
   id?: string;
@@ -21,17 +22,11 @@ export default function ReferralPerkCard({
       </div>
       <div className="bms-referral-content">
         <div className="bms-referral-header">
-          <span className="bms-referral-badge">Referral Perk</span>
-          <p className="bms-referral-title">
-            Recommend your friend or neighbor and your next sit is on me!
-          </p>
+          <span className="bms-referral-badge">{REFERRAL_PERK.badge}</span>
+          <p className="bms-referral-title">{REFERRAL_PERK.title}</p>
         </div>
-        <p className="bms-referral-text">
-          Know someone who travels or needs a trusted house &amp; pet sitter? When you recommend a
-          friend or neighbor and they complete a booked stay with me, your next sit is
-          complimentary!
-        </p>
-        <span className="bms-referral-disclaimer">Subject to calendar availability.</span>
+        <p className="bms-referral-text">{REFERRAL_PERK.description}</p>
+        <span className="bms-referral-disclaimer">{REFERRAL_PERK.disclaimer}</span>
       </div>
     </aside>
   );

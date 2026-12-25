@@ -47,6 +47,9 @@ function getContactEmailAddress() {
   return `${user}@${domain}.${tld}`;
 }
 
+// src/data/policies.ts
+var SERVICE_NAME = "Yulia's House Sitting & Pet Care Services";
+
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -70,6 +73,46 @@ function toFiniteNumber(value) {
 }
 
 // server/utils/emailLayout.ts
+function renderEmailHeader({
+  title,
+  subtitle,
+  badge,
+  titleColor = "#1a1a1a",
+  titleSize = "22px",
+  subtitleSize = "13px",
+  titleWeight = 700
+}) {
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  return `
+    <div style="text-align: center; margin-bottom: 24px;">
+      ${badgeHtml}
+      <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
+      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+    </div>
+  `;
+}
+function renderEmailRow(label, valueHtml, options = {}) {
+  const {
+    labelWidth,
+    padding = "6px 0",
+    labelStyle = "color: #666666; font-weight: 500;",
+    valueStyle = "color: #1a1a1a;"
+  } = options;
+  const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
+  return `
+    <tr>
+      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+    </tr>
+  `;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+  return `
+    <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
+      ${contentHtml}
+    </div>
+  `;
+}
 function wrapEmailShell(innerHtml) {
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
@@ -103,13 +146,11 @@ function generateNewsletterEmailHtml(email, totalSubscribers) {
   const safeEmail = escapeHtml(email.trim());
   const safeTotal = toFiniteNumber(totalSubscribers);
   return wrapEmailShell(`
-    <div style="text-align: center; margin-bottom: 24px;">
-      <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
-        Availability Updates
-      </span>
-      <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Newsletter Subscriber!</h2>
-      <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-    </div>
+    ${renderEmailHeader({
+    badge: "Availability Updates",
+    title: "New Newsletter Subscriber!",
+    subtitle: escapeHtml(SERVICE_NAME)
+  })}
 
     ${wrapEmailCard(`
       <p style="margin: 0 0 12px 0; font-size: 14px; color: #555555; line-height: 1.5;">
@@ -122,21 +163,22 @@ function generateNewsletterEmailHtml(email, totalSubscribers) {
 
     ${wrapEmailCard(`
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-        <tr>
-          <td style="padding: 5px 0; color: #666666; width: 140px; font-weight: 500;">Subscribed Date:</td>
-          <td style="padding: 5px 0; color: #1a1a1a;">${subscribedAt} (PT)</td>
-        </tr>
-        ${safeTotal !== void 0 ? `
-        <tr>
-          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Total Active List:</td>
-          <td style="padding: 5px 0; color: #2e7d32; font-weight: 600;">${Math.floor(safeTotal)} subscribers</td>
-        </tr>` : ""}
+        ${renderEmailRow("Subscribed Date:", `${subscribedAt} (PT)`, {
+    labelWidth: "140px",
+    padding: "5px 0"
+  })}
+        ${safeTotal !== void 0 ? renderEmailRow("Total Active List:", `${Math.floor(safeTotal)} subscribers`, {
+    padding: "5px 0",
+    valueStyle: "color: #2e7d32; font-weight: 600;"
+  }) : ""}
       </table>
     `, "padding: 18px 20px;")}
 
-    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #888888; line-height: 1.6;">
-      Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates
-    </div>
+    ${renderEmailFooter(
+    "Yulia House &amp; Pet Sitting \u2022 Availability &amp; Travel Updates",
+    "24px",
+    "#888888"
+  )}
   `);
 }
 

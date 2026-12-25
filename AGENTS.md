@@ -32,3 +32,12 @@ Match the formatting of existing files and follow `.prettierrc` and `.editorconf
 3. **No hardcoded contact email**: Preserve `CONTACT_EMAIL_PARTS` in `src/data/site.ts` and reuse `getContactEmailAddress()`.
 4. **`README.md` stays technical & human-readable**: Keep `README.md` focused strictly on engineering/setup details—no business/domain references and no AI-rule text.
 5. **Keep commented-out features**: Do not delete the commented-out Newsletter or Specialized Care sections; they are intentionally hidden for now.
+
+## Image Format, Naming & Optimization Rules
+
+1. **Location & clean filenames**: Store all site images in `/public/images/` using lowercase `kebab-case` filenames with **no timestamps** (e.g. `destinations-beach-home.webp`, not `destinations_beach_home_1798179757984.jpg`). Never leave raw generated `.jpg`/`.png` files in `/src/assets/images/`.
+2. **WebP format, 3:2 aspect ratio & two responsive sizes**: Optimize every new image as stripped WebP in a **`3:2` aspect ratio** (`aspect-ratio: 3 / 2` in CSS) unless asked otherwise, in two sizes matching `getResponsiveSrcSet()` in `src/utils/imageUtils.ts`:
+   - Regular: `<name>.webp` — `900×600` (quality ~76–82)
+   - Small: `<name>-sm.webp` — `600×400` (quality ~76–80)
+   - If a specific image intentionally uses different dimensions, add it to `CUSTOM_WIDTH_MAP` in `src/utils/imageUtils.ts`.
+3. **Register & render responsively**: Add new image paths under `SITTER_IMAGES` in `src/data/site.ts` and render with `srcSet={getResponsiveSrcSet(...)}`, appropriate `sizes`, matching intrinsic `width`/`height`, `loading="lazy"` (for below-the-fold images), `decoding="async"`, descriptive `alt`, and `referrerPolicy="no-referrer"`.

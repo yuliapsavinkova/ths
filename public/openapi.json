@@ -2,7 +2,7 @@
   "openapi": "3.0.3",
   "info": {
     "title": "Yulia House & Pet Sitting Booking API",
-    "description": "Programmatic interface for booking live-in house and pet sitting services across California and nationwide in the USA, newsletter subscriptions, and feedback.",
+    "description": "Programmatic interface for booking live-in house and pet sitting services across the USA and nationwide, newsletter subscriptions, and contact inquiries.",
     "version": "1.0.0",
     "contact": {
       "name": "Yulia",

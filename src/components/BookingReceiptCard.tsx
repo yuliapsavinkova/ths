@@ -1,6 +1,7 @@
 import React from 'react';
 import { AlertCircle, Info } from 'lucide-react';
 import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
+import { ESTIMATE_POLICY } from '../data/policies';
 import { formatHumanDate } from '../utils/calendarUtils';
 import { formatPetTypeLabel } from '../utils/formatUtils';
 import type { PricingBreakdown } from '../utils/pricingUtils';
@@ -224,7 +225,7 @@ export function BookingReceiptCard({
         <div className="bms-estimate-disclosure" id="bms-receipt-estimate-disclosure">
           <Info size={13} className="bms-estimate-disclosure-icon" aria-hidden="true" />
           <span className="bms-estimate-disclosure-text">
-            <strong>Estimate only:</strong> Final rates confirmed during our intro call.
+            <strong>{ESTIMATE_POLICY.label}</strong> {ESTIMATE_POLICY.text}
           </span>
         </div>
       </div>

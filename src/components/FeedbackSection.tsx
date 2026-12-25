@@ -1,12 +1,5 @@
-import React, { useState, FormEvent } from 'react';
-import { 
-  Send, 
-  Check, 
-  RotateCcw, 
-  AlertCircle,
-  Sparkles,
-  Mail,
-} from 'lucide-react';
+import React, { useState, useEffect, useRef, FormEvent } from 'react';
+import { Send, Check, RotateCcw, AlertCircle, Sparkles, Mail, MessageSquare } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { PawWatermark } from './PawWatermark';
 import { EmailTrigger } from './EmailTrigger';
@@ -24,18 +17,38 @@ export const FeedbackSection: React.FC = () => {
     emailSent?: boolean;
   }>({});
 
+  const messageInputRef = useRef<HTMLTextAreaElement | null>(null);
+
+  useEffect(() => {
+    const handleContactFocus = (event: Event) => {
+      const detail = (event as CustomEvent<{ preset?: string }>).detail;
+      if (detail?.preset === 'no-cost-sit') {
+        setIsSuccess(false);
+      }
+
+      window.setTimeout(() => {
+        messageInputRef.current?.focus({ preventScroll: true });
+      }, 320);
+    };
+
+    window.addEventListener('contact:focus', handleContactFocus);
+    return () => {
+      window.removeEventListener('contact:focus', handleContactFocus);
+    };
+  }, []);
+
   const trimmedEmail = email.trim();
   const isEmailInvalid = Boolean(trimmedEmail && !EMAIL_REGEX.test(trimmedEmail));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!message.trim()) {
-      setErrorMessage('Please type your feedback before sending.');
+      setErrorMessage('Please write a short message before sending.');
       return;
     }
 
-    if (isEmailInvalid) {
-      setErrorMessage('Please provide a valid email address or leave the field blank.');
+    if (!trimmedEmail || isEmailInvalid) {
+      setErrorMessage('Please enter a valid email address.');
       return;
     }
 
@@ -50,7 +63,7 @@ export const FeedbackSection: React.FC = () => {
         },
         body: JSON.stringify({
           message: message.trim(),
-          email: trimmedEmail || undefined,
+          email: trimmedEmail,
           hpTrap,
         }),
       });
@@ -58,7 +71,7 @@ export const FeedbackSection: React.FC = () => {
       const data = await response.json().catch(() => null);
 
       if (!response.ok || !data || data.success === false) {
-        throw new Error(data?.message || 'Failed to submit feedback. Please try again.');
+        throw new Error(data?.message || 'Failed to send your message. Please try again.');
       }
 
       setConfirmationMeta({
@@ -67,7 +80,7 @@ export const FeedbackSection: React.FC = () => {
       });
       setIsSuccess(true);
     } catch (err: unknown) {
-      console.error('Feedback submit error:', err);
+      console.error('Contact form submit error:', err);
       const msg =
         err instanceof Error ? err.message : 'An unexpected error occurred. Please try again.';
       setErrorMessage(msg);
@@ -87,8 +100,8 @@ export const FeedbackSection: React.FC = () => {
 
   const successDescription =
     confirmationMeta.emailConfigured === false
-      ? 'Your feedback has been saved in local preview mode (email notifications are not configured in this environment).'
-      : 'Your message has been sent directly to my inbox.';
+      ? 'Your message has been saved in local preview mode (email notifications are not configured in this environment).'
+      : "Your message has been sent directly to my inbox — I'll get back to you soon.";
 
   return (
     <section
@@ -102,20 +115,19 @@ export const FeedbackSection: React.FC = () => {
       <PawWatermark position="right" size={190} />
 
       <div className="feedback-container" id="feedback-container-wrap">
-        <div className="feedback-card" id="feedback-main-card">
-          {/* Header */}
-          <div className="feedback-header" id="feedback-header-box">
-            <span className="feedback-badge" id="feedback-badge-tag">
-              <PawIcon size={12} /> Thoughts?
-            </span>
-            <h2 className="feedback-title" id="feedback-section-title">
-              Have a Question, Feedback, or Suggestions?
-            </h2>
-            <p className="feedback-subtitle" id="feedback-subtitle-desc">
-              I'd love to hear from you.
-            </p>
-          </div>
+        <div className="section-header text-center align-center" id="feedback-header-box">
+          <span className="section-tag" id="feedback-badge-tag">
+            <PawIcon size={14} /> Contact Me
+          </span>
+          <h2 className="section-title" id="feedback-section-title">
+            Get in Touch
+          </h2>
+          <p className="section-subtitle" id="feedback-subtitle-desc">
+            Ask about services, travel plans, or availability.
+          </p>
+        </div>
 
+        <div className="feedback-card" id="feedback-main-card">
           {isSuccess ? (
             <div
               className="feedback-success-box"
@@ -127,7 +139,7 @@ export const FeedbackSection: React.FC = () => {
                 <Check size={28} />
               </div>
               <h3 className="feedback-success-title" id="feedback-success-heading">
-                Thank You for Your Feedback!
+                Message Sent!
               </h3>
               <p className="feedback-success-desc" id="feedback-success-message">
                 {successDescription}
@@ -138,7 +150,7 @@ export const FeedbackSection: React.FC = () => {
                 id="feedback-reset-action-btn"
                 onClick={handleReset}
               >
-                <RotateCcw size={14} /> Send Another Note
+                <RotateCcw size={14} /> Send Another Message
               </button>
             </div>
           ) : (
@@ -163,20 +175,22 @@ export const FeedbackSection: React.FC = () => {
                   data-bwignore="true"
                 />
               </div>
-              {/* Optional Email field */}
+
+              {/* Email field */}
               <div className="feedback-field" id="feedback-email-field-box">
                 <label
                   htmlFor="feedback-email-input"
                   className="feedback-label"
                   id="feedback-email-label"
                 >
-                  <Mail size={12} /> Email (optional)
+                  <Mail size={12} aria-hidden="true" />
+                  <span>Your Email</span>
                 </label>
                 <input
                   type="email"
                   id="feedback-email-input"
                   className="feedback-input"
-                  placeholder="e.g. john@mail.com"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -184,34 +198,35 @@ export const FeedbackSection: React.FC = () => {
                   }}
                   maxLength={150}
                   autoComplete="email"
-                  aria-label="Email (optional)"
+                  required
                   aria-invalid={isEmailInvalid}
                   aria-describedby={isEmailInvalid ? 'feedback-email-error' : undefined}
                 />
                 {isEmailInvalid && (
                   <p className="feedback-status-error" id="feedback-email-error">
-                    Please enter a valid email address or leave this field blank.
+                    Please enter a valid email address.
                   </p>
                 )}
               </div>
 
               {/* Message field */}
               <div className="feedback-field" id="feedback-message-field-box">
-                <label htmlFor="feedback-message-input" className="sr-only">
-                  Your questions, thoughts, ideas, or suggestions...
+                <label htmlFor="feedback-message-input" className="feedback-label">
+                  <MessageSquare size={12} aria-hidden="true" />
+                  <span>Message</span>
                 </label>
                 <textarea
+                  ref={messageInputRef}
                   id="feedback-message-input"
                   className="feedback-textarea"
-                  placeholder="Your questions, thoughts, ideas, or suggestions..."
-                  aria-label="Your questions, thoughts, ideas, or suggestions..."
+                  placeholder="Share your destination, rough dates, or question..."
                   value={message}
                   onChange={(e) => {
                     setMessage(e.target.value);
                     if (errorMessage) setErrorMessage(null);
                   }}
                   maxLength={3000}
-                  rows={4}
+                  rows={5}
                   required
                 />
               </div>
@@ -225,9 +240,9 @@ export const FeedbackSection: React.FC = () => {
                     <p className="feedback-error-banner-fallback">
                       If the issue persists, you can email me directly at{' '}
                       <EmailTrigger
-                        subject="Website Feedback"
+                        subject="House & Pet Sitting Inquiry"
                         className="feedback-error-fallback-link"
-                        ariaLabel="Email Yulia with website feedback"
+                        ariaLabel="Email Yulia directly"
                       />
                       .
                     </p>
@@ -241,20 +256,29 @@ export const FeedbackSection: React.FC = () => {
                   type="submit"
                   id="feedback-submit-btn"
                   className="feedback-submit-btn"
-                  disabled={isSubmitting || !message.trim()}
+                  disabled={isSubmitting || !message.trim() || !trimmedEmail || isEmailInvalid}
                 >
                   {isSubmitting ? (
                     <>
-                      <Sparkles size={16} />
+                      <Sparkles size={16} aria-hidden="true" />
                       <span>Sending...</span>
                     </>
                   ) : (
                     <>
-                      <Send size={16} />
-                      <span>Submit Feedback</span>
+                      <Send size={16} aria-hidden="true" />
+                      <span>Send Message</span>
                     </>
                   )}
                 </button>
+                <p className="feedback-direct-note">
+                  Prefer email? Reach me at{' '}
+                  <EmailTrigger
+                    subject="House & Pet Sitting Inquiry"
+                    className="feedback-direct-email-link"
+                    ariaLabel="Email Yulia directly"
+                  />
+                  .
+                </p>
               </div>
             </form>
           )}

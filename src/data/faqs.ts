@@ -1,4 +1,5 @@
 import { FaqItem } from '../types';
+import { REFERRAL_PERK } from './policies';
 
 export const FAQS: FaqItem[] = [
   {
@@ -11,7 +12,7 @@ export const FAQS: FaqItem[] = [
     id: 'faq1',
     question: 'Where do you sit?',
     answer:
-      'My primary service areas for live-in house and pet sitting include Los Altos, Los Gatos, Monte Sereno, Mountain View, San Francisco, San Jose, San Mateo, Santa Cruz, Saratoga, Sunnyvale, and across California. For longer stays, I serve clients throughout USA and am open to select extended opportunities nationwide.',
+      'For long sit arrangements, I sit across the USA and nationwide. I also welcome ongoing house and pet sitting arrangements for homeowners with multiple residences or regular travel plans. For select dates and locations that align with my travel plans, I offer free house and pet sitting — I only ask that you cover travel expenses (tickets or mileage to your destination).',
   },
   {
     id: 'faq2',
@@ -62,7 +63,6 @@ export const FAQS: FaqItem[] = [
   {
     id: 'faq8',
     question: 'How does the friend or neighbor referral reward work?',
-    answer:
-      'Recommend your friend or neighbor and your next sit is on me! Know someone who travels or needs a trusted house & pet sitter? When you recommend a friend or neighbor and they complete a booked stay with me, your next sit is complimentary! (Subject to calendar availability.)',
+    answer: `${REFERRAL_PERK.title} ${REFERRAL_PERK.description} (${REFERRAL_PERK.disclaimer})`,
   },
 ];

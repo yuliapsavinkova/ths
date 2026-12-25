@@ -66,6 +66,46 @@ function sanitizeHeaderText(value) {
 }
 
 // server/utils/emailLayout.ts
+function renderEmailHeader({
+  title,
+  subtitle,
+  badge,
+  titleColor = "#1a1a1a",
+  titleSize = "22px",
+  subtitleSize = "13px",
+  titleWeight = 700
+}) {
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  return `
+    <div style="text-align: center; margin-bottom: 24px;">
+      ${badgeHtml}
+      <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
+      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+    </div>
+  `;
+}
+function renderEmailRow(label, valueHtml, options = {}) {
+  const {
+    labelWidth,
+    padding = "6px 0",
+    labelStyle = "color: #666666; font-weight: 500;",
+    valueStyle = "color: #1a1a1a;"
+  } = options;
+  const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
+  return `
+    <tr>
+      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+    </tr>
+  `;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+  return `
+    <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
+      ${contentHtml}
+    </div>
+  `;
+}
 function wrapEmailShell(innerHtml) {
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
@@ -100,14 +140,13 @@ function generateFeedbackEmailHtml(feedback) {
   const safeName = escapeHtml(feedback.name?.trim() || "");
   const safeEmail = escapeHtml(feedback.email?.trim() || "");
   const safeCategory = escapeHtml(feedback.category?.trim() || "");
+  const emailValueHtml = safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "Not provided (Anonymous)";
   return wrapEmailShell(`
-    <div style="text-align: center; margin-bottom: 24px;">
-      <span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">
-        Website Feedback
-      </span>
-      <h2 style="color: #1a1a1a; margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.5px;">New Visitor Feedback &amp; Questions</h2>
-      <p style="color: #666666; font-size: 13px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Website</p>
-    </div>
+    ${renderEmailHeader({
+    badge: "Website Feedback",
+    title: "New Visitor Feedback &amp; Questions",
+    subtitle: "Yulia's House Sitting &amp; Pet Care Website"
+  })}
 
     ${wrapEmailCard(`
       <h3 style="margin-top: 0; color: #b08c40; font-size: 14px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px;">Message</h3>
@@ -119,32 +158,23 @@ function generateFeedbackEmailHtml(feedback) {
     ${wrapEmailCard(`
       <h3 style="margin-top: 0; color: #1a1a1a; font-size: 15px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 8px; margin-bottom: 12px;">Submitted Details</h3>
       <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-        ${safeName ? `
-        <tr>
-          <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Name:</td>
-          <td style="padding: 5px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
-        </tr>` : ""}
-        <tr>
-          <td style="padding: 5px 0; color: #666666; width: 130px; font-weight: 500;">Email:</td>
-          <td style="padding: 5px 0; color: #1a1a1a;">
-            ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "Not provided (Anonymous)"}
-          </td>
-        </tr>
-        ${safeCategory ? `
-        <tr>
-          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Category:</td>
-          <td style="padding: 5px 0; color: #1a1a1a;">${safeCategory}</td>
-        </tr>` : ""}
-        <tr>
-          <td style="padding: 5px 0; color: #666666; font-weight: 500;">Submitted Time:</td>
-          <td style="padding: 5px 0; color: #666666; font-size: 13px;">${submittedAt} (PT)</td>
-        </tr>
+        ${safeName ? renderEmailRow("Name:", safeName, {
+    labelWidth: "130px",
+    padding: "5px 0",
+    valueStyle: "color: #1a1a1a; font-weight: 600;"
+  }) : ""}
+        ${renderEmailRow("Email:", emailValueHtml, { labelWidth: "130px", padding: "5px 0" })}
+        ${safeCategory ? renderEmailRow("Category:", safeCategory, { padding: "5px 0" }) : ""}
+        ${renderEmailRow("Submitted Time:", `${submittedAt} (PT)`, {
+    padding: "5px 0",
+    valueStyle: "color: #666666; font-size: 13px;"
+  })}
       </table>
     `, "padding: 18px 20px;")}
 
-    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999;">
-      ${safeEmail ? `To reply directly to this visitor, email <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>.` : "Submitted anonymously through the website feedback form."}
-    </div>
+    ${renderEmailFooter(
+    safeEmail ? `To reply directly to this visitor, email <a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>.` : "Submitted anonymously through the website feedback form."
+  )}
   `);
 }
 

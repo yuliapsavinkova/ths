@@ -174,6 +174,20 @@ function formatBookingDuration(booking) {
   return `${nights} ${nights === 1 ? "night" : "nights"}`;
 }
 
+// src/data/policies.ts
+var SERVICE_NAME = "Yulia's House Sitting & Pet Care Services";
+var ESTIMATE_POLICY = {
+  label: "Estimate only:",
+  text: "Final rates and travel expenses for out-of-area stays are confirmed during our intro call.",
+  confirmationText: "Final rates, booking, and travel expenses for out-of-area stays are confirmed during our intro call."
+};
+var REFERRAL_PERK = {
+  badge: "Referral Perk",
+  title: "Recommend your friend or neighbor and your next sit is on me!",
+  description: "Know someone who travels or needs a trusted house & pet sitter? When you recommend a friend or neighbor and they complete a booked stay with me, your next sit is complimentary!",
+  disclaimer: "Subject to calendar availability."
+};
+
 // server/utils/htmlEscape.ts
 var HTML_ESCAPE_MAP = {
   "&": "&amp;",
@@ -201,6 +215,46 @@ function toFiniteNumber(value) {
 }
 
 // server/utils/emailLayout.ts
+function renderEmailHeader({
+  title,
+  subtitle,
+  badge,
+  titleColor = "#1a1a1a",
+  titleSize = "22px",
+  subtitleSize = "13px",
+  titleWeight = 700
+}) {
+  const badgeHtml = badge ? `<span style="display: inline-block; padding: 4px 12px; background-color: #f3ebd8; color: #b08c40; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; border-radius: 9999px; margin-bottom: 8px;">${badge}</span>` : "";
+  return `
+    <div style="text-align: center; margin-bottom: 24px;">
+      ${badgeHtml}
+      <h2 style="color: ${titleColor}; margin: 0; font-size: ${titleSize}; font-weight: ${titleWeight}; letter-spacing: -0.5px;">${title}</h2>
+      <p style="color: #666666; font-size: ${subtitleSize}; margin: 6px 0 0 0;">${subtitle}</p>
+    </div>
+  `;
+}
+function renderEmailRow(label, valueHtml, options = {}) {
+  const {
+    labelWidth,
+    padding = "6px 0",
+    labelStyle = "color: #666666; font-weight: 500;",
+    valueStyle = "color: #1a1a1a;"
+  } = options;
+  const widthStyle = labelWidth ? ` width: ${labelWidth};` : "";
+  return `
+    <tr>
+      <td style="padding: ${padding};${widthStyle} ${labelStyle}">${label}</td>
+      <td style="padding: ${padding}; ${valueStyle}">${valueHtml}</td>
+    </tr>
+  `;
+}
+function renderEmailFooter(contentHtml, marginTop = "24px", color = "#999999") {
+  return `
+    <div style="text-align: center; margin-top: ${marginTop}; font-size: 12px; color: ${color}; line-height: 1.5;">
+      ${contentHtml}
+    </div>
+  `;
+}
 function wrapEmailShell(innerHtml) {
   return `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #eaeaea; border-radius: 16px; background-color: #fafafa;">
@@ -223,20 +277,15 @@ var CONTACT_EMAIL = getContactEmailAddress();
 function formatStayDatesHtml(startDate, endDate) {
   const startHuman = startDate ? escapeHtml(formatHumanDate(startDate)) : "";
   const endHuman = endDate ? escapeHtml(formatHumanDate(endDate)) : "";
-  return `
-    <tr>
-      <td style="padding: 6px 0; color: #666666; width: 140px; font-weight: 500;">Start Date:</td>
-      <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">
-        ${startDate ? `<span style="color: #1a1a1a;">${startHuman}</span>` : "Not specified"}
-      </td>
-    </tr>
-    <tr>
-      <td style="padding: 6px 0; color: #666666; font-weight: 500;">End Date:</td>
-      <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">
-        ${endDate ? `<span style="color: #1a1a1a;">${endHuman}</span>` : "Not specified"}
-      </td>
-    </tr>
-  `;
+  return renderEmailRow(
+    "Start Date:",
+    startDate ? `<span style="color: #1a1a1a;">${startHuman}</span>` : "Not specified",
+    { labelWidth: "140px", valueStyle: "color: #1a1a1a; font-weight: 600;" }
+  ) + renderEmailRow(
+    "End Date:",
+    endDate ? `<span style="color: #1a1a1a;">${endHuman}</span>` : "Not specified",
+    { valueStyle: "color: #1a1a1a; font-weight: 600;" }
+  );
 }
 function formatClientDetailsHtml(booking) {
   const safeName = escapeHtml(booking.name || "");
@@ -244,36 +293,20 @@ function formatClientDetailsHtml(booking) {
   const safePhone = escapeHtml((booking.phone || "").trim());
   const safeTelHref = sanitizeTelHref(booking.phone);
   const safeLocation = escapeHtml(booking.location || "");
+  const phoneHtml = safePhone ? safeTelHref ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>` : safePhone : "";
+  const emailHtml = safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : "";
   return wrapEmailCard(`
     <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">
       Contact Details
     </h3>
     <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
-      <tr>
-        <td style="padding: 6px 0; color: #666666; width: 140px; font-weight: 500;">Name:</td>
-        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${safeName}</td>
-      </tr>
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Email:</td>
-        <td style="padding: 6px 0; color: #1a1a1a;">
-          ${safeEmail ? `<a href="mailto:${safeEmail}" style="color: #b08c40; text-decoration: none; font-weight: 500;">${safeEmail}</a>` : ""}
-        </td>
-      </tr>
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Phone:</td>
-        <td style="padding: 6px 0; color: #1a1a1a;">
-          ${safePhone ? safeTelHref ? `<a href="tel:${escapeHtml(safeTelHref)}" style="color: #1a1a1a; text-decoration: none;">${safePhone}</a>` : safePhone : ""}
-        </td>
-      </tr>
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Location / Area:</td>
-        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 500;">${safeLocation}</td>
-      </tr>
-      ${booking.isRepeatClient ? `
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Client Status:</td>
-        <td style="padding: 6px 0; color: #2e7d32; font-weight: 600;">Repeat Client (10% Discount Applied)</td>
-      </tr>` : ""}
+      ${renderEmailRow("Name:", safeName, { labelWidth: "140px", valueStyle: "color: #1a1a1a; font-weight: 600;" })}
+      ${renderEmailRow("Email:", emailHtml)}
+      ${renderEmailRow("Phone:", phoneHtml)}
+      ${renderEmailRow("Location / Area:", safeLocation, { valueStyle: "color: #1a1a1a; font-weight: 500;" })}
+      ${booking.isRepeatClient ? renderEmailRow("Client Status:", "Repeat Client (10% Discount Applied)", {
+    valueStyle: "color: #2e7d32; font-weight: 600;"
+  }) : ""}
     </table>
   `);
 }
@@ -284,14 +317,8 @@ function formatStayDetailsHtml(booking) {
     <h3 style="margin-top: 0; color: #1a1a1a; font-size: 16px; font-weight: 600; border-bottom: 1px solid #f0f2f5; padding-bottom: 10px; margin-bottom: 14px;">Stay &amp; Care Details</h3>
     <table style="width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.5;">
       ${formatStayDatesHtml(booking.startDate, booking.endDate)}
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Duration:</td>
-        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${durationStr}</td>
-      </tr>
-      <tr>
-        <td style="padding: 6px 0; color: #666666; font-weight: 500;">Pets:</td>
-        <td style="padding: 6px 0; color: #1a1a1a; font-weight: 600;">${petTypeLabel}</td>
-      </tr>
+      ${renderEmailRow("Duration:", durationStr, { valueStyle: "color: #1a1a1a; font-weight: 600;" })}
+      ${renderEmailRow("Pets:", petTypeLabel, { valueStyle: "color: #1a1a1a; font-weight: 600;" })}
     </table>
   `);
 }
@@ -375,7 +402,7 @@ function formatPricingBreakdownHtml(p, booking) {
       </tr>` : ""}
     </table>
     <div style="background-color: #f7f8fa; border: 1px solid #e2e8f0; border-radius: 6px; padding: 10px 14px; margin-top: 14px; font-size: 12px; color: #555555; line-height: 1.5;">
-      <strong style="color: #2d3748;">\u{1F4CC} Estimate only:</strong> Final rates and booking are confirmed during our intro call.
+      <strong style="color: #2d3748;">\u{1F4CC} ${escapeHtml(ESTIMATE_POLICY.label)}</strong> ${escapeHtml(ESTIMATE_POLICY.confirmationText)}
     </div>
   `);
 }
@@ -383,16 +410,16 @@ function formatReferralPerkHtml() {
   return `
     <div style="background-color: #faf7f2; border: 1px dashed #d4c5ad; border-radius: 8px; padding: 14px 18px; margin: 0 0 16px 0; text-align: left;">
       <div style="margin-bottom: 6px;">
-        <span style="display: inline-block; background-color: #f2e9dc; color: #7d5b1d; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 4px;">Referral Perk</span>
+        <span style="display: inline-block; background-color: #f2e9dc; color: #7d5b1d; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 2px 8px; border-radius: 4px;">${escapeHtml(REFERRAL_PERK.badge)}</span>
       </div>
       <div style="font-weight: 700; font-size: 14px; color: #2d241e; margin-bottom: 6px; line-height: 1.35;">
-        \u{1F381} Recommend your friend or neighbor and your next sit is on me!
+        \u{1F381} ${escapeHtml(REFERRAL_PERK.title)}
       </div>
       <p style="margin: 0 0 6px 0; font-size: 13px; color: #4a4439; line-height: 1.5;">
-        Know someone who travels or needs a trusted house &amp; pet sitter? When you recommend a friend or neighbor and they complete a booked stay with me, your next sit is complimentary!
+        ${escapeHtml(REFERRAL_PERK.description)}
       </p>
       <div style="font-size: 11px; color: #8a7350; font-style: italic;">
-        Subject to calendar availability.
+        ${escapeHtml(REFERRAL_PERK.disclaimer)}
       </div>
     </div>
   `;
@@ -401,11 +428,16 @@ function generateBookingEmailHtml(booking) {
   const durationStr = escapeHtml(formatBookingDuration(booking));
   const startLabel = booking.startDate ? escapeHtml(formatHumanDate(booking.startDate)) : "selected dates";
   const endLabel = booking.endDate ? escapeHtml(formatHumanDate(booking.endDate)) : "selected end date";
+  const safeServiceName = escapeHtml(SERVICE_NAME);
   return wrapEmailShell(`
-    <div style="text-align: center; margin-bottom: 24px;">
-      <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">New Booking Request</h2>
-      <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-    </div>
+    ${renderEmailHeader({
+    title: "New Booking Request",
+    subtitle: safeServiceName,
+    titleColor: "#b08c40",
+    titleSize: "24px",
+    subtitleSize: "14px",
+    titleWeight: 600
+  })}
 
     ${wrapEmailCard(`
       <p style="margin: 0; font-size: 15px; color: #1a1a1a; line-height: 1.5;">
@@ -419,9 +451,7 @@ function generateBookingEmailHtml(booking) {
     ${formatNotesHtml(booking.notes)}
     ${formatPricingBreakdownHtml(booking.pricing, booking)}
 
-    <div style="text-align: center; margin-top: 24px; font-size: 12px; color: #999999; line-height: 1.5;">
-      <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-    </div>
+    ${renderEmailFooter(`<p style="margin: 0;">${safeServiceName}</p>`)}
     <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
       ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
     </div>
@@ -434,11 +464,16 @@ function generateBookingConfirmationEmailHtml(booking) {
   );
   const startLabel = booking.startDate ? escapeHtml(formatHumanDate(booking.startDate)) : "your selected dates";
   const endLabel = booking.endDate ? escapeHtml(formatHumanDate(booking.endDate)) : "selected end date";
+  const safeServiceName = escapeHtml(SERVICE_NAME);
   return wrapEmailShell(`
-    <div style="text-align: center; margin-bottom: 24px;">
-      <h2 style="color: #b08c40; margin: 0; font-size: 24px; font-weight: 600; letter-spacing: -0.5px;">Thank You for Your Request!</h2>
-      <p style="color: #666666; font-size: 14px; margin: 6px 0 0 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-    </div>
+    ${renderEmailHeader({
+    title: "Thank You for Your Request!",
+    subtitle: safeServiceName,
+    titleColor: "#b08c40",
+    titleSize: "24px",
+    subtitleSize: "14px",
+    titleWeight: 600
+  })}
 
     ${wrapEmailCard(`
       <h3 style="margin-top: 0; color: #1a1a1a; font-size: 18px; font-weight: 600; margin-bottom: 12px;">Hi ${clientFirstName},</h3>
@@ -468,9 +503,7 @@ function generateBookingConfirmationEmailHtml(booking) {
       </div>
     `, "padding: 22px 24px; margin-top: 16px; text-align: left;")}
 
-    <div style="text-align: center; margin-top: 20px; font-size: 12px; color: #999999; line-height: 1.5;">
-      <p style="margin: 0;">Yulia's House Sitting &amp; Pet Care Services</p>
-    </div>
+    ${renderEmailFooter(`<p style="margin: 0;">${safeServiceName}</p>`, "20px")}
     <div style="display: none; max-height: 0px; overflow: hidden; font-size: 1px; line-height: 1px; color: #fafafa;">
       ${booking.id ? `Ref: ${escapeHtml(booking.id)}` : ""}
     </div>

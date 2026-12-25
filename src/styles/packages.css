@@ -70,3 +70,9 @@
   color: var(--color-text-primary);
 }
 
+.services-cta {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+

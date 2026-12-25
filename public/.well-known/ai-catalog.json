@@ -10,13 +10,12 @@
       "displayName": "Live-In House & Pet Sitting Services",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://yulia.sitterjourney.com/llms.txt",
-      "description": "Professional long-term and extended stay live-in house and pet sitting companionship across California (Los Altos, Los Gatos, Monte Sereno, Mountain View, San Francisco, San Jose, San Mateo, Santa Cruz, Saratoga, and Sunnyvale) and nationwide across the USA.",
+      "description": "Professional long-term and extended stay live-in house and pet sitting companionship across the USA and nationwide, including ongoing multi-residence care and select no-cost opportunities where homeowners cover travel expenses only.",
       "representativeQueries": [
-        "long term house and pet sitter Los Gatos, Saratoga, and Monte Sereno",
-        "extended stay live in house sitter Los Altos, Mountain View, and Sunnyvale",
-        "long term house and pet sitter San Jose and Santa Cruz",
-        "extended stay house and pet sitter San Francisco and San Mateo",
-        "long term live in house and pet sitter California and nationwide USA extended stay"
+        "long term house and pet sitter USA and nationwide",
+        "extended stay live in house sitter USA",
+        "ongoing house sitting for multiple residences",
+        "no-cost house sitting opportunities travel expenses only USA"
       ]
     },
     {
@@ -24,10 +23,10 @@
       "displayName": "Full Sitter Journey Documentation",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://yulia.sitterjourney.com/llms-full.txt",
-      "description": "Complete autonomous agent knowledge base covering long-term and extended house sitting policies, pricing breakdown, and sit history across California and nationwide USA opportunities.",
+      "description": "Complete autonomous agent knowledge base covering long-term and extended house sitting policies, pricing breakdown, select no-cost opportunities, and sit history across the USA and nationwide.",
       "representativeQueries": [
         "house sitter qualifications and verified reviews",
-        "extended stay house sitting policies California and nationwide USA",
+        "extended stay house sitting policies USA and nationwide",
         "live in pet sitting rates and routine requirements"
       ]
     },
@@ -36,11 +35,11 @@
       "displayName": "House & Pet Sitting Booking Service",
       "type": "application/agent-card+json",
       "url": "https://yulia.sitterjourney.com/agent-card.json",
-      "description": "Agent card and service interface for programmatic booking inquiry submissions across California and nationwide in the USA.",
+      "description": "Agent card and service interface for programmatic booking inquiry submissions across the USA and nationwide.",
       "representativeQueries": [
-        "book live in house sitter California or nationwide USA",
+        "book live in house sitter USA and nationwide",
         "request extended stay house sitting quotes",
-        "submit pet sitting inquiry Los Gatos"
+        "inquire about no-cost opportunity availability"
       ]
     }
   ]

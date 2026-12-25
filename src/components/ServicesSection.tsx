@@ -207,6 +207,16 @@ export const ServicesSection: React.FC = () => {
             </div>
           </div>
         </div>
+
+        <div className="services-cta">
+          <a
+            href="#booking-form-section"
+            className="btn btn-fill btn-auto-sm"
+            id="services-get-estimate-btn"
+          >
+            Get Estimate
+          </a>
+        </div>
       </div>
     </section>
   );

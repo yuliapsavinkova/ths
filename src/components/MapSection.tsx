@@ -1,12 +1,12 @@
 import React from 'react';
-import { MapPin } from 'lucide-react';
+import { Heart, MapPin } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { COVERAGE_AREAS, SITTER_IMAGES } from '../data/site';
+import { PawWatermark } from './PawWatermark';
+import { EmailTrigger } from './EmailTrigger';
+import { SITTER_IMAGES } from '../data/site';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 export const MapSection: React.FC = () => {
-  const localAreas = COVERAGE_AREAS.filter((area) => area !== 'California');
-
   return (
     <section id="map-section" className="map-section">
       <div className="wrap-wide stack-xl" id="map-section-wrap">
@@ -16,7 +16,7 @@ export const MapSection: React.FC = () => {
           </span>
           <h2 className="section-title">Where I Sit</h2>
           <p className="section-subtitle">
-            California with availability for extended stays across USA and nationwide.
+            Extended live-in house and pet sitting across the USA and nationwide.
           </p>
         </div>
 
@@ -24,36 +24,20 @@ export const MapSection: React.FC = () => {
           <div className="split-content">
             <h3 className="split-title-with-icon">
               <div className="split-icon-box">
-                <MapPin size={20} className="split-icon" />
+                <MapPin size={20} className="split-icon" aria-hidden="true" />
               </div>
-              <span>California &amp; Beyond</span>
+              <span>USA &amp; Nationwide</span>
             </h3>
             <div className="column-text">
               <p className="large">
-                My primary service areas for live-in house and pet sitting include{' '}
-                {localAreas.map((area, idx) => (
-                  <React.Fragment key={area}>
-                    <strong>{area}</strong>
-                    {idx < localAreas.length - 1 ? ', ' : ''}
-                  </React.Fragment>
-                ))}
-                , and adjacent cities.
-              </p>
-              <p className="large">
-                For longer stays, I offer house and pet sitting throughout{' '}
-                <strong>California</strong> and am open to select extended opportunities nationwide.
+                For long sit arrangements, I sit across the <strong>USA and nationwide</strong>,
+                providing attentive full-time live-in care for your home and pets while you&rsquo;re
+                away.
               </p>
               <p className="large">
                 I welcome ongoing house and pet sitting arrangements for homeowners with multiple
                 residences or regular travel plans.
               </p>
-            </div>
-            <div className="pills-container map-pills">
-              {COVERAGE_AREAS.map((area) => (
-                <span key={area} className="pill">
-                  {area}
-                </span>
-              ))}
             </div>
           </div>
 
@@ -61,16 +45,99 @@ export const MapSection: React.FC = () => {
             <img
               src={SITTER_IMAGES.whereISitMap}
               srcSet={getResponsiveSrcSet(SITTER_IMAGES.whereISitMap)}
-              sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-              alt="Illustrated travel map showing house and pet sitting destinations from the Bay Area and California coast to mountain cabins, desert villas, and homes nationwide"
+              sizes="(max-width: 640px) 92vw, 648px"
+              alt="Overhead photo of a fluffy cat peacefully lounging on a clean, minimalist cream and sage world map laid across a warm oak table"
               className="split-image map-split-image"
               width={900}
-              height={604}
+              height={600}
               loading="lazy"
               decoding="async"
             />
             <div className="split-image-accent" />
           </div>
+        </div>
+
+        <div className="map-promo-stage">
+          <PawWatermark position="left" size={160} className="map-promo-paw-left" />
+          <PawWatermark position="right" size={190} className="map-promo-paw-right" />
+
+          <aside
+            className="map-promo"
+            id="no-cost-sit-info"
+            aria-labelledby="map-promo-heading"
+          >
+            <span className="map-promo-kicker">Limited Opportunity</span>
+            <h3 className="map-promo-title" id="map-promo-heading">
+              No Fee — Just Cover Travel Expenses
+            </h3>
+            <p className="map-promo-text">
+              For select dates and locations that align with my travel plans, I offer{' '}
+              <strong className="map-promo-highlight">free house and pet sitting</strong> &mdash;
+              you only cover <strong className="map-promo-highlight">travel expenses</strong>{' '}
+              (tickets or mileage).
+            </p>
+
+            <ul className="map-promo-highlights" aria-label="Best fit criteria">
+              <li className="map-promo-highlight-item">
+                <div className="map-promo-item-media">
+                  <img
+                    src={SITTER_IMAGES.promoDestinations}
+                    srcSet={getResponsiveSrcSet(SITTER_IMAGES.promoDestinations)}
+                    sizes="(max-width: 767px) 92vw, 290px"
+                    alt="Welcoming coastal beach home with a sunlit porch beside sandy dunes and ocean waves"
+                    className="map-promo-item-image"
+                    width={900}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <div className="map-promo-item-body">
+                  <span className="map-promo-item-label">
+                    <MapPin size={13} aria-hidden="true" />
+                    Destinations
+                  </span>
+                  <span className="map-promo-item-value">Places I&rsquo;d love to visit</span>
+                </div>
+              </li>
+              <li className="map-promo-highlight-item">
+                <div className="map-promo-item-media">
+                  <img
+                    src={SITTER_IMAGES.promoPetCare}
+                    srcSet={getResponsiveSrcSet(SITTER_IMAGES.promoPetCare)}
+                    sizes="(max-width: 767px) 92vw, 290px"
+                    alt="Fluffy tabby-and-cream cat peacefully sleeping on a cozy sunlit linen sofa"
+                    className="map-promo-item-image"
+                    width={900}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                    referrerPolicy="no-referrer"
+                  />
+                </div>
+                <div className="map-promo-item-body">
+                  <span className="map-promo-item-label">
+                    <Heart size={13} aria-hidden="true" />
+                    Pet Care
+                  </span>
+                  <span className="map-promo-item-value">Relaxed pet routines</span>
+                </div>
+              </li>
+            </ul>
+
+            <div className="map-promo-footer">
+              <p className="map-promo-inquiry">
+                Email{' '}
+                <EmailTrigger
+                  subject="Limited No-Cost Opportunity Inquiry"
+                  className="map-promo-email"
+                  ariaLabel="Email Yulia about a limited no-cost opportunity"
+                />{' '}
+                with your dates, location, and proposal.
+              </p>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
