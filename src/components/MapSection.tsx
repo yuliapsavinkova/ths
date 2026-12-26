@@ -1,7 +1,7 @@
 import React from 'react';
 import { Heart, MapPin } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { PawWatermark } from './PawWatermark';
+import { PawTrail } from './PawWatermark';
 import { EmailTrigger } from './EmailTrigger';
 import { SITTER_IMAGES } from '../data/site';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
@@ -9,6 +9,14 @@ import { getResponsiveSrcSet } from '../utils/imageUtils';
 export const MapSection: React.FC = () => {
   return (
     <section id="map-section" className="map-section">
+      {/* Upper trail: strolls from top-left ↘ toward bottom-right beside Where I Sit */}
+      <PawTrail direction="down-right" fade="in" className="paw-trail-upper-left" />
+      <PawTrail direction="down-right" fade="out" className="paw-trail-upper-right" />
+
+      {/* Lower trail: strolls from bottom-left ↗ toward upper-right to meet the upper trail */}
+      <PawTrail direction="up-right" fade="in" className="paw-trail-lower-left" />
+      <PawTrail direction="up-right" fade="out" className="paw-trail-lower-right" />
+
       <div className="wrap-wide stack-xl" id="map-section-wrap">
         <div className="section-header text-center align-center" id="service-areas-header">
           <span className="section-tag">
@@ -58,9 +66,6 @@ export const MapSection: React.FC = () => {
         </div>
 
         <div className="map-promo-stage">
-          <PawWatermark position="left" size={160} className="map-promo-paw-left" />
-          <PawWatermark position="right" size={190} className="map-promo-paw-right" />
-
           <aside
             className="map-promo"
             id="no-cost-sit-info"

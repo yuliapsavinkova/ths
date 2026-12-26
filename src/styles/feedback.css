@@ -29,7 +29,7 @@
 
 .feedback-container {
   width: 100%;
-  max-width: 680px;
+  max-width: calc(var(--content-column-width) + var(--spacing-md) * 2);
   margin: 0 auto;
   padding: 0 var(--spacing-md);
   position: relative;

@@ -1,6 +1,8 @@
 :root {
   /* Sizing and Layout */
   --container-width-narrow: 640px;
+  --content-column-width: 648px;
+  --content-column-half: calc(var(--content-column-width) / 2);
   --container-width-medium: 896px;
   --container-width-standard: 1024px;
   --container-width-wide: 1440px;

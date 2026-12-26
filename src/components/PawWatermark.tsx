@@ -23,6 +23,12 @@ export interface PawWatermarkProps {
   id?: string;
 }
 
+const getPositionClass = (pos: WatermarkPosition): string => {
+  if (pos === 'hero-circle') return 'hero-circle-paw-watermark';
+  if (pos === 'none') return '';
+  return `paw-watermark-${pos}`;
+};
+
 export const PawWatermark: React.FC<PawWatermarkProps> = ({
   position = 'left',
   size = 160,
@@ -30,32 +36,6 @@ export const PawWatermark: React.FC<PawWatermarkProps> = ({
   className = '',
   id,
 }) => {
-  const getPositionClass = (pos: WatermarkPosition): string => {
-    switch (pos) {
-      case 'left':
-        return 'paw-watermark-left';
-      case 'right':
-        return 'paw-watermark-right';
-      case 'top':
-        return 'paw-watermark-top';
-      case 'bottom':
-        return 'paw-watermark-bottom';
-      case 'top-left':
-        return 'paw-watermark-top-left';
-      case 'top-right':
-        return 'paw-watermark-top-right';
-      case 'bottom-left':
-        return 'paw-watermark-bottom-left';
-      case 'bottom-right':
-        return 'paw-watermark-bottom-right';
-      case 'hero-circle':
-        return 'hero-circle-paw-watermark';
-      case 'none':
-      default:
-        return '';
-    }
-  };
-
   const positionClass = getPositionClass(position);
   const variantClass = `paw-watermark-${variant}`;
 
@@ -66,6 +46,45 @@ export const PawWatermark: React.FC<PawWatermarkProps> = ({
       aria-hidden="true"
     >
       <PawIcon size={size} />
+    </div>
+  );
+};
+
+export type PawTrailDirection = 'up-right' | 'down-right';
+
+export type PawTrailFade = 'in' | 'out';
+
+export interface PawTrailProps {
+  direction: PawTrailDirection;
+  fade?: PawTrailFade;
+  className?: string;
+  id?: string;
+}
+
+const PAW_SIZES_IN = [44, 48, 52, 56] as const;
+const PAW_SIZES_OUT = [56, 52, 48, 44] as const;
+
+export const PawTrail: React.FC<PawTrailProps> = ({
+  direction,
+  fade = 'in',
+  className = '',
+  id,
+}) => {
+  const sizes = fade === 'in' ? PAW_SIZES_IN : PAW_SIZES_OUT;
+  const trailDirectionClass = direction === 'up-right' ? 'paw-trail-up' : 'paw-trail-down';
+  const fadePrefix = fade === 'in' ? 'paw-fade-in' : 'paw-fade-out';
+
+  return (
+    <div
+      className={`paw-trail ${trailDirectionClass} ${className}`.trim()}
+      id={id}
+      aria-hidden="true"
+    >
+      {sizes.map((size, i) => (
+        <span key={i} className={`paw-print paw-step-${i + 1} ${fadePrefix}-${i + 1}`}>
+          <PawIcon size={size} />
+        </span>
+      ))}
     </div>
   );
 };

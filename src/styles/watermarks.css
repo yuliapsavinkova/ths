@@ -1,23 +1,35 @@
-/* ─── REUSABLE DECORATIVE PAW WATERMARK UTILITY SYSTEM ─── */
+/* ─── REUSABLE DECORATIVE PAW WATERMARK & TRAIL SYSTEM ─── */
 
-/* Base Styles (Mobile-First) */
+/* Shared non-interactive base for all decorative paw elements */
 .paw-watermark,
-.feedback-bg-paw-watermark {
+.paw-trail,
+.paw-print {
   position: absolute;
   pointer-events: none;
   user-select: none;
-  z-index: var(--z-content);
-  color: color-mix(in srgb, var(--pram-gold-700) 6%, transparent);
-  opacity: 0.45;
-  transition: opacity var(--transition-normal);
+}
+
+.paw-watermark,
+.paw-trail {
+  --paw-gutter-gap: var(--spacing-lg);
+  --paw-gutter-offset: calc(50% + var(--content-column-half) + var(--paw-gutter-gap));
 }
 
 .paw-watermark svg,
-.feedback-bg-paw-watermark svg {
+.paw-print svg {
   display: block;
+  overflow: visible;
 }
 
-/* ─── Color & Illumination Variants ─── */
+/* ─── Single Watermarks ─── */
+/* Hidden below --xlarge where side gutters cannot fit them beside the centered column */
+.paw-watermark {
+  display: none;
+  z-index: var(--z-content);
+  color: color-mix(in srgb, var(--pram-gold-700) 6%, transparent);
+}
+
+/* Color & Illumination Variants */
 .paw-watermark-gold {
   color: color-mix(in srgb, var(--pram-gold-700) 6%, transparent);
 }
@@ -33,127 +45,216 @@
   );
 }
 
-/* ─── Positional Classes (Mobile-First Base) ─── */
-.paw-watermark-left,
-.feedback-bg-paw-left {
-  top: 3%;
-  left: -20px;
-  transform: rotate(-12deg) scale(0.75);
-}
-
-.paw-watermark-right,
-.feedback-bg-paw-right {
-  bottom: 2%;
-  right: -25px;
-  transform: rotate(15deg) scale(0.75);
-}
-
-.paw-watermark-top {
-  top: 2%;
-  left: 50%;
-  transform: translateX(-50%) rotate(4deg) scale(0.75);
-}
-
-.paw-watermark-bottom {
-  bottom: 2%;
-  left: 50%;
-  transform: translateX(-50%) rotate(-6deg) scale(0.75);
-}
-
-.paw-watermark-top-left {
-  top: 2%;
-  left: -15px;
-  transform: rotate(-15deg) scale(0.75);
-}
-
-.paw-watermark-top-right {
-  top: 2%;
-  right: -15px;
-  transform: rotate(15deg) scale(0.75);
-}
-
-.paw-watermark-bottom-left {
-  bottom: 2%;
-  left: -15px;
-  transform: rotate(-10deg) scale(0.75);
-}
-
-.paw-watermark-bottom-right {
-  bottom: 2%;
-  right: -20px;
-  transform: rotate(15deg) scale(0.75);
-}
-
-/* ─── Desktop & Tablet Enhancements (Custom Media Tokens) ─── */
-@media (--medium) {
-  .paw-watermark,
-  .feedback-bg-paw-watermark {
-    opacity: 1;
+@media (--xlarge) {
+  .paw-watermark {
+    display: block;
   }
 
   .paw-watermark-left,
-  .feedback-bg-paw-left {
-    top: 8%;
-    left: max(2%, calc(50% - 460px));
-    transform: rotate(-16deg) scale(1);
+  .paw-watermark-top-left,
+  .paw-watermark-bottom-left {
+    right: var(--paw-gutter-offset);
   }
 
   .paw-watermark-right,
-  .feedback-bg-paw-right {
+  .paw-watermark-top-right,
+  .paw-watermark-bottom-right {
+    left: var(--paw-gutter-offset);
+  }
+
+  .paw-watermark-top,
+  .paw-watermark-bottom {
+    left: 50%;
+  }
+
+  .paw-watermark-left {
+    top: 8%;
+    transform: rotate(-16deg);
+  }
+
+  .paw-watermark-right {
     bottom: 8%;
-    right: max(2%, calc(50% - 480px));
-    transform: rotate(20deg) scale(1);
+    transform: rotate(20deg);
   }
 
   .paw-watermark-top {
     top: 4%;
-    transform: translateX(-50%) rotate(6deg) scale(1);
+    transform: translateX(-50%) rotate(6deg);
   }
 
   .paw-watermark-bottom {
     bottom: 4%;
-    transform: translateX(-50%) rotate(-8deg) scale(1);
+    transform: translateX(-50%) rotate(-8deg);
   }
 
   .paw-watermark-top-left {
     top: 6%;
-    left: max(2%, calc(50% - 460px));
-    transform: rotate(-18deg) scale(1);
+    transform: rotate(-18deg);
   }
 
   .paw-watermark-top-right {
     top: 6%;
-    right: max(2%, calc(50% - 480px));
-    transform: rotate(18deg) scale(1);
+    transform: rotate(18deg);
   }
 
   .paw-watermark-bottom-left {
     bottom: 6%;
-    left: max(2%, calc(50% - 460px));
-    transform: rotate(-12deg) scale(1);
+    transform: rotate(-12deg);
   }
 
   .paw-watermark-bottom-right {
     bottom: 6%;
-    right: max(2%, calc(50% - 480px));
-    transform: rotate(20deg) scale(1);
+    transform: rotate(20deg);
   }
 }
 
-/* ─── Hero Circle Watermark (Completely On Top & Enlarged) ───
-   Positioned top-left of the hero image frame, sitting completely on top of the
-   circular photo and dashed ring, diagonally across from the "Rates From" circle */
+/* ─── Walking Paw Trails ─── */
+.paw-trail {
+  display: none;
+}
+
+.paw-print {
+  display: block;
+  color: color-mix(in srgb, var(--pram-gold-700) 9%, transparent);
+}
+
+.paw-print svg {
+  height: auto;
+}
+
+@media (--large) {
+  .paw-trail {
+    --paw-gutter-gap: var(--spacing-md);
+    --paw-trail-scale: 0.86;
+    display: block;
+    width: 194px;
+    height: 180px;
+    z-index: var(--z-base);
+    transform: scale(var(--paw-trail-scale));
+  }
+
+  .paw-trail-upper-left,
+  .paw-trail-lower-left {
+    right: var(--paw-gutter-offset);
+  }
+
+  .paw-trail-upper-right,
+  .paw-trail-lower-right {
+    left: var(--paw-gutter-offset);
+  }
+
+  /* Upper trail: strolls from top-left ↘ toward the right side */
+  .paw-trail-upper-left {
+    top: 230px;
+    transform-origin: top right;
+  }
+
+  .paw-trail-upper-right {
+    top: 640px;
+    transform-origin: top left;
+  }
+
+  /* Lower trail: strolls from bottom-left ↗ toward the right side to meet the upper trail */
+  .paw-trail-lower-left {
+    bottom: 110px;
+    transform-origin: bottom right;
+  }
+
+  .paw-trail-lower-right {
+    bottom: 430px;
+    transform-origin: bottom left;
+  }
+
+  /* Shared step coordinates; downward trails mirror vertically and rotate +90deg */
+  .paw-step-1 {
+    --step-y: 0;
+    --step-angle: 40deg;
+    left: 0;
+  }
+
+  .paw-step-2 {
+    --step-y: 24px;
+    --step-angle: 50deg;
+    left: 58px;
+  }
+
+  .paw-step-3 {
+    --step-y: 92px;
+    --step-angle: 38deg;
+    left: 84px;
+  }
+
+  .paw-step-4 {
+    --step-y: 118px;
+    --step-angle: 48deg;
+    left: 140px;
+  }
+
+  .paw-trail-up .paw-print {
+    bottom: var(--step-y);
+    transform: rotate(var(--step-angle));
+  }
+
+  .paw-trail-down .paw-print {
+    top: var(--step-y);
+    transform: rotate(calc(var(--step-angle) + 90deg));
+  }
+
+  /* Shared fade progressions */
+  .paw-fade-in-1,
+  .paw-fade-out-4 {
+    opacity: 0.35;
+  }
+
+  .paw-fade-in-2,
+  .paw-fade-out-3 {
+    opacity: 0.56;
+  }
+
+  .paw-fade-in-3,
+  .paw-fade-out-2 {
+    opacity: 0.78;
+  }
+
+  .paw-fade-in-4,
+  .paw-fade-out-1 {
+    opacity: 1;
+  }
+}
+
+@media (--xlarge) {
+  .paw-trail {
+    --paw-gutter-gap: 2.5rem;
+    --paw-trail-scale: 1;
+  }
+
+  .paw-trail-upper-left {
+    top: 240px;
+  }
+
+  .paw-trail-upper-right {
+    top: 630px;
+  }
+
+  .paw-trail-lower-left {
+    bottom: 120px;
+  }
+
+  .paw-trail-lower-right {
+    bottom: 450px;
+  }
+}
+
+/* ─── Hero Circle Watermark (Preserved for optional hero badge styling) ─── */
 .hero-circle-paw-watermark {
-  position: absolute;
+  display: block;
   top: 1%;
   left: -2%;
-  z-index: var(--z-content);
   transform: rotate(-22deg);
-  /* color: color-mix(in srgb, var(--color-brand-secondary) 24%, transparent); */
-  pointer-events: none;
-  user-select: none;
   opacity: 1;
-  transition: all var(--transition-normal);
+  transition:
+    top var(--transition-normal),
+    left var(--transition-normal);
 }
 
 .hero-circle-paw-watermark svg {
@@ -163,11 +264,6 @@
 }
 
 @media (--small) {
-  .hero-circle-paw-watermark {
-    top: 1%;
-    left: -2%;
-  }
-
   .hero-circle-paw-watermark svg {
     width: 9rem;
   }
@@ -205,4 +301,3 @@
     width: 14rem;
   }
 }
-

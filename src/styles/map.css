@@ -29,7 +29,7 @@
   .map-section .split-section {
     grid-template-columns: 1fr;
     gap: var(--spacing-xl);
-    max-width: 648px;
+    max-width: var(--content-column-width);
     margin-left: auto;
     margin-right: auto;
   }
@@ -61,7 +61,7 @@
 .map-promo {
   position: relative;
   z-index: 2;
-  max-width: 648px;
+  max-width: var(--content-column-width);
   width: 100%;
   margin: 0 auto;
   padding: var(--spacing-xl) var(--spacing-lg);
@@ -75,37 +75,6 @@
   text-align: center;
   gap: var(--spacing-md);
   scroll-margin-top: var(--header-offset-mobile);
-}
-
-.map-promo-stage .paw-watermark {
-  z-index: 3;
-  color: color-mix(in srgb, var(--pram-gold-700) 6%, transparent);
-  opacity: 0.7;
-}
-
-.map-promo-stage .paw-watermark svg {
-  height: auto;
-  overflow: visible;
-}
-
-.map-promo-stage .map-promo-paw-left {
-  top: 0.5rem;
-  left: 0.5rem;
-  transform: rotate(-16deg);
-}
-
-.map-promo-stage .map-promo-paw-left svg {
-  width: 8rem;
-}
-
-.map-promo-stage .map-promo-paw-right {
-  bottom: 0.5rem;
-  right: 0.5rem;
-  transform: rotate(20deg);
-}
-
-.map-promo-stage .map-promo-paw-right svg {
-  width: 9rem;
 }
 
 .map-promo-kicker {
@@ -263,46 +232,6 @@
   .map-promo-highlights {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--spacing-md);
-  }
-
-  .map-promo-stage .map-promo-paw-left {
-    top: 1rem;
-    left: 1rem;
-    transform: rotate(-16deg);
-  }
-
-  .map-promo-stage .map-promo-paw-left svg {
-    width: 10rem;
-  }
-
-  .map-promo-stage .map-promo-paw-right {
-    bottom: 1rem;
-    right: 1rem;
-    transform: rotate(20deg);
-  }
-
-  .map-promo-stage .map-promo-paw-right svg {
-    width: 11.875rem;
-  }
-}
-
-@media (--xlarge) {
-  .map-promo-stage .paw-watermark {
-    z-index: var(--z-content);
-    opacity: 1;
-  }
-
-  .map-promo-stage .map-promo-paw-left {
-    top: 50%;
-    left: calc(50% - 324px - 10rem - 1.5rem);
-    transform: translateY(-62%) rotate(-16deg);
-  }
-
-  .map-promo-stage .map-promo-paw-right {
-    top: 50%;
-    bottom: auto;
-    right: calc(50% - 324px - 11.875rem - 1.5rem);
-    transform: translateY(-38%) rotate(20deg);
   }
 }
 
