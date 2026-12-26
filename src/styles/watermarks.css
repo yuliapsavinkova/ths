@@ -111,6 +111,10 @@
 /* ─── Walking Paw Trails ─── */
 .paw-trail {
   display: none;
+  width: 12.125rem;
+  height: 11.25rem;
+  z-index: var(--z-base);
+  transform: scale(var(--paw-trail-scale, 1));
 }
 
 .paw-print {
@@ -122,15 +126,67 @@
   height: auto;
 }
 
+/* Shared step coordinates; downward trails mirror vertically and rotate +90deg */
+.paw-step-1 {
+  --step-y: 0;
+  --step-angle: 40deg;
+  left: 0;
+}
+
+.paw-step-2 {
+  --step-y: 1.5rem;
+  --step-angle: 50deg;
+  left: 3.625rem;
+}
+
+.paw-step-3 {
+  --step-y: 5.75rem;
+  --step-angle: 38deg;
+  left: 5.25rem;
+}
+
+.paw-step-4 {
+  --step-y: 7.375rem;
+  --step-angle: 48deg;
+  left: 8.75rem;
+}
+
+.paw-trail-up .paw-print {
+  bottom: var(--step-y);
+  transform: rotate(var(--step-angle));
+}
+
+.paw-trail-down .paw-print {
+  top: var(--step-y);
+  transform: rotate(calc(var(--step-angle) + 90deg));
+}
+
+/* Shared fade progressions */
+.paw-fade-in-1,
+.paw-fade-out-4 {
+  opacity: 0.35;
+}
+
+.paw-fade-in-2,
+.paw-fade-out-3 {
+  opacity: 0.56;
+}
+
+.paw-fade-in-3,
+.paw-fade-out-2 {
+  opacity: 0.78;
+}
+
+.paw-fade-in-4,
+.paw-fade-out-1 {
+  opacity: 1;
+}
+
 @media (--large) {
   .paw-trail {
     --paw-gutter-gap: var(--spacing-md);
     --paw-trail-scale: 0.86;
     display: block;
-    width: 194px;
-    height: 180px;
-    z-index: var(--z-base);
-    transform: scale(var(--paw-trail-scale));
   }
 
   .paw-trail-upper-left,
@@ -164,67 +220,11 @@
     bottom: 430px;
     transform-origin: bottom left;
   }
-
-  /* Shared step coordinates; downward trails mirror vertically and rotate +90deg */
-  .paw-step-1 {
-    --step-y: 0;
-    --step-angle: 40deg;
-    left: 0;
-  }
-
-  .paw-step-2 {
-    --step-y: 24px;
-    --step-angle: 50deg;
-    left: 58px;
-  }
-
-  .paw-step-3 {
-    --step-y: 92px;
-    --step-angle: 38deg;
-    left: 84px;
-  }
-
-  .paw-step-4 {
-    --step-y: 118px;
-    --step-angle: 48deg;
-    left: 140px;
-  }
-
-  .paw-trail-up .paw-print {
-    bottom: var(--step-y);
-    transform: rotate(var(--step-angle));
-  }
-
-  .paw-trail-down .paw-print {
-    top: var(--step-y);
-    transform: rotate(calc(var(--step-angle) + 90deg));
-  }
-
-  /* Shared fade progressions */
-  .paw-fade-in-1,
-  .paw-fade-out-4 {
-    opacity: 0.35;
-  }
-
-  .paw-fade-in-2,
-  .paw-fade-out-3 {
-    opacity: 0.56;
-  }
-
-  .paw-fade-in-3,
-  .paw-fade-out-2 {
-    opacity: 0.78;
-  }
-
-  .paw-fade-in-4,
-  .paw-fade-out-1 {
-    opacity: 1;
-  }
 }
 
 @media (--xlarge) {
   .paw-trail {
-    --paw-gutter-gap: 2.5rem;
+    --paw-gutter-gap: calc(var(--spacing-xl) + var(--spacing-sm));
     --paw-trail-scale: 1;
   }
 

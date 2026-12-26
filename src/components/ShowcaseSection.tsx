@@ -6,6 +6,23 @@ import { PawIcon } from './Icons';
 import { useCarousel } from '../utils/carouselUtils';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
+const getCategoryEmoji = (category: ShowcaseItem['category']) =>
+  category === 'videos' ? '🎥' : '🐾';
+
+const CategoryBadgeIcon: React.FC<{ category: ShowcaseItem['category']; iconSize: number }> = ({
+  category,
+  iconSize,
+}) => {
+  if (category === 'videos') {
+    return <Video size={iconSize} className="tag-icon" aria-hidden="true" />;
+  }
+  return (
+    <span className="tag-emoji" aria-hidden="true">
+      {category === 'dogs' ? '🐶' : '🐱'}
+    </span>
+  );
+};
+
 export default function ShowcaseSection() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [likedItems, setLikedItems] = useState<Record<string, boolean>>({});
@@ -13,6 +30,7 @@ export default function ShowcaseSection() {
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const modalContentRef = useRef<HTMLDivElement>(null);
+  const textWrapperRef = useRef<HTMLDivElement>(null);
   const closeModalBtnRef = useRef<HTMLButtonElement>(null);
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef<boolean>(false);
@@ -55,25 +73,33 @@ export default function ShowcaseSection() {
     return activeCategory === 'all' || item.category === activeCategory;
   });
 
-  // Play video automatically when modal opens with video
+  const activeItem = selectedItemIndex !== null ? filteredItems[selectedItemIndex] : null;
+  const activeItemId = activeItem?.id ?? null;
+  const activeVideoId = activeItem?.videoUrl ? activeItem.id : null;
+  const activeVideoUrl = activeItem?.videoUrl ?? null;
+
+  // Reset scrollable story text to top when changing slides
   useEffect(() => {
-    if (selectedItemIndex !== null) {
-      const item = filteredItems[selectedItemIndex];
-      if (item?.videoUrl && videoRef.current) {
-        videoRef.current.currentTime = 0;
-        const playPromise = videoRef.current.play();
-        if (playPromise !== undefined) {
-          playPromise.catch(() => {
-            // If browser blocks unmuted autoplay, mute and retry
-            if (videoRef.current) {
-              videoRef.current.muted = true;
-              videoRef.current.play().catch(() => {});
-            }
-          });
-        }
-      }
+    if (activeItemId && textWrapperRef.current) {
+      textWrapperRef.current.scrollTop = 0;
     }
-  }, [selectedItemIndex, filteredItems]);
+  }, [activeItemId]);
+
+  // Attempt inline autoplay when a new video modal opens
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!activeVideoId || !activeVideoUrl || !video) return;
+
+    const playPromise = video.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(() => {
+        // If browser blocks unmuted autoplay (common on iOS Safari), mute and retry
+        video.defaultMuted = true;
+        video.muted = true;
+        video.play().catch(() => {});
+      });
+    }
+  }, [activeVideoId, activeVideoUrl]);
 
   const handleLike = (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation(); // Prevent opening lightbox if clicking heart on card
@@ -209,8 +235,6 @@ export default function ShowcaseSection() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [selectedItemIndex, filteredItems]);
 
-  const activeItem = selectedItemIndex !== null ? filteredItems[selectedItemIndex] : null;
-
   return (
     <section id="showcase-album-section">
       <div className="wrap-ultrawide" id="showcase-wrap">
@@ -342,7 +366,7 @@ export default function ShowcaseSection() {
                         </div>
                         <h3 className="showcase-card-title">{item.title}</h3>
                         <p className="showcase-card-pet-name">
-                          {item.category === 'videos' ? '🎥' : '🐾'} {item.petName}
+                          {getCategoryEmoji(item.category)} {item.petName}
                         </p>
                         <p className="showcase-card-excerpt">{item.description}</p>
 
@@ -355,19 +379,7 @@ export default function ShowcaseSection() {
                     {/* Floating Category & Like Badges (siblings to avoid nested buttons) */}
                     <div className="showcase-card-badges">
                       <span className="showcase-card-tag-pill">
-                        {item.category === 'videos' && (
-                          <Video size={12} className="tag-icon" aria-hidden="true" />
-                        )}
-                        {item.category === 'dogs' && (
-                          <span className="tag-emoji" aria-hidden="true">
-                            🐶
-                          </span>
-                        )}
-                        {item.category === 'cats' && (
-                          <span className="tag-emoji" aria-hidden="true">
-                            🐱
-                          </span>
-                        )}
+                        <CategoryBadgeIcon category={item.category} iconSize={12} />
                         <span className="tag-text">{item.category}</span>
                       </span>
                       <button
@@ -409,7 +421,7 @@ export default function ShowcaseSection() {
               <h3>No matching memories found</h3>
               <p>Try resetting your active category filter to see all logs.</p>
               <button
-                className="btn btn-secondary"
+                className="btn btn-outline-dark"
                 onClick={() => {
                   setActiveCategory('all');
                 }}
@@ -443,25 +455,13 @@ export default function ShowcaseSection() {
             <div
               ref={modalContentRef}
               tabIndex={-1}
-              className="showcase-modal-content"
+              className={`showcase-modal-content ${activeItem.videoUrl ? 'is-video' : 'is-photo'}`}
               onClick={(e) => e.stopPropagation()}
             >
                 {/* Top Controls Bar: Category Badge (left) & Actions (Heart + Close) (right) */}
                 <div className="showcase-modal-top-bar">
                   <span className="showcase-modal-tag-pill">
-                    {activeItem.category === 'videos' && (
-                      <Video size={16} className="tag-icon" aria-hidden="true" />
-                    )}
-                    {activeItem.category === 'dogs' && (
-                      <span className="tag-emoji" aria-hidden="true">
-                        🐶
-                      </span>
-                    )}
-                    {activeItem.category === 'cats' && (
-                      <span className="tag-emoji" aria-hidden="true">
-                        🐱
-                      </span>
-                    )}
+                    <CategoryBadgeIcon category={activeItem.category} iconSize={16} />
                     <span className="tag-text">{activeItem.category}</span>
                   </span>
 
@@ -495,7 +495,7 @@ export default function ShowcaseSection() {
 
                 {/* Dual Column Layout */}
                 <div className="showcase-modal-columns">
-                  {/* Left Column: Premium Media Area */}
+                  {/* Media Area */}
                   <div className="showcase-modal-media-col">
                     {activeItem.videoUrl ? (
                       <video
@@ -506,26 +506,17 @@ export default function ShowcaseSection() {
                         controls
                         autoPlay
                         playsInline
-                        preload="auto"
+                        preload="metadata"
                         className="showcase-modal-main-video"
                       >
-                        <source src={activeItem.videoUrl} type="video/quicktime" />
-                        <source src={activeItem.videoUrl} type="video/mp4" />
-                        <track
-                          kind="captions"
-                          src="/captions.vtt"
-                          srcLang="en"
-                          label="English captions"
-                          default
-                        />
                         Your browser does not support playing this video.
                       </video>
                     ) : (
                       <img
                         src={activeItem.imageUrl}
                         alt={activeItem.title}
-                        width={640}
-                        height={480}
+                        width={900}
+                        height={600}
                         decoding="async"
                         className="showcase-modal-main-img"
                       />
@@ -534,7 +525,7 @@ export default function ShowcaseSection() {
 
                   {/* Right Column: Narrative Content Area */}
                   <div className="showcase-modal-text-col">
-                    <div className="showcase-modal-text-wrapper">
+                    <div ref={textWrapperRef} className="showcase-modal-text-wrapper">
                       {/* Location & Year meta */}
                       <div className="showcase-modal-meta">
                         <span className="showcase-modal-loc-text">{activeItem.location}</span>
@@ -550,7 +541,7 @@ export default function ShowcaseSection() {
                       {/* Pet Name directly under title (matching card hierarchy) */}
                       <p className="showcase-modal-pet-name">
                         <span className="pet-icon" aria-hidden="true">
-                          {activeItem.category === 'videos' ? '🎥' : '🐾'}
+                          {getCategoryEmoji(activeItem.category)}
                         </span>
                         <span>{activeItem.petName}</span>
                       </p>

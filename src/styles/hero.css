@@ -11,6 +11,8 @@
 .hero {
   background-color: var(--color-bg-dark);
   color: var(--color-text-primary-inverse);
+  min-height: 100vh;
+  min-height: 100svh;
   padding: calc(var(--header-offset-mobile) + var(--announcement-height) + var(--spacing-xs)) 0
     var(--spacing-md) 0;
   position: relative;
@@ -37,7 +39,6 @@
 
 @media (--large) {
   .hero {
-    min-height: 100vh;
     padding: calc(var(--header-offset-desktop) + var(--spacing-lg-subtle)) 0 var(--spacing-md) 0;
   }
 }
@@ -124,7 +125,8 @@
   color: var(--color-brand-secondary);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-none);
+  line-height: var(--line-height-snug);
+  text-align: center;
   text-transform: uppercase;
   letter-spacing: 0.1em;
   border: 1px solid var(--color-border-soft);
@@ -136,12 +138,12 @@
   width: 0.8125rem;
   height: auto;
   position: relative;
-  top: -2px;
+  top: -1px;
 }
 
 .hero-tagline-text {
   display: inline-block;
-  line-height: var(--line-height-none);
+  line-height: var(--line-height-snug);
 }
 
 .hero-title {
@@ -202,7 +204,7 @@
   display: flex;
   flex-direction: row;
   justify-content: center;
-  align-items: center;
+  align-items: stretch;
   gap: var(--spacing-sm);
   width: 100%;
   max-width: 360px;
@@ -352,6 +354,7 @@
   .hero-newsletter-input {
     width: auto;
     max-width: none;
+    min-width: 0;
     flex: 1;
   }
 }
@@ -375,10 +378,13 @@
   letter-spacing: 0.05em;
   cursor: pointer;
   transition: all var(--transition-fast);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
+  line-height: var(--line-height-snug);
   width: 100%;
   max-width: 100%;
-  min-width: 150px;
+  min-width: min(150px, 100%);
   display: inline-flex;
   justify-content: center;
   align-items: center;
@@ -388,7 +394,8 @@
 @media (--small) {
   .hero-newsletter-btn {
     width: auto;
-    max-width: none;
+    max-width: 100%;
+    flex: 0 1 auto;
     display: inline-flex;
   }
 }
@@ -783,8 +790,10 @@
   letter-spacing: 0.08em;
   color: var(--color-text-secondary-inverse);
   margin-bottom: var(--badge-title-margin);
-  line-height: var(--line-height-none);
+  line-height: var(--line-height-tight);
   text-align: center;
+  max-width: 90%;
+  overflow-wrap: break-word;
   margin-right: -0.08em;
 }
 
@@ -799,9 +808,11 @@
 
 .badge-rate-row {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  line-height: var(--line-height-none);
+  max-width: 100%;
+  line-height: var(--line-height-tight);
   text-align: center;
 }
 

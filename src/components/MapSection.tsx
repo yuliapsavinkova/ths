@@ -71,7 +71,7 @@ export const MapSection: React.FC = () => {
             id="no-cost-sit-info"
             aria-labelledby="map-promo-heading"
           >
-            <span className="map-promo-kicker">Limited Opportunity</span>
+            <span className="map-promo-kicker">Special Offer</span>
             <h3 className="map-promo-title" id="map-promo-heading">
               No Fee — Just Cover Travel Expenses
             </h3>

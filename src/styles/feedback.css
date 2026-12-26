@@ -281,7 +281,8 @@
   justify-content: center;
   gap: var(--spacing-xs);
   padding: 0.875rem 2.5rem;
-  min-width: 210px;
+  min-width: min(210px, 100%);
+  max-width: 100%;
   background-color: var(--color-brand-primary);
   color: var(--color-text-primary-inverse);
   border: 1px solid transparent;
@@ -295,7 +296,10 @@
     transform var(--transition-fast),
     box-shadow var(--transition-fast);
   box-shadow: 0 4px 12px color-mix(in srgb, var(--pram-gold-700) 25%, transparent);
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
+  overflow-wrap: break-word;
+  line-height: var(--line-height-snug);
 }
 
 .feedback-submit-btn:hover:not(:disabled) {

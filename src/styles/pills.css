@@ -76,7 +76,9 @@
   transition: all var(--transition-fast) cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: var(--shadow-xs);
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
+  line-height: var(--line-height-snug);
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
@@ -119,6 +121,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   color: var(--color-brand-primary);
   transition: color var(--transition-fast) ease;
 }

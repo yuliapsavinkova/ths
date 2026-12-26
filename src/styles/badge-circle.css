@@ -110,9 +110,11 @@ button.badge-circle.is-active {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: center;
-  line-height: var(--line-height-none);
+  max-width: 100%;
+  line-height: var(--line-height-tight);
   box-sizing: border-box;
   transform-origin: center center;
 }

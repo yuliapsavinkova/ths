@@ -185,6 +185,9 @@
 
 .approach-selector {
   display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  max-width: 100%;
   background-color: var(--color-border-soft);
   padding: var(--spacing-xs);
   border-radius: var(--radius-full);
@@ -197,6 +200,9 @@
   font-weight: var(--font-weight-semibold);
   text-transform: uppercase;
   letter-spacing: 0.05em;
+  line-height: var(--line-height-snug);
+  text-align: center;
+  overflow-wrap: break-word;
   min-height: var(--touch-target-compact);
   padding: var(--spacing-xs) var(--spacing-lg-subtle);
   border-radius: var(--radius-full);
@@ -207,6 +213,7 @@
   transition: all var(--transition-normal);
   display: flex;
   align-items: center;
+  justify-content: center;
 }
 
 .approach-tab-btn:hover {
@@ -282,6 +289,7 @@
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
+  gap: var(--spacing-xs);
   margin-bottom: var(--spacing-sm);
   width: 100%;
 }

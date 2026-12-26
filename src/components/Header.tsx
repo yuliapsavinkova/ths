@@ -84,10 +84,11 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
 
   return (
     <header ref={headerRef} className={scrolled ? 'scrolled' : ''} role="banner">
-      <div className="header-announcement" role="region" aria-label="Limited opportunity notice">
+      <div className="header-announcement" role="region" aria-label="Special offer notice">
         <p className="header-announcement-text">
-          <span className="header-announcement-label">Limited opportunity:</span>{' '}
-          No fee on select dates &amp; locations — just cover travel.{' '}
+          <span className="header-announcement-label">Special offer:</span>{' '}
+          <span className="header-announcement-highlight">No fee</span> on select dates &amp;
+          locations — just cover travel.{' '}
           <a
             href="#no-cost-sit-info"
             className="header-announcement-link"

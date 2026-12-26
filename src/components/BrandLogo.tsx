@@ -41,7 +41,7 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         className="brand-logo-icon-img"
         referrerPolicy="no-referrer"
       />
-      <span className="brand-logo-text-wrap">
+      <span className="brand-logo-text-wrap notranslate" translate="no">
         <span className="brand-logo-name">Yulia &mdash;</span>
         <span className="brand-logo-tagline">House &amp; Pet Sitter</span>
       </span>

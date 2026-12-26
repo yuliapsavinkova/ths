@@ -124,7 +124,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's12',
     imageUrl: '/images/rufus-video.webp',
-    videoUrl: '/videos/rufus-walk.mov',
+    videoUrl: '/videos/rufus-walk.mp4',
     videoThumbnailTime: 38.0,
     title: 'Top of the World Walks with Rufus',
     category: 'videos',
@@ -138,7 +138,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's13',
     imageUrl: '/images/pepper-video.webp',
-    videoUrl: '/videos/pepper-jump.mov',
+    videoUrl: '/videos/pepper-jump.mp4',
     videoThumbnailTime: 38.0,
     title: 'Pepper’s Outdoor Adventures',
     category: 'videos',
@@ -152,7 +152,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's14',
     imageUrl: '/images/tuffy-nap.webp',
-    videoUrl: '/videos/tuffy-nap.mov',
+    videoUrl: '/videos/tuffy-nap.mp4',
     videoThumbnailTime: 31.5,
     title: 'Workday Nap Champion: Tuffy',
     category: 'videos',

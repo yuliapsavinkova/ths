@@ -29,48 +29,55 @@ header {
   color: var(--color-text-primary-inverse);
 }
 
-.header-announcement-label {
-  color: var(--color-status-success-vibrant);
+.header-announcement-label,
+.header-announcement-highlight,
+.header-announcement-link {
   font-weight: var(--font-weight-semibold);
+}
+
+.header-announcement-label {
+  color: var(--color-brand-secondary);
+}
+
+.header-announcement-highlight {
+  color: var(--color-status-success-vibrant);
 }
 
 .header-announcement-link {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  color: var(--color-text-primary-inverse);
-  font-weight: var(--font-weight-semibold);
+  gap: var(--spacing-xxs);
+  color: var(--color-brand-secondary);
   text-decoration: none;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
   vertical-align: baseline;
   transition: color var(--transition-fast);
 }
 
 .header-announcement-link-text {
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: var(--spacing-xxs);
   text-decoration-color: color-mix(in srgb, var(--pram-gold-500) 65%, transparent);
   transition: text-decoration-color var(--transition-fast);
 }
 
 .header-announcement-arrow {
   flex-shrink: 0;
-  color: var(--color-brand-secondary);
-  transition:
-    color var(--transition-fast),
-    transform var(--transition-fast);
+  transition: transform var(--transition-fast);
 }
 
 .header-announcement-link:hover {
-  color: var(--color-brand-secondary);
+  color: var(--color-text-primary-inverse);
 }
 
 .header-announcement-link:hover .header-announcement-link-text {
-  text-decoration-color: var(--color-brand-secondary);
+  text-decoration-color: var(--color-text-primary-inverse);
 }
 
 .header-announcement-link:hover .header-announcement-arrow {
-  transform: translateX(2px);
+  transform: translateX(var(--spacing-xxs));
 }
 
 header.scrolled .header-announcement {
@@ -152,6 +159,7 @@ header:not(.scrolled) .status-indicator-badge {
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
+  gap: var(--spacing-md);
   width: 100%;
 }
 
@@ -171,13 +179,16 @@ header:not(.scrolled) .status-indicator-badge {
     font-weight: var(--font-weight-medium);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .nav-links a {
     color: var(--color-text-secondary);
     text-decoration: none;
-    white-space: nowrap;
+    white-space: normal;
+    text-align: center;
+    line-height: var(--line-height-tight);
     transition: color var(--transition-fast);
   }
 
@@ -210,7 +221,8 @@ header:not(.scrolled) .status-indicator-badge {
     align-items: center;
     justify-content: center;
     gap: var(--spacing-md);
-    flex-shrink: 0;
+    flex-shrink: 1;
+    min-width: 0;
     font-size: var(--font-size-2xs);
     font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
@@ -408,6 +420,8 @@ header.scrolled .mobile-nav-toggle:hover {
   border: 1px solid var(--color-brand-primary);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
+  line-height: var(--line-height-snug);
+  overflow-wrap: break-word;
   transition: all var(--transition-normal);
   text-decoration: none;
   box-shadow: var(--shadow-sm);

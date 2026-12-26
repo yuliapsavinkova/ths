@@ -160,6 +160,7 @@
 
 /* Icon inherits color via currentColor, so it only needs its own motion */
 .footer-links-list svg {
+  flex-shrink: 0;
   transition: transform var(--transition-fast);
 }
 
@@ -184,7 +185,8 @@
   font-family: var(--font-mono);
   font-size: var(--font-size-xs);
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 /* Covers the legal links and SITE_LINK if it renders an anchor */
