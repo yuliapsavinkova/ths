@@ -24,7 +24,7 @@ export const MapSection: React.FC = () => {
           </span>
           <h2 className="section-title">Where I Sit</h2>
           <p className="section-subtitle">
-            Extended live-in house and pet sitting across the USA and nationwide.
+            Extended house sitting across the USA and nationwide.
           </p>
         </div>
 
@@ -39,7 +39,7 @@ export const MapSection: React.FC = () => {
             <div className="column-text">
               <p className="large">
                 For long sit arrangements, I sit across the <strong>USA and nationwide</strong>,
-                providing attentive full-time live-in care for your home and pets while you&rsquo;re
+                providing attentive live-in care for your home and pets while you&rsquo;re
                 away.
               </p>
               <p className="large">

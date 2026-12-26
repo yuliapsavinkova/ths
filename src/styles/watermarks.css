@@ -245,6 +245,28 @@
   }
 }
 
+/* ─── Compact Walking Paw Trails (Mobile Navigation Menu) ─── */
+.paw-trail-menu {
+  --paw-trail-scale: 0.78;
+  display: block;
+}
+
+.paw-trail-menu .paw-print {
+  color: color-mix(in srgb, var(--pram-gold-700) 22%, transparent);
+}
+
+.paw-trail-menu-top {
+  top: var(--spacing-sm);
+  left: -0.75rem;
+  transform-origin: top left;
+}
+
+.paw-trail-menu-bottom {
+  bottom: 4.75rem;
+  right: -0.75rem;
+  transform-origin: bottom right;
+}
+
 /* ─── Hero Circle Watermark (Preserved for optional hero badge styling) ─── */
 .hero-circle-paw-watermark {
   display: block;

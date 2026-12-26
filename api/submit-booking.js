@@ -340,10 +340,10 @@ function renderPricingRow(label, value, {
 function formatStayDatesHtml(startDate, endDate) {
   const startHuman = startDate ? escapeHtml(formatHumanDate(startDate)) : "";
   const endHuman = endDate ? escapeHtml(formatHumanDate(endDate)) : "";
-  return renderEmailRow("Start Date:", startDate ? startHuman : "Not specified", {
+  return renderEmailRow("Check-in:", startDate ? startHuman : "Not provided", {
     labelWidth: "140px",
     valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;`
-  }) + renderEmailRow("End Date:", endDate ? endHuman : "Not specified", {
+  }) + renderEmailRow("Check-out:", endDate ? endHuman : "Not provided", {
     valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;`
   });
 }
@@ -361,8 +361,8 @@ function formatClientDetailsHtml(booking) {
       ${renderEmailRow("Name:", safeName, { labelWidth: "140px", valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;` })}
       ${emailHtml ? renderEmailRow("Email:", emailHtml) : ""}
       ${phoneHtml ? renderEmailRow("Phone:", phoneHtml) : ""}
-      ${safeLocation ? renderEmailRow("Location / Area:", safeLocation, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 500;` }) : ""}
-      ${booking.isRepeatClient ? renderEmailRow("Client Status:", "Repeat Client (10% Discount Applied)", {
+      ${safeLocation ? renderEmailRow("Location:", safeLocation, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 500;` }) : ""}
+      ${booking.isRepeatClient ? renderEmailRow("Status:", "Repeat Client (10% Off)", {
     valueStyle: `color: ${EMAIL_COLORS.success}; font-weight: 600;`
   }) : ""}
     `)}
@@ -372,7 +372,7 @@ function formatStayDetailsHtml(booking) {
   const petTypeLabel = escapeHtml(formatPetTypeLabel(booking));
   const durationStr = escapeHtml(formatBookingDuration(booking));
   return wrapEmailCard(`
-    ${renderEmailCardTitle("Stay &amp; Care Details")}
+    ${renderEmailCardTitle("Stay Details")}
     ${renderEmailTable(`
       ${formatStayDatesHtml(booking.startDate, booking.endDate)}
       ${renderEmailRow("Duration:", durationStr, { valueStyle: `color: ${EMAIL_COLORS.ink}; font-weight: 600;` })}
@@ -409,21 +409,21 @@ function formatPricingBreakdownHtml(p, booking, extraStyle = "margin-bottom: 16p
     ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) * 0.1
   ) : 0;
   return wrapEmailCard(`
-    ${renderEmailCardTitle("Estimated Pricing Breakdown")}
+    ${renderEmailCardTitle("Pricing Estimate")}
     ${renderEmailTable(
     `
       ${baseRate !== void 0 ? renderPricingRow("Base Rate:", `$${baseRate}`) : ""}
-      ${petSurcharge > 0 ? renderPricingRow("Additional Pets Surcharge:", `+$${petSurcharge}`) : ""}
-      ${seniorSurcharge > 0 ? renderPricingRow("High-Energy / Senior Care:", `+$${seniorSurcharge}`) : ""}
-      ${medsSurcharge > 0 ? renderPricingRow("Specialized Medical Care:", `+$${medsSurcharge}`) : ""}
-      ${gardenSurcharge > 0 ? renderPricingRow("Garden / Plant Care:", `+$${gardenSurcharge}`) : ""}
+      ${petSurcharge > 0 ? renderPricingRow("Pet Surcharge:", `+$${petSurcharge}`) : ""}
+      ${seniorSurcharge > 0 ? renderPricingRow("Active / Senior:", `+$${seniorSurcharge}`) : ""}
+      ${medsSurcharge > 0 ? renderPricingRow("Medical Care:", `+$${medsSurcharge}`) : ""}
+      ${gardenSurcharge > 0 ? renderPricingRow("Garden Care:", `+$${gardenSurcharge}`) : ""}
       ${durationDiscount > 0 ? renderPricingRow("Long-Stay Savings:", `-$${durationDiscount}`, {
       color: EMAIL_COLORS.success,
       labelColor: EMAIL_COLORS.success
     }) : ""}
       ${isRepeat ? renderPricingRow(
       "Repeat Client (10% Off):",
-      `-${repeatDiscount > 0 ? `$${repeatDiscount}` : "10% Off"}`,
+      repeatDiscount > 0 ? `-$${repeatDiscount}` : "Applied",
       {
         color: EMAIL_COLORS.success,
         labelColor: EMAIL_COLORS.success,
@@ -432,13 +432,13 @@ function formatPricingBreakdownHtml(p, booking, extraStyle = "margin-bottom: 16p
       }
     ) : ""}
       <tr style="font-size: 15px;">
-        <td style="padding: 10px 0 4px 0; border-top: 1px solid ${EMAIL_COLORS.borderDivider}; color: ${EMAIL_COLORS.ink}; font-weight: 700;">Total Estimated Cost:</td>
+        <td style="padding: 10px 0 4px 0; border-top: 1px solid ${EMAIL_COLORS.borderDivider}; color: ${EMAIL_COLORS.ink}; font-weight: 700;">Total Estimate:</td>
         <td style="padding: 10px 0 4px 0; border-top: 1px solid ${EMAIL_COLORS.borderDivider}; color: ${EMAIL_COLORS.brandGold}; text-align: right; font-weight: 700; font-size: 18px;">$${total}</td>
       </tr>
       ${perDay !== void 0 ? `
       <tr>
         <td style="padding: 4px 0 4px 0; font-size: 13px;" colspan="2">
-          <span style="color: ${EMAIL_COLORS.muted};">Average daily rate:</span> <span style="color: ${EMAIL_COLORS.success}; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
+          <span style="color: ${EMAIL_COLORS.muted};">Nightly Rate:</span> <span style="color: ${EMAIL_COLORS.success}; font-weight: 700;">~$${perDay.toFixed(2)} / night</span>
         </td>
       </tr>` : ""}
     `,

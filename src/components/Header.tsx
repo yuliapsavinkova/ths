@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ChevronRight, Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
+import { PawTrail } from './PawWatermark';
+import { PawIcon } from './Icons';
+import { EmailTrigger } from './EmailTrigger';
 
 interface HeaderProps {
   scrolled: boolean;
@@ -53,10 +56,12 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
       }
     };
 
+    document.documentElement.classList.add('mobile-menu-open');
     document.addEventListener('keydown', handleKeyDown);
     document.addEventListener('pointerdown', handlePointerDown);
     window.addEventListener('resize', handleResize);
     return () => {
+      document.documentElement.classList.remove('mobile-menu-open');
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('pointerdown', handlePointerDown);
       window.removeEventListener('resize', handleResize);
@@ -82,8 +87,18 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
 
   const tabIndex = mobileMenuOpen ? 0 : -1;
 
+  const headerClasses = [scrolled ? 'scrolled' : '', mobileMenuOpen ? 'menu-open' : '']
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <header ref={headerRef} className={scrolled ? 'scrolled' : ''} role="banner">
+    <>
+      <div
+        className={`mobile-menu-backdrop${mobileMenuOpen ? ' open' : ''}`}
+        aria-hidden="true"
+        onClick={() => closeMobileMenu()}
+      />
+      <header ref={headerRef} className={headerClasses} role="banner">
       <div className="header-announcement" role="region" aria-label="Special offer notice">
         <p className="header-announcement-text">
           <span className="header-announcement-label">Special offer:</span>{' '}
@@ -136,35 +151,63 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
         aria-hidden={!mobileMenuOpen}
       >
         <div className="mobile-menu-panel-inner">
+          <div className="mobile-menu-decor" aria-hidden="true">
+            <PawTrail
+              direction="down-right"
+              fade="out"
+              className="paw-trail-menu paw-trail-menu-top"
+            />
+            <PawTrail
+              direction="up-right"
+              fade="in"
+              className="paw-trail-menu paw-trail-menu-bottom"
+            />
+          </div>
+
           <div className="mobile-menu-content">
-            <nav className="mobile-nav-stack" aria-label="Mobile Navigation Links">
-              {NAV_LINKS.map((link) => (
+            <div className="mobile-menu-main">
+              <nav className="mobile-nav-stack" aria-label="Mobile Navigation Links">
+                {NAV_LINKS.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="mobile-menu-item"
+                    tabIndex={tabIndex}
+                    onClick={() => closeMobileMenu()}
+                  >
+                    {link.label}
+                  </a>
+                ))}
+              </nav>
+
+              <div className="mobile-menu-divider" aria-hidden="true">
+                <PawIcon size={14} className="mobile-menu-divider-paw" />
+              </div>
+
+              <div className="mobile-menu-action">
                 <a
-                  key={link.href}
-                  href={link.href}
-                  className="mobile-menu-item"
+                  href="#booking-form-section"
+                  className="mobile-menu-cta-btn"
                   tabIndex={tabIndex}
                   onClick={() => closeMobileMenu()}
                 >
-                  {link.label}
+                  Get Estimate
                 </a>
-              ))}
-            </nav>
+              </div>
+            </div>
 
-            <div className="mobile-menu-action">
-              <a
-                href="#booking-form-section"
-                className="mobile-menu-cta-btn"
-                tabIndex={tabIndex}
-                onClick={() => closeMobileMenu()}
-              >
-                Get Estimate
-              </a>
+            <div className="mobile-menu-footer">
+              <p className="mobile-menu-footer-note">Live-In Care &middot; USA &amp; Nationwide</p>
+              <EmailTrigger
+                ariaLabel="Email Yulia"
+                className="mobile-menu-footer-email"
+              />
             </div>
           </div>
         </div>
       </div>
     </header>
+    </>
   );
 };
 

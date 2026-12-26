@@ -190,7 +190,7 @@ function generateFeedbackEmailHtml(feedback) {
   return wrapEmailShell(`
     ${renderEmailHeader({
     badge: "Website Feedback",
-    title: "New Visitor Feedback &amp; Questions",
+    title: "New Feedback",
     subtitle: escapeHtml(SERVICE_NAME)
   })}
 
@@ -203,7 +203,7 @@ function generateFeedbackEmailHtml(feedback) {
 
     ${wrapEmailCard(
     `
-      ${renderEmailCardTitle("Submitted Details")}
+      ${renderEmailCardTitle("Details")}
       ${renderEmailTable(`
         ${safeName ? renderEmailRow("Name:", safeName, {
       labelWidth: "140px",
@@ -211,7 +211,7 @@ function generateFeedbackEmailHtml(feedback) {
     }) : ""}
         ${renderEmailRow("Email:", emailValueHtml, { labelWidth: "140px" })}
         ${safeCategory ? renderEmailRow("Category:", safeCategory) : ""}
-        ${renderEmailRow("Submitted Time:", `${submittedAt} (PT)`, {
+        ${renderEmailRow("Submitted:", `${submittedAt} (PT)`, {
       valueStyle: `color: ${EMAIL_COLORS.muted}; font-size: 13px;`
     })}
       `)}

@@ -182,7 +182,7 @@ function generateNewsletterEmailHtml(email, totalSubscribers) {
   return wrapEmailShell(`
     ${renderEmailHeader({
     badge: "Availability Updates",
-    title: "New Newsletter Subscriber!",
+    title: "New Subscriber",
     subtitle: safeServiceName
   })}
 
@@ -200,10 +200,10 @@ function generateNewsletterEmailHtml(email, totalSubscribers) {
 
     ${wrapEmailCard(
     renderEmailTable(`
-        ${renderEmailRow("Subscribed Date:", `${subscribedAt} (PT)`, {
+        ${renderEmailRow("Subscribed:", `${subscribedAt} (PT)`, {
       labelWidth: "140px"
     })}
-        ${safeTotal !== void 0 ? renderEmailRow("Total Active List:", `${Math.floor(safeTotal)} subscribers`, {
+        ${safeTotal !== void 0 ? renderEmailRow("Subscribers:", `${Math.floor(safeTotal)}`, {
       valueStyle: `color: ${EMAIL_COLORS.success}; font-weight: 600;`
     }) : ""}
       `),

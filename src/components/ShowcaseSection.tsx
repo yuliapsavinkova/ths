@@ -161,7 +161,7 @@ export default function ShowcaseSection() {
     const isOpen = selectedItemIndex !== null;
     if (isOpen && !wasModalOpenRef.current) {
       const rafId = window.requestAnimationFrame(() => {
-        closeModalBtnRef.current?.focus();
+        closeModalBtnRef.current?.focus({ preventScroll: true });
       });
       wasModalOpenRef.current = true;
       return () => window.cancelAnimationFrame(rafId);
@@ -170,7 +170,7 @@ export default function ShowcaseSection() {
     if (!isOpen && wasModalOpenRef.current) {
       wasModalOpenRef.current = false;
       const rafId = window.requestAnimationFrame(() => {
-        lastTriggerRef.current?.focus();
+        lastTriggerRef.current?.focus({ preventScroll: true });
       });
       return () => window.cancelAnimationFrame(rafId);
     }

@@ -80,16 +80,16 @@ export function BookingConfirmation({
         {/* Friend & Neighbor Referral Reward Banner */}
         <ReferralPerkCard id="bms-confirm-referral-perk" />
 
-        {/* Stay & Care Details Card */}
+        {/* Stay Details Card */}
         <div className="bms-confirmation-card">
-          <h5 className="bms-confirmation-card-title">Stay &amp; Care Details</h5>
+          <h5 className="bms-confirmation-card-title">Stay Details</h5>
           <div className="bms-confirmation-table">
             <div className="bms-confirmation-row">
-              <span className="bms-confirmation-label">Start Date:</span>
+              <span className="bms-confirmation-label">Check-in:</span>
               <span className="bms-confirmation-value">{startHuman}</span>
             </div>
             <div className="bms-confirmation-row">
-              <span className="bms-confirmation-label">End Date:</span>
+              <span className="bms-confirmation-label">Check-out:</span>
               <span className="bms-confirmation-value">{endHuman}</span>
             </div>
             <div className="bms-confirmation-row">
@@ -139,17 +139,17 @@ export function BookingConfirmation({
             )}
             {booking.location && booking.location.trim() && (
               <div className="bms-confirmation-row">
-                <span className="bms-confirmation-label">Location / Area:</span>
+                <span className="bms-confirmation-label">Location:</span>
                 <span className="bms-confirmation-value">{booking.location.trim()}</span>
               </div>
             )}
             {booking.isRepeatClient && (
               <div className="bms-confirmation-row">
-                <span className="bms-confirmation-label">Client Status:</span>
+                <span className="bms-confirmation-label">Status:</span>
                 <span className="bms-confirmation-value">
                   <span className="bms-confirmation-badge-pill">
                     <Sparkles size={11} className="bms-inline-icon" />
-                    Repeat Client (10% Discount Applied)
+                    Repeat Client (10% Off)
                   </span>
                 </span>
               </div>
@@ -165,10 +165,10 @@ export function BookingConfirmation({
           </div>
         )}
 
-        {/* Estimated Pricing Breakdown Card */}
+        {/* Pricing Estimate Card */}
         {p && p.total !== undefined && (
           <div className="bms-confirmation-card">
-            <h5 className="bms-confirmation-card-title">Estimated Pricing Breakdown</h5>
+            <h5 className="bms-confirmation-card-title">Pricing Estimate</h5>
             <div className="bms-confirmation-table">
               {p.baseRate !== undefined && (
                 <div className="bms-confirmation-row">
@@ -179,7 +179,7 @@ export function BookingConfirmation({
 
               {p.petSurcharge !== undefined && p.petSurcharge > 0 && (
                 <div className="bms-confirmation-row">
-                  <span className="bms-confirmation-label">Additional Pets Surcharge:</span>
+                  <span className="bms-confirmation-label">Pet Surcharge:</span>
                   <span className="bms-confirmation-value">+${p.petSurcharge}</span>
                 </div>
               )}
@@ -224,19 +224,19 @@ export function BookingConfirmation({
                   <span className="bms-confirmation-value">
                     {p.repeatClientDiscount && p.repeatClientDiscount > 0
                       ? `-$${p.repeatClientDiscount}`
-                      : '10% Off'}
+                      : 'Applied'}
                   </span>
                 </div>
               )}
 
               <div className="bms-confirmation-total-row">
-                <span className="bms-confirmation-total-label">Total Estimated Cost</span>
+                <span className="bms-confirmation-total-label">Total Estimate</span>
                 <span className="bms-confirmation-total-value">${p.total}</span>
               </div>
 
               {p.perDay !== undefined && (
                 <div className="bms-confirmation-row bms-confirmation-rate-row">
-                  <span className="bms-confirmation-label">Average Nightly Rate</span>
+                  <span className="bms-confirmation-label">Nightly Rate</span>
                   <span className="bms-confirmation-subval">
                     ~<span className="bms-confirmation-subval-amount">${p.perDay.toFixed(2)}</span>{' '}
                     / night
