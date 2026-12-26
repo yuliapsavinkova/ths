@@ -71,5 +71,4 @@ export interface ShowcaseItem {
   petName: string;
   location: string;
   year: number;
-  initialLikes: number;
 }

@@ -11,7 +11,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Nala (German Shepherd)',
     location: 'Aliso Viejo, CA',
     year: 2026,
-    initialLikes: 56,
   },
   {
     id: 's2',
@@ -23,7 +22,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Toast (Maine Coon)',
     location: 'Oakland, CA',
     year: 2026,
-    initialLikes: 63,
   },
   {
     id: 's3',
@@ -35,7 +33,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Felix (Golden Retriever)',
     location: 'Santa Barbara, CA',
     year: 2026,
-    initialLikes: 28,
   },
   {
     id: 's4',
@@ -47,7 +44,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Kentucky (Tabby)',
     location: 'Boulder Creek, CA',
     year: 2026,
-    initialLikes: 23,
   },
   {
     id: 's5',
@@ -59,7 +55,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Spike (Teacup Biewer Yorkie)',
     location: 'Downtown Los Angeles, CA',
     year: 2026,
-    initialLikes: 42,
   },
   {
     id: 's6',
@@ -71,7 +66,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Squid (Chihuahua)',
     location: 'Irving, TX',
     year: 2025,
-    initialLikes: 39,
   },
   {
     id: 's7',
@@ -83,7 +77,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Maebe',
     location: 'Santa Cruz, CA',
     year: 2026,
-    initialLikes: 63,
   },
   {
     id: 's8',
@@ -95,7 +88,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Dallas (Chihuahua) & Harper (Australian Shepherd)',
     location: 'Long Beach, CA',
     year: 2025,
-    initialLikes: 47,
   },
   {
     id: 's10',
@@ -107,7 +99,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Randall (Pitbull / Lab Mix)',
     location: 'Culver City, CA',
     year: 2025,
-    initialLikes: 35,
   },
   {
     id: 's11',
@@ -119,7 +110,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Pepper (Domestic Shorthair)',
     location: 'Austin, TX',
     year: 2025,
-    initialLikes: 44,
   },
   {
     id: 's12',
@@ -133,7 +123,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Rufus (Australian Goldendoodle)',
     location: 'Laguna Beach, CA',
     year: 2025,
-    initialLikes: 74,
   },
   {
     id: 's13',
@@ -147,7 +136,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Pepper (American Shorthair)',
     location: 'Austin, TX',
     year: 2025,
-    initialLikes: 74,
   },
   {
     id: 's14',
@@ -161,6 +149,5 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Tuffy',
     location: 'Santa Cruz Mountains, CA',
     year: 2026,
-    initialLikes: 58,
   },
 ];

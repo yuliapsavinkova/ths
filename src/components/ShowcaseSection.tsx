@@ -26,7 +26,6 @@ const CategoryBadgeIcon: React.FC<{ category: ShowcaseItem['category']; iconSize
 export default function ShowcaseSection() {
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [likedItems, setLikedItems] = useState<Record<string, boolean>>({});
-  const [likesCount, setLikesCount] = useState<Record<string, number>>({});
   const [selectedItemIndex, setSelectedItemIndex] = useState<number | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const modalContentRef = useRef<HTMLDivElement>(null);
@@ -35,28 +34,22 @@ export default function ShowcaseSection() {
   const lastTriggerRef = useRef<HTMLElement | null>(null);
   const wasModalOpenRef = useRef<boolean>(false);
 
-  // Initialize likes from localStorage and SHOWCASE_ITEMS
+  // Initialize saved heart toggles from localStorage
   useEffect(() => {
-    const initialLikes: Record<string, number> = {};
     const initialLiked: Record<string, boolean> = {};
 
     SHOWCASE_ITEMS.forEach((item) => {
-      let storedLikes: string | null = null;
       let storedLiked: string | null = null;
 
       try {
-        storedLikes = localStorage.getItem(`showcase_likes_${item.id}`);
         storedLiked = localStorage.getItem(`showcase_liked_${item.id}`);
       } catch {
         // Ignore storage restrictions (e.g. strict private browsing)
       }
 
-      const parsedLikes = storedLikes !== null ? parseInt(storedLikes, 10) : NaN;
-      initialLikes[item.id] = Number.isFinite(parsedLikes) ? parsedLikes : item.initialLikes;
       initialLiked[item.id] = storedLiked === 'true';
     });
 
-    setLikesCount(initialLikes);
     setLikedItems(initialLiked);
   }, []);
 
@@ -105,15 +98,10 @@ export default function ShowcaseSection() {
     if (e) e.stopPropagation(); // Prevent opening lightbox if clicking heart on card
 
     const isLiked = !likedItems[id];
-    const currentLikes = likesCount[id] || 0;
-    const newLikes = Math.max(0, isLiked ? currentLikes + 1 : currentLikes - 1);
-
     setLikedItems((prev) => ({ ...prev, [id]: isLiked }));
-    setLikesCount((prev) => ({ ...prev, [id]: newLikes }));
 
     try {
       localStorage.setItem(`showcase_liked_${id}`, String(isLiked));
-      localStorage.setItem(`showcase_likes_${id}`, String(newLikes));
     } catch {
       // Ignore storage quota or privacy restrictions
     }
@@ -295,7 +283,6 @@ export default function ShowcaseSection() {
             >
               {filteredItems.map((item, index) => {
                 const isLiked = !!likedItems[item.id];
-                const likes = likesCount[item.id] ?? item.initialLikes;
 
                 return (
                   <article
@@ -395,7 +382,6 @@ export default function ShowcaseSection() {
                         aria-pressed={isLiked}
                       >
                         <Heart size={13} fill={isLiked ? 'currentColor' : 'none'} aria-hidden="true" />
-                        {/* <span>{likes}</span> */}
                       </button>
                     </div>
                   </article>
