@@ -300,11 +300,15 @@ header.scrolled .mobile-nav-toggle {
 }
 
 .mobile-nav-toggle:hover {
-  color: var(--color-brand-cream);
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
+  transform: scale(1.06);
 }
 
 header.scrolled .mobile-nav-toggle:hover {
-  color: var(--color-brand-secondary);
+  color: var(--color-brand-primary-hover);
+  filter: none;
+  transform: scale(1.06);
 }
 
 @media (--medium) {
@@ -586,6 +590,11 @@ header:not(.scrolled) .mobile-menu-content {
   .mobile-nav-toggle,
   .mobile-menu-panel .paw-trail-menu .paw-print {
     transition: none;
+  }
+
+  .mobile-nav-toggle:hover,
+  .mobile-nav-toggle:active {
+    transform: none;
   }
 }
 

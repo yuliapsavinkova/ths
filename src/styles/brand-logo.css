@@ -31,7 +31,7 @@
 .brand-logo-component:hover {
   color: var(--color-brand-secondary);
   filter: brightness(1.18);
-  transform: scale(1.05);
+  transform: scale(1.02);
 }
 
 .brand-logo-icon-img {
@@ -118,5 +118,16 @@ header.scrolled .brand-logo-component--header .brand-logo-icon-img {
 @media (--medium) {
   .footer-brand-col .brand-logo-component--footer {
     justify-content: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo-component,
+  .brand-logo-icon-img {
+    transition: none;
+  }
+
+  .brand-logo-component:hover {
+    transform: none;
   }
 }

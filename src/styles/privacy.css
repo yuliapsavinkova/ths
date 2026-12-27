@@ -193,7 +193,8 @@
 }
 
 .privacy-disclosure-container.theme-dark .privacy-toggle-btn:hover {
-  color: var(--color-brand-cream);
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
 }
 
 .privacy-disclosure-container.theme-dark .privacy-toggle-link {
