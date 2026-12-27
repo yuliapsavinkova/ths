@@ -135,11 +135,11 @@ export const MapSection: React.FC = () => {
               <p className="map-promo-inquiry">
                 Email{' '}
                 <EmailTrigger
-                  subject="Limited No-Cost Opportunity Inquiry"
+                  subject="Special Offer Inquiry"
                   className="map-promo-email"
-                  ariaLabel="Email Yulia about a limited no-cost opportunity"
+                  ariaLabel="Email Yulia about the special offer"
                 />{' '}
-                with your dates, location, and proposal.
+                with your dates, location, and a bit about your home and pets.
               </p>
             </div>
           </aside>

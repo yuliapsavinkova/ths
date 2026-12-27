@@ -174,10 +174,10 @@ export async function processBookingSubmission({
     keyPrefix: 'booking',
     logLabel: 'Booking',
     rateLimitMessage:
-      'Too many booking requests from this network. Please wait a few minutes and try again.',
-    invalidPayloadMessage: 'Invalid booking data received.',
+      'Too many sit requests from this network. Please wait a few minutes and try again.',
+    invalidPayloadMessage: 'Invalid request data received.',
     honeypotBody: {
-      message: 'Booking request received.',
+      message: 'Sit request received.',
       sitterEmailSent: false,
       clientConfirmationSent: false,
     },
@@ -267,7 +267,7 @@ export async function processBookingSubmission({
 
   const { apiKey, recipient, sender } = emailConfig;
   const emailConfigured = Boolean(apiKey && recipient && sender);
-  const deliveryErrorMessage = `Unable to deliver your booking request right now. Please try again or email ${CONTACT_EMAIL} directly.`;
+  const deliveryErrorMessage = `Unable to deliver your sit request right now. Please try again or email ${CONTACT_EMAIL} directly.`;
 
   let sitterData = null;
   let sitterEmailSent = false;
@@ -333,8 +333,8 @@ export async function processBookingSubmission({
       logLabel: 'Booking',
       allowLocalSaveFallback,
       savedLocally,
-      unavailableMessage: `Booking email delivery is currently unavailable. Please email ${CONTACT_EMAIL} directly.`,
-      saveFailedMessage: `Could not save your booking request. Please try again or email ${CONTACT_EMAIL} directly.`,
+      unavailableMessage: `Sit request email delivery is currently unavailable. Please email ${CONTACT_EMAIL} directly.`,
+      saveFailedMessage: `Could not save your sit request. Please try again or email ${CONTACT_EMAIL} directly.`,
     });
     if (missingResp) return missingResp;
   }
@@ -344,8 +344,8 @@ export async function processBookingSubmission({
     body: {
       success: true,
       message: sitterEmailSent
-        ? 'Booking request captured and notification sent.'
-        : 'Booking request saved locally (email notifications not configured).',
+        ? 'Sit request captured and notification sent.'
+        : 'Sit request saved locally (email notifications not configured).',
       bookingId,
       emailConfigured,
       sitterEmailSent,

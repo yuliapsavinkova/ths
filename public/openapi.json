@@ -77,7 +77,7 @@
         },
         "responses": {
           "200": {
-            "description": "Booking request received successfully",
+            "description": "Sit request received successfully",
             "content": {
               "application/json": {
                 "schema": {

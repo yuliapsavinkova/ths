@@ -419,7 +419,7 @@ export default function BookMySit({
       if (!response.ok || !data || data.success === false) {
         throw new Error(
           data?.message ||
-            'Unable to submit your booking request right now. Please try again or use the direct email option below.',
+            'Unable to submit your sit request right now. Please try again or use the direct email option below.',
         );
       }
 
@@ -434,7 +434,7 @@ export default function BookMySit({
       const msg =
         err instanceof Error
           ? err.message
-          : 'Unable to submit your booking request right now. Please try again or use the direct email option below.';
+          : 'Unable to submit your sit request right now. Please try again or use the direct email option below.';
       setSubmitError(msg);
     } finally {
       setIsSubmitting(false);
@@ -446,7 +446,7 @@ export default function BookMySit({
       <div className="wrap" id="booking-section-wrap">
         <div className="section-header" id="booking-section-header">
           <span className="section-tag">
-            <PawIcon size={14} /> Book A Sit
+            <PawIcon size={14} /> Get Estimate
           </span>
           <h2 className="section-title">Your Trip Details</h2>
           <p className="section-subtitle">
@@ -492,7 +492,7 @@ export default function BookMySit({
                 <div className="bms-dates-row">
                   <div className="bms-input-wrapper">
                     <label htmlFor="bms-start-date-input" className="bms-input-icon-label">
-                      <Calendar size={12} /> Start Date
+                      <Calendar size={12} /> Check-in
                     </label>
                     <input
                       id="bms-start-date-input"
@@ -502,12 +502,12 @@ export default function BookMySit({
                       value={startDate}
                       onChange={(e) => handleStartDateChange(e.target.value)}
                       className="bms-date-input"
-                      aria-label="Start date"
+                      aria-label="Check-in date"
                     />
                   </div>
                   <div className="bms-input-wrapper">
                     <label htmlFor="bms-end-date-input" className="bms-input-icon-label">
-                      <Calendar size={12} /> End Date
+                      <Calendar size={12} /> Check-out
                     </label>
                     <input
                       id="bms-end-date-input"
@@ -517,7 +517,7 @@ export default function BookMySit({
                       value={endDate}
                       onChange={(e) => handleEndDateChange(e.target.value)}
                       className="bms-date-input"
-                      aria-label="End date"
+                      aria-label="Check-out date"
                     />
                   </div>
                 </div>

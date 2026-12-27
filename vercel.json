@@ -21,7 +21,7 @@
       ]
     },
     {
-      "source": "/((?!api/|assets/|images/|originals/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)",
+      "source": "/((?!api/|assets/|images/|\\.well-known/|.*\\.[a-zA-Z0-9]+$).*)",
       "headers": [
         {
           "key": "Cache-Control",

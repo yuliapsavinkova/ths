@@ -22,7 +22,7 @@ export default function TestimonialsCarousel() {
           <span className="section-tag">
             <PawIcon size={14} /> Reviews
           </span>
-          <h2 className="section-title">What Home Owners Say</h2>
+          <h2 className="section-title">What Homeowners Say</h2>
           <p className="section-subtitle">
             Reviews from homeowners who trusted me with their homes and pets.
           </p>

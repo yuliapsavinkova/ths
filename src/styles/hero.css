@@ -43,23 +43,6 @@
   }
 }
 
-.hero-bottom-banner {
-  width: 100%;
-  margin-top: var(--spacing-md);
-  position: relative;
-  z-index: var(--z-content);
-}
-
-.hero-bottom-banner .th-banner-wrapper {
-  margin-bottom: 0;
-}
-
-@media (--small) {
-  .hero-bottom-banner {
-    margin-top: var(--spacing-lg);
-  }
-}
-
 .hero-overlay {
   position: absolute;
   inset: 0;

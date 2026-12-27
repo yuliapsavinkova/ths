@@ -13,7 +13,11 @@
   font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-brand-secondary);
-  transition: color var(--transition-fast), transform var(--transition-fast), opacity var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    filter var(--transition-fast),
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
   letter-spacing: 0.01em;
 }
 
@@ -25,8 +29,9 @@
 
 /* Hover state on dark background */
 .brand-logo-component:hover {
-  color: var(--color-brand-cream);
-  opacity: 0.95;
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
+  transform: scale(1.05);
 }
 
 .brand-logo-icon-img {
@@ -35,17 +40,13 @@
   object-fit: contain;
   flex-shrink: 0;
   filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.25));
-  transition: transform var(--transition-medium), width var(--transition-normal), height var(--transition-normal);
+  transition: width var(--transition-normal), height var(--transition-normal);
 }
 
 @media (--medium) {
   .brand-logo-icon-img {
     width: var(--control-size-md);
   }
-}
-
-.brand-logo-component:hover .brand-logo-icon-img {
-  transform: scale(1.05);
 }
 
 .brand-logo-text-wrap {
@@ -74,6 +75,7 @@ header.scrolled .brand-logo-component {
 .brand-logo-component--light-bg:hover,
 header.scrolled .brand-logo-component:hover {
   color: var(--color-brand-primary);
+  filter: none;
   opacity: 1;
 }
 

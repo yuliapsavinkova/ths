@@ -108,6 +108,16 @@
   text-align: inherit;
 }
 
+.footer a.brand-logo-component--footer {
+  color: var(--color-brand-secondary);
+}
+
+.footer a.brand-logo-component--footer:hover,
+.footer a.brand-logo-component--footer:focus-visible {
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
+}
+
 .footer-brand-text {
   max-width: 440px;
   font-size: var(--font-size-sm);

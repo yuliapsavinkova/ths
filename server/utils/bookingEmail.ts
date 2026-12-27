@@ -236,13 +236,13 @@ export function generateBookingEmailHtml(booking: BookingRequest): string {
 
   return wrapEmailShell(`
     ${renderEmailHeader({
-      title: 'New Booking Request',
+      title: 'New Sit Request',
       subtitle: safeServiceName,
     })}
 
     ${wrapEmailCard(`
       <p style="margin: 0; font-size: 15px; color: ${EMAIL_COLORS.ink}; line-height: 1.5;">
-        You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
+        You received a new sit request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
       </p>
     `)}
 
@@ -281,7 +281,7 @@ export function generateBookingConfirmationEmailHtml(booking: BookingRequest): s
       `
       <h3 style="margin: 0 0 12px 0; color: ${EMAIL_COLORS.ink}; font-size: 18px; font-weight: 600;">Hi ${clientFirstName},</h3>
       <p style="margin: 0 0 14px 0; font-size: 15px; color: ${EMAIL_COLORS.body}; line-height: 1.6;">
-        Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
+        Thank you for reaching out! I've received your sit request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
       </p>
       ${renderEmailCallout(
         `<p style="margin: 0; font-size: 14px; color: ${EMAIL_COLORS.ink}; font-weight: 500; line-height: 1.5;">

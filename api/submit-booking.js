@@ -474,13 +474,13 @@ function generateBookingEmailHtml(booking) {
   const safeServiceName = escapeHtml(SERVICE_NAME);
   return wrapEmailShell(`
     ${renderEmailHeader({
-    title: "New Booking Request",
+    title: "New Sit Request",
     subtitle: safeServiceName
   })}
 
     ${wrapEmailCard(`
       <p style="margin: 0; font-size: 15px; color: ${EMAIL_COLORS.ink}; line-height: 1.5;">
-        You received a new booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
+        You received a new sit request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}).
       </p>
     `)}
 
@@ -512,7 +512,7 @@ function generateBookingConfirmationEmailHtml(booking) {
     `
       <h3 style="margin: 0 0 12px 0; color: ${EMAIL_COLORS.ink}; font-size: 18px; font-weight: 600;">Hi ${clientFirstName},</h3>
       <p style="margin: 0 0 14px 0; font-size: 15px; color: ${EMAIL_COLORS.body}; line-height: 1.6;">
-        Thank you for reaching out! I've received your booking request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
+        Thank you for reaching out! I've received your sit request for <strong>${startLabel}</strong> to <strong>${endLabel}</strong> (${durationStr}). I look forward to connecting with you and caring for your home and pets!
       </p>
       ${renderEmailCallout(
       `<p style="margin: 0; font-size: 14px; color: ${EMAIL_COLORS.ink}; font-weight: 500; line-height: 1.5;">
@@ -719,10 +719,10 @@ async function processBookingSubmission({
     clientIp,
     keyPrefix: "booking",
     logLabel: "Booking",
-    rateLimitMessage: "Too many booking requests from this network. Please wait a few minutes and try again.",
-    invalidPayloadMessage: "Invalid booking data received.",
+    rateLimitMessage: "Too many sit requests from this network. Please wait a few minutes and try again.",
+    invalidPayloadMessage: "Invalid request data received.",
     honeypotBody: {
-      message: "Booking request received.",
+      message: "Sit request received.",
       sitterEmailSent: false,
       clientConfirmationSent: false
     }
@@ -793,7 +793,7 @@ async function processBookingSubmission({
   const savedLocally = onPersistLocal ? await onPersistLocal(bookingId, sanitizedBooking) : false;
   const { apiKey, recipient, sender } = emailConfig;
   const emailConfigured = Boolean(apiKey && recipient && sender);
-  const deliveryErrorMessage = `Unable to deliver your booking request right now. Please try again or email ${CONTACT_EMAIL2} directly.`;
+  const deliveryErrorMessage = `Unable to deliver your sit request right now. Please try again or email ${CONTACT_EMAIL2} directly.`;
   let sitterData = null;
   let sitterEmailSent = false;
   let clientConfirmationSent = false;
@@ -850,8 +850,8 @@ async function processBookingSubmission({
       logLabel: "Booking",
       allowLocalSaveFallback,
       savedLocally,
-      unavailableMessage: `Booking email delivery is currently unavailable. Please email ${CONTACT_EMAIL2} directly.`,
-      saveFailedMessage: `Could not save your booking request. Please try again or email ${CONTACT_EMAIL2} directly.`
+      unavailableMessage: `Sit request email delivery is currently unavailable. Please email ${CONTACT_EMAIL2} directly.`,
+      saveFailedMessage: `Could not save your sit request. Please try again or email ${CONTACT_EMAIL2} directly.`
     });
     if (missingResp) return missingResp;
   }
@@ -859,7 +859,7 @@ async function processBookingSubmission({
     status: 200,
     body: {
       success: true,
-      message: sitterEmailSent ? "Booking request captured and notification sent." : "Booking request saved locally (email notifications not configured).",
+      message: sitterEmailSent ? "Sit request captured and notification sent." : "Sit request saved locally (email notifications not configured).",
       bookingId,
       emailConfigured,
       sitterEmailSent,
@@ -916,7 +916,7 @@ function createVercelSubmissionHandler({
 // api-src/submit-booking.ts
 var submit_booking_default = createVercelSubmissionHandler({
   routePath: "/api/submit-booking",
-  errorMessage: "Unable to deliver your booking request right now.",
+  errorMessage: "Unable to deliver your sit request right now.",
   process: processBookingSubmission
 });
 export {

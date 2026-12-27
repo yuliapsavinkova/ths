@@ -2,12 +2,12 @@ import React, { useId } from 'react';
 import { ExternalLink, Mail as MailIcon, MessageSquare as MessageSquareIcon } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { EmailTrigger } from './EmailTrigger';
-import { TRUSTED_HOUSESITTERS_REF_LINK } from './TrustedHousesittersBanner';
 import {
   CURRENT_YEAR,
   SITE_LINK,
   PRIVACY_LINK,
   DISCLOSURE_LINK,
+  TRUSTED_HOUSESITTERS_REF_LINK,
 } from '../data/site';
 
 interface FooterLink {
@@ -21,7 +21,7 @@ const NAV_LINKS: FooterLink[] = [
   { href: '/#services-section', label: 'Services' },
   { href: '/#testimonials-section', label: 'Reviews' },
   { href: '/#faq-section', label: 'FAQs' },
-  { href: '/#booking-form-section', label: 'Book a Sit' },
+  { href: '/#booking-form-section', label: 'Get Estimate' },
 ];
 
 const EXTERNAL_LINKS: FooterLink[] = [

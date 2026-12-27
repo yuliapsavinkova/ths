@@ -138,7 +138,7 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
                 {link.label}
               </a>
             ))}
-            <a href="#booking-form-section" className="nav-cta-btn">
+            <a href="#booking-form-section" className="btn btn-fill nav-cta-btn">
               Get Estimate
             </a>
           </nav>
@@ -187,7 +187,7 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
               <div className="mobile-menu-action">
                 <a
                   href="#booking-form-section"
-                  className="mobile-menu-cta-btn"
+                  className="btn btn-fill btn-block"
                   tabIndex={tabIndex}
                   onClick={() => closeMobileMenu()}
                 >

@@ -53,7 +53,9 @@ header {
   max-width: 100%;
   text-align: center;
   vertical-align: baseline;
-  transition: color var(--transition-fast);
+  transition:
+    color var(--transition-fast),
+    filter var(--transition-fast);
 }
 
 .header-announcement-link-text {
@@ -69,11 +71,12 @@ header {
 }
 
 .header-announcement-link:hover {
-  color: var(--color-text-primary-inverse);
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
 }
 
 .header-announcement-link:hover .header-announcement-link-text {
-  text-decoration-color: var(--color-text-primary-inverse);
+  text-decoration-color: var(--color-brand-secondary);
 }
 
 .header-announcement-link:hover .header-announcement-arrow {
@@ -139,11 +142,11 @@ header.scrolled {
 }
 
 /* Adjust colors for transparent header on dark hero */
-header:not(.scrolled) .nav-links a {
+header:not(.scrolled) .nav-links a:not(.nav-cta-btn) {
   color: var(--color-text-secondary-inverse);
 }
 
-header:not(.scrolled) .nav-links a:hover {
+header:not(.scrolled) .nav-links a:not(.nav-cta-btn):hover {
   color: var(--color-brand-secondary);
 }
 
@@ -185,7 +188,7 @@ header:not(.scrolled) .status-indicator-badge {
     min-width: 0;
   }
 
-  .nav-links a {
+  .nav-links a:not(.nav-cta-btn) {
     color: var(--color-text-secondary);
     text-decoration: none;
     white-space: normal;
@@ -194,7 +197,7 @@ header:not(.scrolled) .status-indicator-badge {
     transition: color var(--transition-fast);
   }
 
-  .nav-links a:hover {
+  .nav-links a:not(.nav-cta-btn):hover {
     color: var(--color-brand-primary);
   }
 }
@@ -262,40 +265,16 @@ header.scrolled .status-indicator-badge {
   flex-shrink: 0;
 }
 
-/* Highly pronounced CTA Book Button in Header */
-header .nav-links a.nav-cta-btn,
-header:not(.scrolled) .nav-links a.nav-cta-btn {
-  background-color: var(--color-brand-primary);
-  color: var(--color-bg-surface);
-  font-weight: var(--font-weight-bold);
+/* Header CTA compact sizing (all visual & state styles live in buttons.css) */
+header .nav-links a.nav-cta-btn {
+  min-height: auto;
   padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--color-promo-gold-border);
-  box-shadow: 0 4px 12px var(--color-promo-gold-shadow);
-  transition: all var(--transition-normal);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
 }
 
 @media (--large) {
-  header .nav-links a.nav-cta-btn,
-  header:not(.scrolled) .nav-links a.nav-cta-btn {
+  header .nav-links a.nav-cta-btn {
     padding: var(--spacing-sm) var(--spacing-lg-subtle);
   }
-}
-
-header .nav-links a.nav-cta-btn:hover,
-header:not(.scrolled) .nav-links a.nav-cta-btn:hover {
-  background-color: var(--color-brand-secondary);
-  color: var(--color-text-primary);
-  border-color: var(--color-brand-secondary);
-  box-shadow: 0 6px 16px var(--color-promo-gold-shadow-hover);
-}
-
-.nav-links .nav-cta-btn:active {
-  opacity: 0.9;
 }
 
 /* ─── Mobile Hamburger Toggle & Dropdown Menu Styles ─── */
@@ -552,33 +531,6 @@ header:not(.scrolled) .mobile-menu-content {
 
 .mobile-menu-action {
   margin-top: var(--spacing-xs);
-}
-
-.mobile-menu-cta-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background-color: var(--color-brand-primary);
-  color: var(--color-bg-primary);
-  text-align: center;
-  padding: var(--spacing-md);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-brand-primary);
-  font-size: var(--font-size-base);
-  font-weight: var(--font-weight-semibold);
-  line-height: var(--line-height-snug);
-  overflow-wrap: break-word;
-  transition: all var(--transition-normal);
-  text-decoration: none;
-  box-shadow: var(--shadow-sm);
-}
-
-.mobile-menu-cta-btn:hover {
-  background-color: var(--color-brand-secondary);
-  color: var(--color-text-primary);
-  border-color: var(--color-brand-secondary);
-  text-decoration: none;
 }
 
 .mobile-menu-footer {

@@ -55,10 +55,10 @@ export const Hero: React.FC = () => {
           <div className="hero-ctas" id="hero-buttons-container">
             <a
               href="#booking-form-section"
-              className="btn btn-fill btn-auto-sm shadow-lg"
+              className="btn btn-fill btn-auto-sm"
               id="hero-btn-propose"
             >
-              Book a Sit
+              Request a Sit
             </a>
             <a href="#about-section" className="btn btn-outline btn-auto-sm" id="hero-btn-learn">
               Learn more

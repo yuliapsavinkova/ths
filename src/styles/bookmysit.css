@@ -449,8 +449,12 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--shadow-xs);
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    opacity var(--transition-fast);
+  box-shadow: var(--shadow-sm);
   padding: 0;
 }
 
@@ -480,7 +484,7 @@
   opacity: 0.3;
   cursor: not-allowed;
   background-color: var(--color-bg-surface);
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   border-color: var(--color-border-soft);
   box-shadow: none;
 }
@@ -1034,46 +1038,6 @@
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
   cursor: pointer;
-}
-
-/* Submit CTA button */
-.bms-submit-cta {
-  width: 100%;
-  padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-brand-primary);
-  color: var(--color-text-primary-inverse);
-  border: none;
-  border-radius: var(--radius-full);
-  font-size: var(--bms-font-input);
-  font-weight: var(--font-weight-bold);
-  line-height: var(--line-height-snug);
-  text-align: center;
-  overflow-wrap: break-word;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--spacing-xs);
-  box-shadow: var(--shadow-sm);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.bms-submit-cta:hover:not(.bms-submit-cta-disabled) {
-  background-color: var(--color-brand-secondary);
-  color: var(--color-bg-dark);
-  box-shadow: var(--shadow-md);
-}
-
-.bms-submit-cta:active:not(.bms-submit-cta-disabled) {
-  opacity: 0.9;
-}
-
-.bms-submit-cta-disabled {
-  background-color: var(--color-border-bold);
-  color: var(--color-text-tertiary);
-  opacity: 0.45;
-  cursor: not-allowed;
-  box-shadow: none;
 }
 
 .bms-cta-arrow {

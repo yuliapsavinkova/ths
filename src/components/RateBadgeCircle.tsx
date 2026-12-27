@@ -59,7 +59,7 @@ export const RateBadgeCircle: React.FC<RateBadgeCircleProps> = ({
                 onClick={handleMonthClick}
                 className={`badge-rate-row badge-rate-btn ${activeTier === 'month' ? 'is-active' : ''}`}
                 aria-pressed={activeTier === 'month'}
-                title="Book 1 Month Stay"
+                title="Preview 1 Month Estimate"
               >
                 <span className="badge-price">$999</span>
                 <span className="badge-unit">/month</span>
@@ -69,7 +69,7 @@ export const RateBadgeCircle: React.FC<RateBadgeCircleProps> = ({
                 onClick={handleWeekClick}
                 className={`badge-rate-row badge-rate-btn ${activeTier === 'week' ? 'is-active' : ''}`}
                 aria-pressed={activeTier === 'week'}
-                title="Book 1 Week Stay"
+                title="Preview 1 Week Estimate"
               >
                 <span className="badge-price">$299</span>
                 <span className="badge-unit">/week</span>

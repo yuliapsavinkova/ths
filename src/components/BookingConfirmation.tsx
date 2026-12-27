@@ -38,10 +38,10 @@ export function BookingConfirmation({
 
   const confirmationSubtitle: React.ReactNode =
     emailConfigured === false ? (
-      `Thank you, ${clientFirstName}! Your booking request has been saved in local preview mode (email notifications are not configured in this environment).`
+      `Thank you, ${clientFirstName}! Your sit request has been saved in local preview mode (email notifications are not configured in this environment).`
     ) : clientConfirmationSent === false ? (
       <>
-        {`Thank you, ${clientFirstName}! Your booking request has been received, though a confirmation email could not be delivered to ${booking.email}. Please double-check your email or reach out at `}
+        {`Thank you, ${clientFirstName}! Your sit request has been received, though a confirmation email could not be delivered to ${booking.email}. Please double-check your email or reach out at `}
         <EmailTrigger
           className="bms-confirmation-email-link"
           ariaLabel="Email Yulia directly"
@@ -49,7 +49,7 @@ export function BookingConfirmation({
         {' if needed.'}
       </>
     ) : (
-      `Thank you, ${clientFirstName}! Your booking request has been received. A confirmation copy has been sent to your email.`
+      `Thank you, ${clientFirstName}! Your sit request has been received. A confirmation copy has been sent to your email.`
     );
 
   return (
@@ -58,11 +58,11 @@ export function BookingConfirmation({
       tabIndex={-1}
       className="bms-success-panel"
       role="region"
-      aria-label="Booking Request Confirmation"
+      aria-label="Sit Request Confirmation"
     >
       {/* Success Icon */}
       <div className="bms-success-circle">
-        <Check size={32} />
+        <Check size={28} aria-hidden="true" />
       </div>
 
       {/* Header & Warm Intro Pledge */}
@@ -257,8 +257,8 @@ export function BookingConfirmation({
       </div>
 
       {/* Calculate Another Stay CTA */}
-      <button type="button" onClick={onReset} className="bms-reset-btn">
-        <RotateCcw size={14} /> Calculate Another Stay
+      <button type="button" onClick={onReset} className="btn btn-fill">
+        <RotateCcw size={14} aria-hidden="true" /> Calculate Another Stay
       </button>
     </div>
   );

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ChevronDown, ShieldCheck, Info } from 'lucide-react';
 
-export type DisclosureType = 'booking' | 'newsletter' | 'trustedhousesitters' | 'custom';
+export type DisclosureType = 'booking' | 'newsletter' | 'custom';
 
 export interface PrivacyDisclosureProps {
   type?: DisclosureType;
@@ -21,7 +21,7 @@ export const PrivacyDisclosure: React.FC<PrivacyDisclosureProps> = ({
   className = '',
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const currentTheme = theme || (type === 'newsletter' || type === 'trustedhousesitters' ? 'dark' : 'light');
+  const currentTheme = theme || (type === 'newsletter' ? 'dark' : 'light');
 
   const defaultContent: Record<string, { label: string; full: React.ReactNode; icon: 'shield' | 'info' }> = {
     booking: {
@@ -33,15 +33,6 @@ export const PrivacyDisclosure: React.FC<PrivacyDisclosureProps> = ({
       label: 'Privacy Notice',
       full: 'Your email is only used to send my monthly availability and updates.',
       icon: 'shield',
-    },
-    trustedhousesitters: {
-      label: 'Learn More',
-      full: (
-        <span>
-          <strong>TrustedHousesitters</strong> is a global community of pet lovers exchanging in-home pet care for unique home-stays around the world.
-        </span>
-      ),
-      icon: 'info',
     },
   };
 

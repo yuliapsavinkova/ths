@@ -8,6 +8,7 @@
 
   --pram-gold-100: oklch(96% 0.02 85);        /* Warm Champagne Cream Surface */
   --pram-gold-500: oklch(74% 0.07 78);        /* Soft Warm Gold */
+  --pram-gold-600: oklch(45% 0.09 85);        /* Rich Antique Gold (Hover) */
   --pram-gold-700: oklch(36% 0.08 85);        /* Deep Antique Gold (WCAG AAA High Contrast) */
 
   --pram-green-600: oklch(48% 0.14 150);      /* Forest Green */
@@ -37,6 +38,7 @@
 
   /* --- Brand --- */
   --color-brand-primary: var(--pram-gold-700);
+  --color-brand-primary-hover: var(--pram-gold-600);
   --color-brand-secondary: var(--pram-gold-500);
   --color-brand-cream: var(--pram-gold-100);
 

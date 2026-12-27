@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertCircle, Info } from 'lucide-react';
+import { AlertCircle, Info, Send, Sparkles } from 'lucide-react';
 import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import { ESTIMATE_POLICY } from '../data/policies';
 import { formatHumanDate } from '../utils/calendarUtils';
@@ -195,12 +195,18 @@ export function BookingReceiptCard({
         <button
           type="submit"
           disabled={isSubmitting || !isFormValid}
-          className={`bms-submit-cta ${!isFormValid ? 'bms-submit-cta-disabled' : ''}`}
+          className="btn btn-fill btn-block"
         >
           {isSubmitting ? (
-            <span>Submitting Request...</span>
+            <>
+              <Sparkles size={16} aria-hidden="true" />
+              <span>Sending...</span>
+            </>
           ) : (
-            <span>Submit Your Booking</span>
+            <>
+              <Send size={16} aria-hidden="true" />
+              <span>Send Sit Request</span>
+            </>
           )}
         </button>
 

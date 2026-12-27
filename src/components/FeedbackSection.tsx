@@ -136,7 +136,7 @@ export const FeedbackSection: React.FC = () => {
               aria-live="polite"
             >
               <div className="feedback-success-icon" id="feedback-success-icon-el">
-                <Check size={28} />
+                <Check size={28} aria-hidden="true" />
               </div>
               <h3 className="feedback-success-title" id="feedback-success-heading">
                 Message Sent!
@@ -146,11 +146,11 @@ export const FeedbackSection: React.FC = () => {
               </p>
               <button
                 type="button"
-                className="feedback-reset-btn"
+                className="btn btn-fill"
                 id="feedback-reset-action-btn"
                 onClick={handleReset}
               >
-                <RotateCcw size={14} /> Send Another Message
+                <RotateCcw size={14} aria-hidden="true" /> Send Another Message
               </button>
             </div>
           ) : (
@@ -234,7 +234,7 @@ export const FeedbackSection: React.FC = () => {
               {/* Error banner if any */}
               {errorMessage && (
                 <div className="feedback-error-banner" id="feedback-error-alert" role="alert">
-                  <AlertCircle size={16} className="feedback-error-banner-icon" />
+                  <AlertCircle size={16} className="feedback-error-banner-icon" aria-hidden="true" />
                   <div className="feedback-error-banner-content">
                     <p className="feedback-error-banner-text">{errorMessage}</p>
                     <p className="feedback-error-banner-fallback">
@@ -255,7 +255,7 @@ export const FeedbackSection: React.FC = () => {
                 <button
                   type="submit"
                   id="feedback-submit-btn"
-                  className="feedback-submit-btn"
+                  className="btn btn-fill btn-auto-sm"
                   disabled={isSubmitting || !message.trim() || !trimmedEmail || isEmailInvalid}
                 >
                   {isSubmitting ? (

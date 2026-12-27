@@ -9,6 +9,8 @@ export const REVIEWS_LINK = {
   url: 'https://www.trustedhousesitters.com/house-and-pet-sitters/united-states/california/san-francisco/l/6526245/',
 };
 
+export const TRUSTED_HOUSESITTERS_REF_LINK = 'https://www.trustedhousesitters.com/refer/raf943607/';
+
 export const SPECIALIZED_CARE_OPTIONS = {
   highEnergy: {
     id: 'highEnergy',
