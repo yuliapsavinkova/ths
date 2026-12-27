@@ -171,11 +171,15 @@
 /* Icon inherits color via currentColor, so it only needs its own motion */
 .footer-links-list svg {
   flex-shrink: 0;
-  transition: transform var(--transition-fast);
+  opacity: 0.7;
+  transition:
+    transform var(--transition-fast),
+    opacity var(--transition-fast);
 }
 
 .footer-links-list a:hover svg,
 .footer-links-list .footer-link-trigger:hover svg {
+  opacity: 1;
   transform: translate(1px, -1px);
 }
 
@@ -201,8 +205,31 @@
 
 /* Covers the legal links and SITE_LINK if it renders an anchor */
 .footer-bottom a {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  text-decoration: none;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.footer-bottom a:hover,
+.footer-bottom a:focus-visible {
+  border-bottom-color: var(--color-brand-secondary);
+}
+
+.footer-bottom a svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.footer-bottom a:hover svg,
+.footer-bottom a:focus-visible svg {
+  opacity: 1;
 }
 
 .copyright-symbol {

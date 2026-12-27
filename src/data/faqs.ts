@@ -1,5 +1,6 @@
 import { FaqItem } from '../types';
 import { REFERRAL_PERK } from './policies';
+import { REVIEWS_LINK } from './site';
 
 export const FAQS: FaqItem[] = [
   {
@@ -31,7 +32,7 @@ export const FAQS: FaqItem[] = [
     question: 'Trying to decide between exchange and professional house sitting?',
     answer:
       'Exchange platforms (like TrustedHousesitters) can be a wonderful budget-friendly option for easygoing pets and homeowners with flexible needs. If your pets have medical needs, separation anxiety, strict routines, or you simply want guaranteed accountability and dedicated remote-work presence, a professional live-in sitter ensures customized, round-the-clock peace of mind.',
-    linkText: 'Read my guide: Exchange vs. Professional House Sitting →',
+    linkText: 'Read my guide: Exchange vs. Professional House Sitting',
     linkUrl:
       'https://sitterjourney.com/trusted-housesitters-exchange-vs-professional-house-sitting',
   },
@@ -44,9 +45,8 @@ export const FAQS: FaqItem[] = [
     id: 'faq5',
     question: 'Do you have references or background checks?',
     answer: 'Yes. References and background verification are available upon request.',
-    linkText: 'Or read verified reviews on TrustedHousesitters →',
-    linkUrl:
-      'https://www.trustedhousesitters.com/house-and-pet-sitters/united-states/california/san-francisco/l/6526245/',
+    linkText: 'Or read verified reviews on TrustedHousesitters',
+    linkUrl: REVIEWS_LINK.url,
   },
   {
     id: 'faq6',

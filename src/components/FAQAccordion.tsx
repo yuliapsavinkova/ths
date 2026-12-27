@@ -14,6 +14,7 @@ import {
   Gift,
   Heart,
   HelpCircle,
+  ExternalLink,
 } from 'lucide-react';
 
 const getFAQIcon = (id: string) => {
@@ -132,6 +133,7 @@ export default function FAQAccordion() {
                           aria-label={`${faq.linkText} (opens in a new tab)`}
                         >
                           {faq.linkText}
+                          <ExternalLink size={11} strokeWidth={1.5} aria-hidden="true" />
                         </a>
                       </div>
                     )}

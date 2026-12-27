@@ -1037,6 +1037,8 @@
   color: var(--color-status-error);
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
   cursor: pointer;
 }
 
@@ -1109,6 +1111,8 @@
   color: var(--color-brand-primary);
   font-weight: var(--font-weight-semibold);
   text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
   cursor: pointer;
 }
 

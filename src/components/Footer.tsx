@@ -17,11 +17,11 @@ interface FooterLink {
 }
 
 const NAV_LINKS: FooterLink[] = [
-  { href: '/#about-section', label: 'About' },
-  { href: '/#services-section', label: 'Services' },
-  { href: '/#testimonials-section', label: 'Reviews' },
-  { href: '/#faq-section', label: 'FAQs' },
-  { href: '/#booking-form-section', label: 'Get Estimate' },
+  { href: '#about-section', label: 'About' },
+  { href: '#services-section', label: 'Services' },
+  { href: '#testimonials-section', label: 'Reviews' },
+  { href: '#faq-section', label: 'FAQs' },
+  { href: '#booking-form-section', label: 'Get Estimate' },
 ];
 
 const EXTERNAL_LINKS: FooterLink[] = [
@@ -47,7 +47,7 @@ const NewTabLink: React.FC<NewTabLinkProps> = ({
 }) => (
   <a href={href} target="_blank" rel={`noopener noreferrer${sponsored ? ' sponsored' : ''}`}>
     {children}
-    {showIcon && <ExternalLink size={12} aria-hidden="true" />}
+    {showIcon && <ExternalLink size={11} strokeWidth={1.5} aria-hidden="true" />}
     <span className="footer-sr-only"> (opens in a new tab)</span>
   </a>
 );
@@ -74,7 +74,7 @@ const ContactTrigger: React.FC<FooterTriggerProps> = ({ ariaLabel, children }) =
   };
 
   return (
-    <a href="/#feedback-section" aria-label={ariaLabel} onClick={handleClick}>
+    <a href="#feedback-section" aria-label={ariaLabel} onClick={handleClick}>
       {children}
     </a>
   );
@@ -159,7 +159,9 @@ export const Footer: React.FC = () => (
         <ul className="footer-legal">
           {LEGAL_LINKS.map(({ href, label }) => (
             <li key={href}>
-              <NewTabLink href={href}>{label}</NewTabLink>
+              <NewTabLink href={href} showIcon>
+                {label}
+              </NewTabLink>
             </li>
           ))}
         </ul>

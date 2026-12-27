@@ -567,7 +567,8 @@ header:not(.scrolled) .mobile-menu-content {
   font-weight: var(--font-weight-medium);
   color: var(--color-brand-primary);
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
   text-decoration-color: color-mix(in srgb, var(--color-brand-primary) 45%, transparent);
   cursor: pointer;
 }
