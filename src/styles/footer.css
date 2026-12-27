@@ -136,16 +136,6 @@
   font-weight: var(--font-weight-normal);
 }
 
-.footer-links-list a,
-.footer-links-list .footer-link-trigger {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  color: var(--color-text-secondary-inverse);
-  text-decoration: none;
-  opacity: 0.88;
-}
-
 .footer-links-list .footer-link-trigger {
   padding: 0;
   border: 0;
@@ -154,33 +144,44 @@
   cursor: pointer;
 }
 
+.footer-links-list a,
+.footer-links-list .footer-link-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+  color: var(--color-text-secondary-inverse);
+  text-decoration: none;
+  opacity: 0.88;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast),
+    opacity var(--transition-fast);
+}
+
 /* Declared after the rule above, so hover and focus still highlight */
 .footer-links-list a:hover,
 .footer-links-list a:focus-visible,
 .footer-links-list .footer-link-trigger:hover,
 .footer-links-list .footer-link-trigger:focus-visible {
   color: var(--color-brand-secondary);
+  border-bottom-color: var(--color-brand-secondary);
   opacity: 1;
 }
 
-.footer-links-list a:hover,
-.footer-links-list .footer-link-trigger:hover {
-  transform: translateY(-1px);
-}
-
-/* Icon inherits color via currentColor, so it only needs its own motion */
+/* Icon inherits color via currentColor */
 .footer-links-list svg {
   flex-shrink: 0;
   opacity: 0.7;
-  transition:
-    transform var(--transition-fast),
-    opacity var(--transition-fast);
+  transition: opacity var(--transition-fast);
 }
 
 .footer-links-list a:hover svg,
-.footer-links-list .footer-link-trigger:hover svg {
+.footer-links-list a:focus-visible svg,
+.footer-links-list .footer-link-trigger:hover svg,
+.footer-links-list .footer-link-trigger:focus-visible svg {
   opacity: 1;
-  transform: translate(1px, -1px);
 }
 
 /* ========================================
@@ -291,17 +292,17 @@
   }
 }
 
+@media (--large) {
+  .footer-brand-text {
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-normal);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .footer a,
   .footer .footer-link-trigger,
   .footer svg {
     transition: none;
-  }
-
-  .footer a:hover,
-  .footer .footer-link-trigger:hover,
-  .footer a:hover svg,
-  .footer .footer-link-trigger:hover svg {
-    transform: none;
   }
 }
