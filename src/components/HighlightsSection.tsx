@@ -48,18 +48,18 @@ interface HighlightsLayoutMetrics {
 
 const getHighlightsLayoutMetrics = (): HighlightsLayoutMetrics => {
   if (typeof window === 'undefined') {
-    return { isMobile: false, isTablet: false, orbitRadius: 185 };
+    return { isMobile: false, isTablet: false, orbitRadius: 230 };
   }
   const width = window.innerWidth;
   const isMobile = width < 600;
-  const isTablet = width >= 600 && width < 900;
+  const isTablet = width >= 600 && width < 1024;
 
-  let orbitRadius = 185;
+  let orbitRadius = 230;
   if (isMobile) {
     const availableWidth = Math.min(width - 20, 390);
     orbitRadius = Math.max(110, Math.round(availableWidth / 2 - 30));
   } else if (isTablet) {
-    orbitRadius = 145;
+    orbitRadius = 180;
   }
 
   return { isMobile, isTablet, orbitRadius };
@@ -118,7 +118,7 @@ export const HighlightsSection: React.FC = () => {
     };
   }, []);
 
-  const iconSize = isMobile ? 20 : isTablet ? 22 : 24;
+  const iconSize = isMobile ? 20 : isTablet ? 22 : 26;
 
   const highlights = [
     {

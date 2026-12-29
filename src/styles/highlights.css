@@ -136,8 +136,8 @@
 
 @media (--small) {
   .highlights-wheel-wrapper {
-    width: 380px;
-    height: 380px;
+    width: calc(2 * var(--orbit-radius, 180px) + var(--control-size-xl));
+    height: calc(2 * var(--orbit-radius, 180px) + var(--control-size-xl));
     max-width: none;
     max-height: none;
   }
@@ -145,8 +145,8 @@
 
 @media (--large) {
   .highlights-wheel-wrapper {
-    width: 470px;
-    height: 470px;
+    width: calc(2 * var(--orbit-radius, 230px) + 60px);
+    height: calc(2 * var(--orbit-radius, 230px) + 60px);
   }
 }
 
@@ -198,15 +198,15 @@
 
 @media (--small) {
   .highlights-orbit-node {
-    width: var(--control-size-lg);
-    height: var(--control-size-lg);
+    width: var(--control-size-xl);
+    height: var(--control-size-xl);
   }
 }
 
 @media (--large) {
   .highlights-orbit-node {
-    width: var(--control-size-xl);
-    height: var(--control-size-xl);
+    width: 60px;
+    height: 60px;
   }
 }
 
@@ -278,16 +278,16 @@
 
 @media (--small) {
   .highlights-center-card {
-    width: 222px;
-    height: 222px;
+    width: 204px;
+    height: 204px;
     padding: var(--spacing-sm);
   }
 }
 
 @media (--large) {
   .highlights-center-card {
-    width: 274px;
-    height: 274px;
+    width: 260px;
+    height: 260px;
     padding: var(--spacing-md);
   }
 }

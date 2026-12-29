@@ -71,15 +71,17 @@ export const MapSection: React.FC = () => {
             id="no-cost-sit-info"
             aria-labelledby="map-promo-heading"
           >
-            <span className="map-promo-kicker">Special Offer</span>
+            <span className="map-promo-kicker">Current Promo</span>
             <h3 className="map-promo-title" id="map-promo-heading">
               No Fee — Just Cover Travel Expenses
             </h3>
             <p className="map-promo-text">
-              For select dates and locations that align with my travel plans, I offer{' '}
-              <strong className="map-promo-highlight">free house and pet sitting</strong> &mdash;
-              you only cover <strong className="map-promo-highlight">travel expenses</strong>{' '}
-              (tickets or mileage).
+              I&rsquo;m currently offering{' '}
+              <strong className="map-promo-highlight">free house and pet sitting</strong> for{' '}
+              <strong className="map-promo-highlight">Florida beach destinations</strong> and other
+              special opportunities that align with my travel plans &mdash; you only cover{' '}
+              <strong className="map-promo-highlight">travel expenses</strong> (tickets or
+              mileage).
             </p>
 
             <ul className="map-promo-highlights" aria-label="Best fit criteria">
@@ -103,7 +105,9 @@ export const MapSection: React.FC = () => {
                     <MapPin size={13} aria-hidden="true" />
                     Destinations
                   </span>
-                  <span className="map-promo-item-value">Places I&rsquo;d love to visit</span>
+                  <span className="map-promo-item-value">
+                    Florida beach destinations
+                  </span>
                 </div>
               </li>
               <li className="map-promo-highlight-item">
@@ -137,9 +141,9 @@ export const MapSection: React.FC = () => {
                 <EmailTrigger
                   subject="Special Offer Inquiry"
                   className="map-promo-email"
-                  ariaLabel="Email Yulia about the special offer"
+                  ariaLabel="Email Yulia to see if your sit qualifies for the special offer"
                 />{' '}
-                with your dates, location, and a bit about your home and pets.
+                with your dates, location, and a bit about your home and pets to see if you qualify.
               </p>
             </div>
           </aside>
