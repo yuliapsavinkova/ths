@@ -68,20 +68,20 @@ export const MapSection: React.FC = () => {
         <div className="map-promo-stage">
           <aside
             className="map-promo"
-            id="no-cost-sit-info"
+            id="flexible-arrangements-info"
             aria-labelledby="map-promo-heading"
           >
-            <span className="map-promo-kicker">Current Promo</span>
+            <span className="map-promo-kicker">Select Opportunities</span>
             <h3 className="map-promo-title" id="map-promo-heading">
-              No Fee — Just Cover Travel Expenses
+              Flexible Arrangements for Select Homes
             </h3>
             <p className="map-promo-text">
-              I&rsquo;m currently offering{' '}
-              <strong className="map-promo-highlight">free house and pet sitting</strong> for{' '}
+              For select destinations and relaxed routines that align with my travel schedule
+              &mdash; including{' '}
               <strong className="map-promo-highlight">Florida beach destinations</strong> and other
-              special opportunities that align with my travel plans &mdash; you only cover{' '}
-              <strong className="map-promo-highlight">travel expenses</strong> (tickets or
-              mileage).
+              special opportunities &mdash; I occasionally agree to{' '}
+              <strong className="map-promo-highlight">tailored arrangements</strong> reflecting the
+              full picture of each stay, including location, home setup, and travel needs.
             </p>
 
             <ul className="map-promo-highlights" aria-label="Best fit criteria">
@@ -139,11 +139,12 @@ export const MapSection: React.FC = () => {
               <p className="map-promo-inquiry">
                 Email{' '}
                 <EmailTrigger
-                  subject="Special Offer Inquiry"
+                  subject="Flexible Arrangement Inquiry"
                   className="map-promo-email"
-                  ariaLabel="Email Yulia to see if your sit qualifies for the special offer"
+                  ariaLabel="Email Yulia to inquire about a flexible arrangement"
                 />{' '}
-                with your dates, location, and a bit about your home and pets to see if you qualify.
+                with your dates, location, and a bit about your home and pets to see if your sit
+                may be a fit.
               </p>
             </div>
           </aside>

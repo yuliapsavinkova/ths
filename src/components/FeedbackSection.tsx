@@ -22,7 +22,7 @@ export const FeedbackSection: React.FC = () => {
   useEffect(() => {
     const handleContactFocus = (event: Event) => {
       const detail = (event as CustomEvent<{ preset?: string }>).detail;
-      if (detail?.preset === 'no-cost-sit') {
+      if (detail?.preset === 'flexible-arrangement') {
         setIsSuccess(false);
       }
 

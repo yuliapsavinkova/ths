@@ -4,9 +4,9 @@ import { ChevronRight } from 'lucide-react';
 export interface AnnouncementBannerProps {
   /** Toggle rendering on/off without removing the component. Defaults to true. */
   enabled?: boolean;
-  /** Short lead-in label shown before the message (e.g., "Special offer:"). */
+  /** Short lead-in label shown before the message (e.g., "Announcement:"). */
   label?: string;
-  /** Emphasized phrase highlighted inside the message (e.g., "No fee"). */
+  /** Optional emphasized phrase highlighted inside the message. */
   highlight?: string;
   /** Main announcement text. */
   message?: string;
@@ -21,12 +21,12 @@ export interface AnnouncementBannerProps {
 }
 
 export const DEFAULT_SPECIAL_OFFER: Omit<AnnouncementBannerProps, 'enabled' | 'onLinkClick'> = {
-  label: 'Special offer:',
-  highlight: 'No fee',
-  message: 'on select dates & locations — just cover travel.',
-  linkText: 'Learn more',
-  href: '#no-cost-sit-info',
-  ariaLabel: 'Special offer notice',
+  label: 'Announcement:',
+  highlight: '',
+  message: 'Now accepting inquiries for upcoming extended stays.',
+  linkText: 'Request a sit',
+  href: '#booking-form-section',
+  ariaLabel: 'Site announcement',
 };
 
 const ROOT_ACTIVE_CLASS = 'has-announcement';

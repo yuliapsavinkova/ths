@@ -13,7 +13,7 @@ export const FAQS: FaqItem[] = [
     id: 'faq1',
     question: 'Where do you sit?',
     answer:
-      'For long sit arrangements, I sit across the USA and nationwide. I also welcome ongoing house and pet sitting arrangements for homeowners with multiple residences or regular travel plans. For select dates and locations that align with my travel plans, I offer free house and pet sitting — I only ask that you cover travel expenses (tickets or mileage to your destination).',
+      'For long sit arrangements, I sit across the USA and nationwide. I also welcome ongoing house and pet sitting arrangements for homeowners with multiple residences or regular travel plans. For select destinations and relaxed routines that align with my travel schedule, tailored arrangements can be discussed individually.',
   },
   {
     id: 'faq2',
