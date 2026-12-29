@@ -33,13 +33,17 @@
 
 @media (--medium) {
   .hero {
-    padding: calc(var(--header-offset-tablet) + var(--spacing-md)) 0 var(--spacing-lg) 0;
+    padding: calc(var(--header-offset-tablet) + var(--announcement-height) + var(--spacing-md)) 0
+      var(--spacing-lg) 0;
   }
 }
 
 @media (--large) {
   .hero {
-    padding: calc(var(--header-offset-desktop) + var(--spacing-lg-subtle)) 0 var(--spacing-md) 0;
+    padding: calc(
+        var(--header-offset-desktop) + var(--announcement-height) + var(--spacing-lg-subtle)
+      )
+      0 var(--spacing-md) 0;
   }
 }
 

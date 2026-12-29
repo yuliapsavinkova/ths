@@ -1,6 +1,5 @@
 import React from 'react';
 import { AlertCircle, Info, Send, Sparkles } from 'lucide-react';
-import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import { ESTIMATE_POLICY } from '../data/policies';
 import { formatHumanDate } from '../utils/calendarUtils';
 import { formatPetTypeLabel } from '../utils/formatUtils';
@@ -107,27 +106,6 @@ export function BookingReceiptCard({
               />
             </span>
             <span className="bms-item-price">+${pricing.petSurcharge}</span>
-          </div>
-        )}
-
-        {pricing.seniorSurcharge > 0 && (
-          <div className="bms-line-item">
-            <span className="bms-item-name">{SPECIALIZED_CARE_OPTIONS.highEnergy.label}</span>
-            <span className="bms-item-price">+${pricing.seniorSurcharge}</span>
-          </div>
-        )}
-
-        {pricing.medsSurcharge > 0 && (
-          <div className="bms-line-item">
-            <span className="bms-item-name">{SPECIALIZED_CARE_OPTIONS.medications.label}</span>
-            <span className="bms-item-price">+${pricing.medsSurcharge}</span>
-          </div>
-        )}
-
-        {pricing.gardenSurcharge > 0 && (
-          <div className="bms-line-item">
-            <span className="bms-item-name">{SPECIALIZED_CARE_OPTIONS.garden.label}</span>
-            <span className="bms-item-price">+${pricing.gardenSurcharge}</span>
           </div>
         )}
 

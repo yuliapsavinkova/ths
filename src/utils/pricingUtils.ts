@@ -2,9 +2,6 @@ export interface PricingBreakdown {
   baseRate: number;
   petSurcharge: number;
   petSurchargePerNight: number;
-  seniorSurcharge: number;
-  medsSurcharge: number;
-  gardenSurcharge: number;
   durationDiscount: number;
   homeOnlyDiscount: number;
   repeatClientDiscount: number;
@@ -17,9 +14,6 @@ export interface PricingCalculationParams {
   dogCount: number;
   catCount: number;
   otherCount: number;
-  hasSeniorPets?: boolean;
-  hasMedications?: boolean;
-  largeGarden?: boolean;
   isRepeatClient?: boolean;
 }
 
@@ -75,9 +69,6 @@ export function calculateBookingPricing({
   dogCount = 0,
   catCount = 0,
   otherCount = 0,
-  hasSeniorPets = false,
-  hasMedications = false,
-  largeGarden = false,
   isRepeatClient = false,
 }: PricingCalculationParams): PricingBreakdown {
   const safeDuration = Math.max(1, duration);
@@ -105,14 +96,9 @@ export function calculateBookingPricing({
   const petSurcharge = Math.round(petDailyRate * safeDuration);
   const totalPets = Math.max(0, dogCount + catCount + otherCount);
 
-  // 3. Add-on surcharges
-  const seniorSurcharge = hasSeniorPets ? Math.round(2.5 * safeDuration) : 0;
-  const medsSurcharge = hasMedications ? Math.round(2.5 * safeDuration) : 0;
-  const gardenSurcharge = largeGarden ? Math.round(2.5 * safeDuration) : 0;
+  const subtotalItems = baseRate + petSurcharge;
 
-  const subtotalItems = baseRate + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge;
-
-  // 4. Client discounts (e.g. repeat clients)
+  // 3. Client discounts (e.g. repeat clients)
   const durationDiscount = 0;
   const homeOnlyDiscount = 0;
   const repeatClientDiscount = isRepeatClient ? Math.round(subtotalItems * 0.1) : 0;
@@ -123,9 +109,6 @@ export function calculateBookingPricing({
     baseRate,
     petSurcharge,
     petSurchargePerNight: petDailyRate,
-    seniorSurcharge,
-    medsSurcharge,
-    gardenSurcharge,
     durationDiscount,
     homeOnlyDiscount,
     repeatClientDiscount,

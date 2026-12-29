@@ -225,9 +225,6 @@ export async function processBookingSubmission({
             ? 'other'
             : 'none';
 
-  const hasSeniorPets = Boolean(booking.hasSeniorPets);
-  const hasMedications = Boolean(booking.hasMedications);
-  const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
 
   const bookingId = randomBytes(4).toString('hex');
@@ -245,9 +242,6 @@ export async function processBookingSubmission({
     otherCount,
     petCount: totalPets,
     petType: derivedPetType,
-    hasSeniorPets,
-    hasMedications,
-    largeGarden,
     isRepeatClient,
     notes: typeof booking.notes === 'string' ? booking.notes.slice(0, 3000).trim() : '',
     pricing: calculateBookingPricing({
@@ -255,9 +249,6 @@ export async function processBookingSubmission({
       dogCount,
       catCount,
       otherCount,
-      hasSeniorPets,
-      hasMedications,
-      largeGarden,
       isRepeatClient,
     }),
   };

@@ -41,9 +41,6 @@ function calculateBookingPricing({
   dogCount = 0,
   catCount = 0,
   otherCount = 0,
-  hasSeniorPets = false,
-  hasMedications = false,
-  largeGarden = false,
   isRepeatClient = false
 }) {
   const safeDuration = Math.max(1, duration);
@@ -61,10 +58,7 @@ function calculateBookingPricing({
   const petDailyRate = chargeableDogs * 10 + chargeableCats * 5 + chargeableOthers * 5;
   const petSurcharge = Math.round(petDailyRate * safeDuration);
   const totalPets = Math.max(0, dogCount + catCount + otherCount);
-  const seniorSurcharge = hasSeniorPets ? Math.round(2.5 * safeDuration) : 0;
-  const medsSurcharge = hasMedications ? Math.round(2.5 * safeDuration) : 0;
-  const gardenSurcharge = largeGarden ? Math.round(2.5 * safeDuration) : 0;
-  const subtotalItems = baseRate + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge;
+  const subtotalItems = baseRate + petSurcharge;
   const durationDiscount = 0;
   const homeOnlyDiscount = 0;
   const repeatClientDiscount = isRepeatClient ? Math.round(subtotalItems * 0.1) : 0;
@@ -74,9 +68,6 @@ function calculateBookingPricing({
     baseRate,
     petSurcharge,
     petSurchargePerNight: petDailyRate,
-    seniorSurcharge,
-    medsSurcharge,
-    gardenSurcharge,
     durationDiscount,
     homeOnlyDiscount,
     repeatClientDiscount,
@@ -398,25 +389,17 @@ function formatPricingBreakdownHtml(p, booking, extraStyle = "margin-bottom: 16p
   }
   const baseRate = toFiniteNumber(p.baseRate);
   const petSurcharge = toFiniteNumber(p.petSurcharge) ?? 0;
-  const seniorSurcharge = toFiniteNumber(p.seniorSurcharge) ?? 0;
-  const medsSurcharge = toFiniteNumber(p.medsSurcharge) ?? 0;
-  const gardenSurcharge = toFiniteNumber(p.gardenSurcharge) ?? 0;
   const durationDiscount = toFiniteNumber(p.durationDiscount) ?? 0;
   const rawRepeatDiscount = toFiniteNumber(p.repeatClientDiscount) ?? 0;
   const perDay = toFiniteNumber(p.perDay);
   const isRepeat = Boolean(booking?.isRepeatClient || rawRepeatDiscount > 0);
-  const repeatDiscount = rawRepeatDiscount > 0 ? rawRepeatDiscount : isRepeat && baseRate ? Math.round(
-    ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) * 0.1
-  ) : 0;
+  const repeatDiscount = rawRepeatDiscount > 0 ? rawRepeatDiscount : isRepeat && baseRate ? Math.round(((baseRate || 0) + petSurcharge) * 0.1) : 0;
   return wrapEmailCard(`
     ${renderEmailCardTitle("Pricing Estimate")}
     ${renderEmailTable(
     `
       ${baseRate !== void 0 ? renderPricingRow("Base Rate:", `$${baseRate}`) : ""}
       ${petSurcharge > 0 ? renderPricingRow("Pet Surcharge:", `+$${petSurcharge}`) : ""}
-      ${seniorSurcharge > 0 ? renderPricingRow("Active / Senior:", `+$${seniorSurcharge}`) : ""}
-      ${medsSurcharge > 0 ? renderPricingRow("Medical Care:", `+$${medsSurcharge}`) : ""}
-      ${gardenSurcharge > 0 ? renderPricingRow("Garden Care:", `+$${gardenSurcharge}`) : ""}
       ${durationDiscount > 0 ? renderPricingRow("Long-Stay Savings:", `-$${durationDiscount}`, {
       color: EMAIL_COLORS.success,
       labelColor: EMAIL_COLORS.success
@@ -754,9 +737,6 @@ async function processBookingSubmission({
     return errorResponse(400, "Please select up to 4 pets total.");
   }
   const derivedPetType = dogCount > 0 && catCount > 0 || dogCount > 0 && otherCount > 0 || catCount > 0 && otherCount > 0 ? "mixed" : dogCount > 0 ? "dog" : catCount > 0 ? "cat" : otherCount > 0 ? "other" : "none";
-  const hasSeniorPets = Boolean(booking.hasSeniorPets);
-  const hasMedications = Boolean(booking.hasMedications);
-  const largeGarden = Boolean(booking.largeGarden);
   const isRepeatClient = Boolean(booking.isRepeatClient);
   const bookingId = randomBytes(4).toString("hex");
   const sanitizedBooking = {
@@ -773,9 +753,6 @@ async function processBookingSubmission({
     otherCount,
     petCount: totalPets,
     petType: derivedPetType,
-    hasSeniorPets,
-    hasMedications,
-    largeGarden,
     isRepeatClient,
     notes: typeof booking.notes === "string" ? booking.notes.slice(0, 3e3).trim() : "",
     pricing: calculateBookingPricing({
@@ -783,9 +760,6 @@ async function processBookingSubmission({
       dogCount,
       catCount,
       otherCount,
-      hasSeniorPets,
-      hasMedications,
-      largeGarden,
       isRepeatClient
     })
   };

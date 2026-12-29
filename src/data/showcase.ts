@@ -103,7 +103,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's11',
     imageUrl: '/images/pepper.webp',
-    title: 'Pepper’s Outdoor Adventures',
+    title: 'Exploring Austin with Pepper',
     category: 'cats',
     description:
       'Pepper is an independent, free-spirited cat who loves roaming outdoors in Austin. Confident and adventurous, she fearlessly patrols her neighborhood territory, yet loves nothing more than curling up for cozy cuddles as soon as she comes home.',

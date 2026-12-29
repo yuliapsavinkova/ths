@@ -1,12 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ChevronRight, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { BrandLogo } from './BrandLogo';
 import { PawTrail } from './PawWatermark';
 import { PawIcon } from './Icons';
 import { EmailTrigger } from './EmailTrigger';
+import { AnnouncementBanner } from './AnnouncementBanner';
 
 interface HeaderProps {
   scrolled: boolean;
+  /** Render the top special-offer announcement banner. Defaults to false (disabled). */
+  showSpecialOffer?: boolean;
 }
 
 const NAV_LINKS = [
@@ -16,7 +19,7 @@ const NAV_LINKS = [
   { href: '#faq-section', label: 'FAQs' },
 ] as const;
 
-export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
+export const Header: React.FC<HeaderProps> = ({ scrolled, showSpecialOffer = false }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const headerRef = useRef<HTMLElement>(null);
   const toggleBtnRef = useRef<HTMLButtonElement>(null);
@@ -68,23 +71,6 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
     };
   }, [mobileMenuOpen]);
 
-  const handleAnnouncementClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    setMobileMenuOpen(false);
-    const target = document.getElementById('no-cost-sit-info');
-    if (!target) return;
-
-    e.preventDefault();
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    target.scrollIntoView({
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
-      block: 'center',
-    });
-
-    if (window.location.hash !== '#no-cost-sit-info') {
-      window.history.pushState(null, '', '#no-cost-sit-info');
-    }
-  };
-
   const tabIndex = mobileMenuOpen ? 0 : -1;
 
   const headerClasses = [scrolled ? 'scrolled' : '', mobileMenuOpen ? 'menu-open' : '']
@@ -99,21 +85,10 @@ export const Header: React.FC<HeaderProps> = ({ scrolled }) => {
         onClick={() => closeMobileMenu()}
       />
       <header ref={headerRef} className={headerClasses} role="banner">
-      <div className="header-announcement" role="region" aria-label="Special offer notice">
-        <p className="header-announcement-text">
-          <span className="header-announcement-label">Special offer:</span>{' '}
-          <span className="header-announcement-highlight">No fee</span> on select dates &amp;
-          locations — just cover travel.{' '}
-          <a
-            href="#no-cost-sit-info"
-            className="header-announcement-link"
-            onClick={handleAnnouncementClick}
-          >
-            <span className="header-announcement-link-text">Learn more</span>
-            <ChevronRight size={13} className="header-announcement-arrow" aria-hidden="true" />
-          </a>
-        </p>
-      </div>
+      <AnnouncementBanner
+        enabled={showSpecialOffer}
+        onLinkClick={() => setMobileMenuOpen(false)}
+      />
 
       <div className="wrap-wide header-container" id="header-container-el">
         <BrandLogo variant="header" onClick={() => closeMobileMenu()} id="header-logo-link" />

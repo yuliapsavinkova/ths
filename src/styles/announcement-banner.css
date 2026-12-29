@@ -1,0 +1,98 @@
+/* ANNOUNCEMENT / SPECIAL OFFER BANNER STYLES */
+
+:root:has(.header-announcement),
+:root.has-announcement {
+  --announcement-height: var(--announcement-strip-height);
+}
+
+.header-announcement {
+  background-color: color-mix(in srgb, var(--pram-gold-500) 14%, var(--color-bg-dark));
+  border-bottom: 1px solid var(--color-border-inverse-soft);
+  padding: var(--spacing-sm-subtle) var(--spacing-md);
+  margin-bottom: var(--spacing-md-subtle);
+  text-align: center;
+}
+
+.header-announcement-text {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-xs);
+  line-height: 1.4;
+  color: var(--color-text-primary-inverse);
+}
+
+.header-announcement-label,
+.header-announcement-highlight,
+.header-announcement-link {
+  font-weight: var(--font-weight-semibold);
+}
+
+.header-announcement-label {
+  color: var(--color-brand-secondary);
+}
+
+.header-announcement-highlight {
+  color: var(--color-status-success-vibrant);
+}
+
+.header-announcement-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  color: var(--color-brand-secondary);
+  text-decoration: none;
+  white-space: normal;
+  max-width: 100%;
+  text-align: center;
+  vertical-align: baseline;
+  transition:
+    color var(--transition-fast),
+    filter var(--transition-fast);
+}
+
+.header-announcement-link-text {
+  text-decoration: underline;
+  text-underline-offset: var(--spacing-xxs);
+  text-decoration-color: color-mix(in srgb, var(--pram-gold-500) 65%, transparent);
+  transition: text-decoration-color var(--transition-fast);
+}
+
+.header-announcement-arrow {
+  flex-shrink: 0;
+  transition: transform var(--transition-fast);
+}
+
+.header-announcement-link:hover {
+  color: var(--color-brand-secondary);
+  filter: brightness(1.18);
+}
+
+.header-announcement-link:hover .header-announcement-link-text {
+  text-decoration-color: var(--color-brand-secondary);
+}
+
+.header-announcement-link:hover .header-announcement-arrow {
+  transform: translateX(var(--spacing-xxs));
+}
+
+header.scrolled .header-announcement {
+  display: none;
+}
+
+@media (--large) {
+  .header-announcement {
+    margin-bottom: var(--spacing-md);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .header-announcement-link,
+  .header-announcement-link-text,
+  .header-announcement-arrow {
+    transition: none;
+  }
+
+  .header-announcement-link:hover .header-announcement-arrow {
+    transform: none;
+  }
+}

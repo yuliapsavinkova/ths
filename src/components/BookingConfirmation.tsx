@@ -2,7 +2,6 @@ import React from 'react';
 import { BookingRequest } from '../types';
 import { formatHumanDate } from '../utils/calendarUtils';
 import { formatBookingDuration, formatPetTypeLabel } from '../utils/formatUtils';
-import { SPECIALIZED_CARE_OPTIONS } from '../data/site';
 import { ESTIMATE_POLICY } from '../data/policies';
 import { Check, RotateCcw, Sparkles, Info } from 'lucide-react';
 import ReferralPerkCard from './ReferralPerkCard';
@@ -27,11 +26,6 @@ export function BookingConfirmation({
   const petTypeLabel = formatPetTypeLabel(booking);
   const durationStr = formatBookingDuration(booking);
   const p = booking.pricing;
-
-  const specialCareItems: string[] = [];
-  if (booking.hasSeniorPets) specialCareItems.push(SPECIALIZED_CARE_OPTIONS.highEnergy.label);
-  if (booking.hasMedications) specialCareItems.push(SPECIALIZED_CARE_OPTIONS.medications.label);
-  if (booking.largeGarden) specialCareItems.push(SPECIALIZED_CARE_OPTIONS.garden.label);
 
   const startHuman = booking.startDate ? formatHumanDate(booking.startDate) : '';
   const endHuman = booking.endDate ? formatHumanDate(booking.endDate) : '';
@@ -100,22 +94,6 @@ export function BookingConfirmation({
               <span className="bms-confirmation-label">Pets:</span>
               <span className="bms-confirmation-value">{petTypeLabel}</span>
             </div>
-            {/* Special Care row commented out for now as feature is hidden in UI
-            <div className="bms-confirmation-row">
-              <span className="bms-confirmation-label">Special Care:</span>
-              <span className="bms-confirmation-value">
-                {specialCareItems.length > 0 ? (
-                  <span className="bms-confirmation-badge-list">
-                    {specialCareItems.map((item, idx) => (
-                      <span key={idx} className="bms-confirmation-badge-item">• {item}</span>
-                    ))}
-                  </span>
-                ) : (
-                  <span className="bms-confirmation-subval">Standard Care (No special requirements)</span>
-                )}
-              </span>
-            </div>
-            */}
           </div>
         </div>
 
@@ -181,33 +159,6 @@ export function BookingConfirmation({
                 <div className="bms-confirmation-row">
                   <span className="bms-confirmation-label">Pet Surcharge:</span>
                   <span className="bms-confirmation-value">+${p.petSurcharge}</span>
-                </div>
-              )}
-
-              {p.seniorSurcharge !== undefined && p.seniorSurcharge > 0 && (
-                <div className="bms-confirmation-row">
-                  <span className="bms-confirmation-label">
-                    {SPECIALIZED_CARE_OPTIONS.highEnergy.label}:
-                  </span>
-                  <span className="bms-confirmation-value">+${p.seniorSurcharge}</span>
-                </div>
-              )}
-
-              {p.medsSurcharge !== undefined && p.medsSurcharge > 0 && (
-                <div className="bms-confirmation-row">
-                  <span className="bms-confirmation-label">
-                    {SPECIALIZED_CARE_OPTIONS.medications.label}:
-                  </span>
-                  <span className="bms-confirmation-value">+${p.medsSurcharge}</span>
-                </div>
-              )}
-
-              {p.gardenSurcharge !== undefined && p.gardenSurcharge > 0 && (
-                <div className="bms-confirmation-row">
-                  <span className="bms-confirmation-label">
-                    {SPECIALIZED_CARE_OPTIONS.garden.label}:
-                  </span>
-                  <span className="bms-confirmation-value">+${p.gardenSurcharge}</span>
                 </div>
               )}
 

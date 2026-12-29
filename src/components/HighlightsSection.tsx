@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Laptop, ShieldCheck, Home, Video, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Laptop, ShieldCheck, Home, Video } from 'lucide-react';
 import { PawIcon } from './Icons';
 
 interface StarFiveProps {
@@ -139,12 +139,12 @@ export const HighlightsSection: React.FC = () => {
     {
       icon: <Laptop size={iconSize} id="highlight-icon-laptop" />,
       title: 'Remote Worker',
-      description: 'Your pets have constant companionship all day long.',
+      description: 'Your pets have constant companionship.',
     },
     {
       icon: <Home size={iconSize} id="highlight-icon-home" />,
       title: 'Smart Home Tech',
-      description: 'Experienced with smart systems and home security.',
+      description: 'Experienced with home security systems.',
     },
     {
       icon: <Video size={iconSize} id="highlight-icon-video" />,
@@ -162,7 +162,7 @@ export const HighlightsSection: React.FC = () => {
 
     const timer = setInterval(() => {
       setStepCount((prev) => prev + 1);
-    }, 5000);
+    }, 2000);
 
     return () => clearInterval(timer);
   }, [isAutoSpinning, isPaused, prefersReducedMotion]);
@@ -179,16 +179,6 @@ export const HighlightsSection: React.FC = () => {
       containerRef.current.style.setProperty('--orbit-radius', `${orbitRadius}px`);
     }
   }, [wheelRotationAngle, orbitRadius]);
-
-  const handlePrev = () => {
-    setIsAutoSpinning(false);
-    setStepCount(prev => prev - 1);
-  };
-
-  const handleNext = () => {
-    setIsAutoSpinning(false);
-    setStepCount(prev => prev + 1);
-  };
 
   const handleSelectNode = (targetIndex: number) => {
     setIsAutoSpinning(false);
@@ -229,6 +219,7 @@ export const HighlightsSection: React.FC = () => {
           className="highlights-interactive-area"
           id="highlights-dial-area"
           ref={containerRef}
+          onClick={() => setIsAutoSpinning(false)}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
           onFocus={() => setIsPaused(true)}
@@ -282,31 +273,6 @@ export const HighlightsSection: React.FC = () => {
                   <p className="highlights-center-desc" id="highlights-active-desc">
                     {activeHighlight.description}
                   </p>
-                  
-                  {/* Step counter with embedded control arrows < 1 / 6 > inside circle */}
-                  <div className="highlights-inner-nav-controls" id="highlights-step-indicator">
-                    <button 
-                      type="button" 
-                      className="highlights-inner-nav-btn" 
-                      onClick={handlePrev} 
-                      aria-label="Previous highlight"
-                      id="highlights-prev-btn"
-                    >
-                      <ChevronLeft size={16} />
-                    </button>
-                    <span className="highlights-inner-nav-text">
-                      <span>{activeIndex + 1}</span> / <span>{total}</span>
-                    </span>
-                    <button 
-                      type="button" 
-                      className="highlights-inner-nav-btn" 
-                      onClick={handleNext} 
-                      aria-label="Next highlight"
-                      id="highlights-next-btn"
-                    >
-                      <ChevronRight size={16} />
-                    </button>
-                  </div>
                 </div>
               </div>
             </div>

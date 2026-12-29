@@ -9,25 +9,12 @@ export const REVIEWS_LINK = {
   url: 'https://www.trustedhousesitters.com/house-and-pet-sitters/united-states/california/san-francisco/l/6526245/',
 };
 
-export const TRUSTED_HOUSESITTERS_REF_LINK = 'https://www.trustedhousesitters.com/refer/raf943607/';
+export const GOOGLE_REVIEWS_LINK = {
+  text: 'Google Business Reviews',
+  url: 'https://g.page/r/CSbvNNDCm1HxEBM',
+};
 
-export const SPECIALIZED_CARE_OPTIONS = {
-  highEnergy: {
-    id: 'highEnergy',
-    label: 'High-Energy or Reactive Dogs',
-    description: 'Separation anxiety care, reactive dog management, & long walks.',
-  },
-  medications: {
-    id: 'medications',
-    label: 'Specialized Medical Needs',
-    description: 'Complex medication adherence, mobility assistance, vet appointments.',
-  },
-  garden: {
-    id: 'garden',
-    label: 'Garden & Plant Care',
-    description: 'Watering routines, sensitive plant care & lawn maintenance.',
-  },
-} as const;
+export const TRUSTED_HOUSESITTERS_REF_LINK = 'https://www.trustedhousesitters.com/refer/raf943607/';
 
 export const SITTER_IMAGES = {
   // Hero & Core sections

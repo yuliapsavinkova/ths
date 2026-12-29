@@ -133,9 +133,6 @@ export function formatPricingBreakdownHtml(
 
   const baseRate = toFiniteNumber(p.baseRate);
   const petSurcharge = toFiniteNumber(p.petSurcharge) ?? 0;
-  const seniorSurcharge = toFiniteNumber(p.seniorSurcharge) ?? 0;
-  const medsSurcharge = toFiniteNumber(p.medsSurcharge) ?? 0;
-  const gardenSurcharge = toFiniteNumber(p.gardenSurcharge) ?? 0;
   const durationDiscount = toFiniteNumber(p.durationDiscount) ?? 0;
   const rawRepeatDiscount = toFiniteNumber(p.repeatClientDiscount) ?? 0;
   const perDay = toFiniteNumber(p.perDay);
@@ -145,10 +142,7 @@ export function formatPricingBreakdownHtml(
     rawRepeatDiscount > 0
       ? rawRepeatDiscount
       : isRepeat && baseRate
-        ? Math.round(
-            ((baseRate || 0) + petSurcharge + seniorSurcharge + medsSurcharge + gardenSurcharge) *
-              0.1,
-          )
+        ? Math.round(((baseRate || 0) + petSurcharge) * 0.1)
         : 0;
 
   return wrapEmailCard(`
@@ -157,9 +151,6 @@ export function formatPricingBreakdownHtml(
       `
       ${baseRate !== undefined ? renderPricingRow('Base Rate:', `$${baseRate}`) : ''}
       ${petSurcharge > 0 ? renderPricingRow('Pet Surcharge:', `+$${petSurcharge}`) : ''}
-      ${seniorSurcharge > 0 ? renderPricingRow('Active / Senior:', `+$${seniorSurcharge}`) : ''}
-      ${medsSurcharge > 0 ? renderPricingRow('Medical Care:', `+$${medsSurcharge}`) : ''}
-      ${gardenSurcharge > 0 ? renderPricingRow('Garden Care:', `+$${gardenSurcharge}`) : ''}
       ${
         durationDiscount > 0
           ? renderPricingRow('Long-Stay Savings:', `-$${durationDiscount}`, {

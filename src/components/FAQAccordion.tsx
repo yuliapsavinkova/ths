@@ -65,24 +65,13 @@ export default function FAQAccordion() {
           </p>
         </div>
 
-        <div
-          className="faq-box"
-          id="faq-accordion"
-          itemScope
-          itemType="https://schema.org/FAQPage"
-        >
+        <div className="faq-box" id="faq-accordion">
       {FAQS.map((faq) => {
         const isOpen = activeId === faq.id;
         const Icon = getFAQIcon(faq.id);
 
         return (
-          <div 
-            key={faq.id} 
-            className={`faq-card-item ${isOpen ? 'active' : ''}`}
-            itemScope 
-            itemProp="mainEntity" 
-            itemType="https://schema.org/Question"
-          >
+          <div key={faq.id} className={`faq-card-item ${isOpen ? 'active' : ''}`}>
             <h3 className="faq-question-heading">
               <button
                 type="button"
@@ -96,9 +85,7 @@ export default function FAQAccordion() {
                   <div className="faq-icon-badge" aria-hidden="true">
                     <Icon size={20} />
                   </div>
-                  <span className="faq-question-text" itemProp="name">
-                    {faq.question}
-                  </span>
+                  <span className="faq-question-text">{faq.question}</span>
                 </div>
                 <ChevronDown
                   aria-hidden="true"
@@ -114,14 +101,11 @@ export default function FAQAccordion() {
               aria-hidden={!isOpen}
               inert={!isOpen}
               className={`faq-collapse-body ${isOpen ? 'is-open' : ''}`}
-              itemScope
-              itemProp="acceptedAnswer"
-              itemType="https://schema.org/Answer"
             >
               <div className="faq-collapse-inner">
                 <div className="faq-answer-inner-text">
                   <div className="faq-answer-content">
-                    <p itemProp="text">{faq.answer}</p>
+                    <p>{faq.answer}</p>
                     {faq.linkText && faq.linkUrl && (
                       <div className="faq-link-wrapper">
                         <a

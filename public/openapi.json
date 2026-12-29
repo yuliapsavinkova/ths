@@ -64,9 +64,6 @@
                   "dogCount": { "type": "integer" },
                   "catCount": { "type": "integer" },
                   "otherCount": { "type": "integer" },
-                  "hasSeniorPets": { "type": "boolean" },
-                  "hasMedications": { "type": "boolean" },
-                  "largeGarden": { "type": "boolean" },
                   "isRepeatClient": { "type": "boolean" },
                   "notes": { "type": "string" },
                   "pricing": { "type": "object" }

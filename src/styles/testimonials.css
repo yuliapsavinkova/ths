@@ -430,19 +430,34 @@
   opacity: 0.8;
 }
 
-/* All Reviews External Link */
+/* Verified External Review Links */
 .reviews-link-wrapper {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
-  margin-top: var(--spacing-md);
+  gap: var(--spacing-xs) var(--spacing-sm);
+  margin-top: var(--spacing-lg);
   width: 100%;
+}
+
+.reviews-link-divider {
+  display: none;
+  color: var(--color-text-secondary);
+  opacity: 0.6;
+  user-select: none;
+}
+
+@media (--medium) {
+  .reviews-link-divider {
+    display: inline;
+  }
 }
 
 .reviews-link {
   display: inline-flex;
   align-items: center;
-  gap: var(--spacing-xxs);
+  gap: var(--spacing-sm-subtle);
   font-family: var(--font-sans);
   font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
@@ -456,7 +471,8 @@
   border-radius: var(--radius-md);
   background-color: transparent;
   box-shadow: none;
-  transition: opacity var(--transition-fast) ease, color var(--transition-fast) ease;
+  transition: opacity var(--transition-fast) ease, color var(--transition-fast) ease,
+    background-color var(--transition-fast) ease;
 }
 
 .reviews-link:hover {

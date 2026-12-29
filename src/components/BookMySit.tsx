@@ -29,8 +29,6 @@ interface BookMySitProps {
   initialDuration?: number;
   initialPetType?: 'dog' | 'cat' | 'mixed' | 'other' | 'none';
   initialPetCount?: number;
-  initialHasMedications?: boolean;
-  initialHasSeniorPets?: boolean;
   initialStartDate?: string;
   initialEndDate?: string;
 }
@@ -39,8 +37,6 @@ export default function BookMySit({
   initialDuration = 30,
   initialPetType = 'none',
   initialPetCount = 0,
-  initialHasMedications = false,
-  initialHasSeniorPets = false,
   initialStartDate = '',
   initialEndDate = '',
 }: BookMySitProps) {
@@ -81,11 +77,6 @@ export default function BookMySit({
     if (initialPetType === 'other') return safeCount;
     return 0;
   });
-
-  // ─── CARE OPTIONS ───
-  const [hasMedications, setHasMedications] = useState<boolean>(initialHasMedications);
-  const [hasSeniorPets, setHasSeniorPets] = useState<boolean>(initialHasSeniorPets);
-  const [largeGarden, setLargeGarden] = useState<boolean>(false);
 
   // ─── CONTACT & CLIENT PERKS ───
   const [name, setName] = useState<string>('');
@@ -164,21 +155,9 @@ export default function BookMySit({
         dogCount,
         catCount,
         otherCount,
-        hasSeniorPets,
-        hasMedications,
-        largeGarden,
         isRepeatClient,
       }),
-    [
-      effectiveDuration,
-      dogCount,
-      catCount,
-      otherCount,
-      hasSeniorPets,
-      hasMedications,
-      largeGarden,
-      isRepeatClient,
-    ],
+    [effectiveDuration, dogCount, catCount, otherCount, isRepeatClient],
   );
 
   // Synchronize internal state with changes to props
@@ -212,14 +191,6 @@ export default function BookMySit({
       setOtherCount(0);
     }
   }, [initialPetType, initialPetCount]);
-
-  useEffect(() => {
-    setHasMedications(initialHasMedications);
-  }, [initialHasMedications]);
-
-  useEffect(() => {
-    setHasSeniorPets(initialHasSeniorPets);
-  }, [initialHasSeniorPets]);
 
   // Sync dates & duration
   useEffect(() => {
@@ -316,10 +287,6 @@ export default function BookMySit({
     setCatCount(0);
     setOtherCount(0);
 
-    setHasMedications(false);
-    setHasSeniorPets(false);
-    setLargeGarden(false);
-
     setName('');
     setEmail('');
     setPhone('');
@@ -378,9 +345,6 @@ export default function BookMySit({
       dogCount,
       catCount,
       otherCount,
-      hasMedications,
-      hasSeniorPets,
-      largeGarden,
       notes,
       pricing,
     };
@@ -538,66 +502,7 @@ export default function BookMySit({
                 }}
               />
 
-              {/* 
-              TEMPORARILY COMMENTED OUT - DO NOT DELETE:
-              Step 3 (Specialized Care) is hidden for now and will be added back later.
-            */}
-              {/* 
-            <div className="bms-step-group bms-step-3">
-              <div className="bms-step-title">
-                <span className="bms-number">3</span>
-                Specialized Care
-              </div>
-              <div className="bms-care-rows-list">
-                <label className={`bms-care-row-card ${hasSeniorPets ? 'active' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={hasSeniorPets}
-                    onChange={(e) => setHasSeniorPets(e.target.checked)}
-                    className="bms-checkbox"
-                  />
-                  <div className="bms-care-info">
-                    <span className="bms-care-label">{SPECIALIZED_CARE_OPTIONS.highEnergy.label}</span>
-                    <span className="bms-care-desc">
-                      {SPECIALIZED_CARE_OPTIONS.highEnergy.description}
-                    </span>
-                  </div>
-                </label>
-
-                <label className={`bms-care-row-card ${hasMedications ? 'active' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={hasMedications}
-                    onChange={(e) => setHasMedications(e.target.checked)}
-                    className="bms-checkbox"
-                  />
-                  <div className="bms-care-info">
-                    <span className="bms-care-label">{SPECIALIZED_CARE_OPTIONS.medications.label}</span>
-                    <span className="bms-care-desc">
-                      {SPECIALIZED_CARE_OPTIONS.medications.description}
-                    </span>
-                  </div>
-                </label>
-
-                <label className={`bms-care-row-card ${largeGarden ? 'active' : ''}`}>
-                  <input
-                    type="checkbox"
-                    checked={largeGarden}
-                    onChange={(e) => setLargeGarden(e.target.checked)}
-                    className="bms-checkbox"
-                  />
-                  <div className="bms-care-info">
-                    <span className="bms-care-label">{SPECIALIZED_CARE_OPTIONS.garden.label}</span>
-                    <span className="bms-care-desc">
-                      {SPECIALIZED_CARE_OPTIONS.garden.description}
-                    </span>
-                  </div>
-                </label>
-              </div>
-            </div>
-            */}
-
-              {/* STEP 3 (formerly STEP 4): CONTACT DETAILS */}
+              {/* STEP 3: CONTACT DETAILS */}
               <BookingContactStep
                 name={name}
                 email={email}

@@ -26,7 +26,7 @@ export const ServicesSection: React.FC = () => {
                 src={SITTER_IMAGES.includedCards.dailyPetCare}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.dailyPetCare)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
-                alt="A happy pet enjoying daily walks and attention"
+                alt="Yulia sitting on a balcony sofa cuddling a brown Chihuahua and an Australian Shepherd"
                 className="app-card-image services-card-image"
                 width={360}
                 height={240}
@@ -73,7 +73,7 @@ export const ServicesSection: React.FC = () => {
                 src={SITTER_IMAGES.includedCards.homePropertyCare}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.homePropertyCare)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
-                alt="Meticulously maintained clean home with pool/plants stewardship"
+                alt="Clean, sunlit living room with a neatly arranged sofa, coffee table, and potted houseplants"
                 className="app-card-image services-card-image"
                 width={360}
                 height={240}
@@ -120,7 +120,7 @@ export const ServicesSection: React.FC = () => {
                 src={SITTER_IMAGES.includedCards.specializedCare}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.specializedCare)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
-                alt="Caring for a gentle senior pet with love and precision"
+                alt="Yulia smiling beside a small fluffy dog wearing a protective recovery cone"
                 className="app-card-image services-card-image"
                 width={360}
                 height={240}
@@ -167,7 +167,7 @@ export const ServicesSection: React.FC = () => {
                 src={SITTER_IMAGES.includedCards.noPetsProbs}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.noPetsProbs)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
-                alt="A beautiful maintained yard/garden area representing empty home stewardship"
+                alt="Row of healthy potted indoor houseplants arranged on a white shelf"
                 className="app-card-image services-card-image"
                 width={360}
                 height={240}

@@ -2,9 +2,6 @@ export interface PricingBreakdown {
   baseRate: number;
   petSurcharge: number;
   petSurchargePerNight: number;
-  seniorSurcharge: number;
-  medsSurcharge: number;
-  gardenSurcharge: number;
   durationDiscount: number;
   homeOnlyDiscount?: number;
   repeatClientDiscount?: number;
@@ -27,9 +24,6 @@ export interface BookingRequest {
   dogCount?: number;
   catCount?: number;
   otherCount?: number;
-  hasMedications?: boolean;
-  hasSeniorPets?: boolean;
-  largeGarden?: boolean;
   notes?: string;
   pricing?: Partial<PricingBreakdown>;
 }

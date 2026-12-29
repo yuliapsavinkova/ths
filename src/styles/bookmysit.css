@@ -504,43 +504,7 @@
   line-height: 1.2;
 }
 
-/* Step 3: Care Rows List */
-.bms-care-rows-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--spacing-xs);
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-.bms-care-row-card {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-sm);
-  padding: 8px var(--spacing-sm);
-  min-height: 42px;
-  background-color: var(--color-bg-surface);
-  border: 1px solid var(--color-border-bold);
-  border-radius: var(--radius-md);
-  cursor: pointer;
-  user-select: none;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: var(--shadow-xs);
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.bms-care-row-card:hover {
-  border-color: var(--color-text-secondary);
-  background-color: var(--color-bg-primary);
-}
-
-.bms-care-row-card.active {
-  border-color: var(--color-brand-primary);
-  background-color: var(--color-brand-primary-soft);
-  box-shadow: var(--shadow-xs);
-}
+/* Shared Checkbox Control */
 
 .bms-checkbox {
   appearance: none;
@@ -583,28 +547,7 @@
   background-size: 11px 11px;
 }
 
-.bms-care-info {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  flex: 1;
-  min-width: 0;
-}
-
-.bms-care-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-bold);
-  color: var(--color-text-primary);
-  line-height: 1.25;
-}
-
-.bms-care-desc {
-  font-size: var(--font-size-2xs);
-  color: var(--color-text-secondary);
-  line-height: 1.35;
-}
-
-/* Step 4: Fields Grid */
+/* Step 3: Fields Grid */
 .bms-fields-grid {
   display: grid;
   grid-template-columns: 1fr;

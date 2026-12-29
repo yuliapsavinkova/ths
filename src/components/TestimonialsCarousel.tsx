@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { TESTIMONIALS } from '../data/testimonials';
-import { Star, MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
+import { REVIEWS_LINK } from '../data/site';
+// import { GOOGLE_REVIEWS_LINK } from '../data/site';
+import { Star, MapPin, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
 import { useCarousel } from '../utils/carouselUtils';
 import { PawIcon } from './Icons';
 
@@ -75,6 +77,33 @@ export default function TestimonialsCarousel() {
                 </div>
               </div>
             )}
+
+            {/* Verified External Review Links */}
+            <div className="reviews-link-wrapper" id="testimonials-verified-links">
+              <a
+                href={REVIEWS_LINK.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="reviews-link"
+              >
+                <span>TrustedHousesitters Reviews</span>
+                <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+              {/* <span className="reviews-link-divider" aria-hidden="true">
+                ·
+              </span>
+              <a
+                href={GOOGLE_REVIEWS_LINK.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="reviews-link"
+              >
+                <span>{GOOGLE_REVIEWS_LINK.text}</span>
+                <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a> */}
+            </div>
           </div>
         </div>
       </div>

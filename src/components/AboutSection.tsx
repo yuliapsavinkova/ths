@@ -64,10 +64,10 @@ export const AboutSection: React.FC = () => {
                 src={SITTER_IMAGES.advantageTrip}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.advantageTrip)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-                alt="Happy dog resting comfortably on a living room sofa"
+                alt="Yulia smiling outdoors beside a cream-colored Golden Retriever in front of a green hedge"
                 className="split-image"
-                width={400}
-                height={300}
+                width={900}
+                height={600}
                 loading="lazy"
                 decoding="async"
               />
@@ -100,10 +100,10 @@ export const AboutSection: React.FC = () => {
                 src={SITTER_IMAGES.ideaCards.whoIAm}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.ideaCards.whoIAm)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-                alt="Remote work setup with a cozy pet companion"
+                alt="Yulia resting peacefully next to a fluffy brown tabby Maine Coon cat on a striped bed"
                 className="split-image"
-                width={400}
-                height={300}
+                width={900}
+                height={600}
                 loading="lazy"
                 decoding="async"
               />
@@ -139,10 +139,10 @@ export const AboutSection: React.FC = () => {
                 src={SITTER_IMAGES.ideaCards.experienceTrust}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.ideaCards.experienceTrust)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-                alt="A happy well-cared for pet showing trust"
+                alt="Yulia smiling while holding a small white Chihuahua in a pink sweater outdoors"
                 className="split-image"
-                width={400}
-                height={300}
+                width={900}
+                height={600}
                 loading="lazy"
                 decoding="async"
               />
