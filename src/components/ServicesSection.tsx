@@ -26,7 +26,7 @@ export const ServicesSection: React.FC = () => {
                 src={SITTER_IMAGES.includedCards.dailyPetCare}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.includedCards.dailyPetCare)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 340px, 280px"
-                alt="Yulia sitting on a balcony sofa cuddling a brown Chihuahua and an Australian Shepherd"
+                alt="Yulia sitting on a sunny deck with a large tan dog and a small fluffy cream dog wearing leather collars"
                 className="app-card-image services-card-image"
                 width={360}
                 height={240}

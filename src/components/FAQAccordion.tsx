@@ -56,7 +56,7 @@ export default function FAQAccordion() {
       <div className="wrap-narrow stack-xl" id="faq-section-wrap">
         <div className="section-header" id="faq-section-header">
           <span className="section-tag">
-            <PawIcon size={14} /> FAQS
+            <PawIcon size={14} /> FAQs
           </span>
           <h2 className="section-title">Common Questions</h2>
           <p className="section-subtitle">

@@ -100,7 +100,7 @@ export const AboutSection: React.FC = () => {
                 src={SITTER_IMAGES.ideaCards.whoIAm}
                 srcSet={getResponsiveSrcSet(SITTER_IMAGES.ideaCards.whoIAm)}
                 sizes="(max-width: 640px) 378px, (max-width: 1023px) 600px, 560px"
-                alt="Yulia resting peacefully next to a fluffy brown tabby Maine Coon cat on a striped bed"
+                alt="Yulia sitting by a sliding glass door overlooking a wooden deck and forest while petting a tabby cat beside a fluffy orange-and-white cat"
                 className="split-image"
                 width={900}
                 height={600}

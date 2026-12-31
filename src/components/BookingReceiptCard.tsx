@@ -96,8 +96,8 @@ export function BookingReceiptCard({
                 content={
                   <span className="bms-tooltip-multiline">
                     <span>1st pet included in base rate</span>
-                    <span>+$10/day per dog</span>
-                    <span>+$5/day per cat or other</span>
+                    <span>+$10/night per dog</span>
+                    <span>+$5/night per cat or other</span>
                   </span>
                 }
                 iconSize={13}

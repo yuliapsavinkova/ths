@@ -358,7 +358,9 @@ export default function ShowcaseSection() {
                         <p className="showcase-card-excerpt">{item.description}</p>
 
                         <div className="showcase-card-footer">
-                          <span className="showcase-card-action">Read story →</span>
+                          <span className="showcase-card-action">
+                            {item.videoUrl ? 'Watch video →' : 'Read story →'}
+                          </span>
                         </div>
                       </div>
                     </button>

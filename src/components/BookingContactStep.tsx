@@ -110,7 +110,7 @@ export function BookingContactStep({
           </label>
           <textarea
             id="bms-notes-input"
-            placeholder="Tell me about your trip, pet's routine, or any special needs..."
+            placeholder="Tell me about your trip, your pets' routines, or any special needs..."
             rows={5}
             value={notes}
             onChange={(e) => onNotesChange(e.target.value)}

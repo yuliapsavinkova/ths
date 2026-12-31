@@ -24,14 +24,14 @@ export const SITTER_IMAGES = {
 
   // "THE IDEA" Section
   ideaCards: {
-    whoIAm: '/images/toast.webp',
+    whoIAm: '/images/kentucky-tuffy.webp',
     experienceTrust: '/images/squid.webp',
     whatIAsk: '/images/bestier.webp',
   },
 
   // "WHAT IS INCLUDED" Section
   includedCards: {
-    dailyPetCare: '/images/dallas-harper.webp',
+    dailyPetCare: '/images/bella-molly.webp',
     homePropertyCare: '/images/home-property-care.webp',
     specializedCare: '/images/spike.webp',
     noPetsProbs: '/images/plants-sit.webp',
