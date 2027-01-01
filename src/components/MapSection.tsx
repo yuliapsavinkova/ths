@@ -1,8 +1,9 @@
 import React from 'react';
-import { Heart, MapPin } from 'lucide-react';
+import { MapPin } from 'lucide-react';
+// import { Heart } from 'lucide-react';
 import { PawIcon } from './Icons';
 import { PawTrail } from './PawWatermark';
-import { EmailTrigger } from './EmailTrigger';
+// import { EmailTrigger } from './EmailTrigger';
 import { SITTER_IMAGES } from '../data/site';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
@@ -13,9 +14,9 @@ export const MapSection: React.FC = () => {
       <PawTrail direction="down-right" fade="in" className="paw-trail-upper-left" />
       <PawTrail direction="down-right" fade="out" className="paw-trail-upper-right" />
 
-      {/* Lower trail: strolls from bottom-left ↗ toward upper-right to meet the upper trail */}
-      <PawTrail direction="up-right" fade="in" className="paw-trail-lower-left" />
-      <PawTrail direction="up-right" fade="out" className="paw-trail-lower-right" />
+      {/* Lower trail hidden while Select Opportunities is hidden so trails don't cross */}
+      {/* <PawTrail direction="up-right" fade="in" className="paw-trail-lower-left" />
+      <PawTrail direction="up-right" fade="out" className="paw-trail-lower-right" /> */}
 
       <div className="wrap-wide stack-xl" id="map-section-wrap">
         <div className="section-header text-center align-center" id="service-areas-header">
@@ -67,7 +68,8 @@ export const MapSection: React.FC = () => {
           </div>
         </div>
 
-        <div className="map-promo-stage">
+        {/* Hidden for now: Select Opportunities card */}
+        {/* <div className="map-promo-stage">
           <aside
             className="map-promo"
             id="flexible-arrangements-info"
@@ -153,7 +155,7 @@ export const MapSection: React.FC = () => {
               </p>
             </div>
           </aside>
-        </div>
+        </div> */}
       </div>
     </section>
   );
