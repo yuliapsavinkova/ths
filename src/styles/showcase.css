@@ -435,7 +435,7 @@
   --modal-photo-height: 41rem;
   --modal-photo-wide-max-width: 56rem;
   --modal-photo-wide-height: 26rem;
-  --modal-video-max-width: 56rem;
+  --modal-video-max-width: 42rem;
   --modal-video-height: 38rem;
   --modal-video-mobile-height: clamp(14rem, 40svh, 22rem);
   position: fixed;
