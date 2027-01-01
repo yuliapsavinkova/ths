@@ -9,9 +9,9 @@ import AboutSection from './components/AboutSection';
 const ServicesSection = lazy(() => import('./components/ServicesSection'));
 const MapSection = lazy(() => import('./components/MapSection'));
 const HighlightsSection = lazy(() => import('./components/HighlightsSection'));
-const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel'));
-const ShowcaseSection = lazy(() => import('./components/ShowcaseSection'));
 const FAQAccordion = lazy(() => import('./components/FAQAccordion'));
+const ShowcaseSection = lazy(() => import('./components/ShowcaseSection'));
+const TestimonialsCarousel = lazy(() => import('./components/TestimonialsCarousel'));
 const BookMySit = lazy(() => import('./components/BookMySit'));
 const FeedbackSection = lazy(() => import('./components/FeedbackSection'));
 const Footer = lazy(() => import('./components/Footer'));
@@ -59,9 +59,9 @@ export default function App() {
           <HighlightsSection />
         </Suspense>
 
-        {/* ─── Client Testimonials / Reviews Carousel ─────────────────────────────── */}
-        <Suspense fallback={<section id="testimonials-section" aria-hidden="true" />}>
-          <TestimonialsCarousel />
+        {/* ─── Accordion FAQ Section ─────────────────────────────── */}
+        <Suspense fallback={<section id="faq-section" aria-hidden="true" />}>
+          <FAQAccordion />
         </Suspense>
 
         {/* ─── Interactive Showcase Album Gallery Section ─────────────────────────── */}
@@ -69,9 +69,9 @@ export default function App() {
           <ShowcaseSection />
         </Suspense>
 
-        {/* ─── Accordion FAQ Section ─────────────────────────────── */}
-        <Suspense fallback={<section id="faq-section" aria-hidden="true" />}>
-          <FAQAccordion />
+        {/* ─── Client Testimonials / Reviews Carousel ─────────────────────────────── */}
+        <Suspense fallback={<section id="testimonials-section" aria-hidden="true" />}>
+          <TestimonialsCarousel />
         </Suspense>
 
         {/* ─── Rates, Planning, and Booking Sections ─────────────────────────────── */}

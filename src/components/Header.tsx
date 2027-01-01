@@ -15,9 +15,9 @@ interface HeaderProps {
 const NAV_LINKS = [
   { href: '#about-section', label: 'About' },
   { href: '#services-section', label: 'Services' },
-  { href: '#testimonials-section', label: 'Reviews' },
-  { href: '#showcase-album-section', label: 'Gallery' },
   { href: '#faq-section', label: 'FAQs' },
+  { href: '#showcase-album-section', label: 'Gallery' },
+  { href: '#testimonials-section', label: 'Reviews' },
 ] as const;
 
 export const Header: React.FC<HeaderProps> = ({ scrolled, showSpecialOffer = false }) => {
