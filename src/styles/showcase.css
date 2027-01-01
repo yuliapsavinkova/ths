@@ -353,22 +353,10 @@
   color: var(--color-text-primary);
   line-height: var(--line-height-snug);
   margin-bottom: var(--spacing-xs);
-  min-height: 2.7em;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-}
-
-.showcase-card-pet-name {
-  font-family: var(--font-sans);
-  font-size: var(--font-size-sm);
-  color: var(--color-brand-primary);
-  font-weight: var(--font-weight-medium);
-  margin-bottom: var(--spacing-xs);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .showcase-card-excerpt {
@@ -461,6 +449,8 @@
 .showcase-modal-backdrop {
   --modal-photo-max-width: 31rem;
   --modal-photo-height: 39rem;
+  --modal-photo-wide-max-width: 64rem;
+  --modal-photo-wide-height: 32rem;
   --modal-video-max-width: 48rem;
   --modal-video-height: 38rem;
   --modal-video-mobile-height: clamp(14rem, 48svh, 28rem);
@@ -515,13 +505,18 @@
 }
 
 @media (--large) {
+  .showcase-modal-content.is-photo {
+    max-width: var(--modal-photo-wide-max-width);
+    height: min(var(--modal-photo-wide-height), 100%);
+  }
+
   .showcase-modal-content.is-video {
     max-width: var(--modal-video-max-width);
     height: min(var(--modal-video-height), 100%);
   }
 }
 
-/* Real Top Header Bar: keeps category badge, Heart, and Close clear of media and controls */
+/* Real Top Header Bar: dark brown surface matching site footer/header */
 .showcase-modal-top-bar {
   flex-shrink: 0;
   display: flex;
@@ -529,8 +524,8 @@
   justify-content: space-between;
   gap: var(--spacing-xs);
   padding: var(--spacing-sm) var(--spacing-md);
-  background-color: var(--color-bg-surface);
-  border-bottom: 1px solid var(--color-border-primary);
+  background-color: var(--color-bg-dark);
+  border-bottom: 1px solid var(--color-border-inverse-soft);
 }
 
 .showcase-modal-top-actions {
@@ -547,8 +542,8 @@
   justify-content: center;
   min-height: var(--control-size-sm);
   border-radius: var(--radius-full);
-  border: 1px solid var(--color-border-primary);
-  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-inverse-soft);
+  color: var(--color-text-primary-inverse);
   transition: all var(--transition-fast) ease;
 }
 
@@ -561,7 +556,7 @@
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.02em;
   line-height: var(--line-height-tight);
-  background-color: var(--color-bg-secondary-translucent);
+  background-color: color-mix(in srgb, var(--color-bg-primary) var(--alpha-08), transparent);
   text-transform: capitalize;
   min-width: 0;
   text-align: center;
@@ -577,21 +572,25 @@
   flex-shrink: 0;
 }
 
+.showcase-modal-tag-pill .tag-icon {
+  color: var(--color-brand-secondary);
+}
+
 /* Unified Modal Action Buttons (Close 'X' and Like 'Heart') */
 .showcase-modal-action-btn {
   width: var(--control-size-sm);
   height: var(--control-size-sm);
   min-width: var(--control-size-sm);
   flex-shrink: 0;
-  background-color: var(--color-bg-surface);
+  background-color: color-mix(in srgb, var(--color-bg-primary) var(--alpha-08), transparent);
   cursor: pointer;
   padding: 0;
 }
 
 .showcase-modal-action-btn:hover {
-  background-color: var(--color-bg-secondary-translucent);
-  color: var(--color-brand-primary);
-  border-color: var(--color-brand-primary);
+  background-color: color-mix(in srgb, var(--color-brand-secondary) var(--alpha-20), transparent);
+  color: var(--color-brand-secondary);
+  border-color: var(--color-brand-secondary);
   transform: scale(1.05);
 }
 
@@ -600,19 +599,19 @@
 }
 
 .showcase-modal-action-btn:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
+  outline: 2px solid var(--color-brand-secondary);
   outline-offset: 2px;
 }
 
 /* Like button active/liked state */
 .showcase-modal-like-btn.liked {
-  background-color: var(--color-status-error-bg);
+  background-color: color-mix(in srgb, var(--color-status-error) var(--alpha-20), transparent);
   border-color: var(--color-status-error);
   color: var(--color-status-error);
 }
 
 .showcase-modal-like-btn.liked:hover {
-  background-color: var(--color-status-error-bg);
+  background-color: color-mix(in srgb, var(--color-status-error) var(--alpha-30), transparent);
   border-color: var(--color-status-error);
   color: var(--color-status-error);
   transform: scale(1.05);
@@ -635,6 +634,7 @@
 }
 
 @media (--large) {
+  .showcase-modal-content.is-photo .showcase-modal-columns,
   .showcase-modal-content.is-video .showcase-modal-columns {
     flex: 1 1 auto;
     flex-direction: row;
@@ -665,6 +665,13 @@
 }
 
 @media (--large) {
+  .showcase-modal-content.is-photo .showcase-modal-media-col {
+    flex: 0 0 58%;
+    width: auto;
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
   .showcase-modal-content.is-video .showcase-modal-media-col {
     flex: 0 0 auto;
     width: auto;
@@ -718,6 +725,7 @@
 }
 
 @media (--large) {
+  .showcase-modal-content.is-photo .showcase-modal-text-col,
   .showcase-modal-content.is-video .showcase-modal-text-col {
     padding: var(--spacing-xl);
     height: 100%;
@@ -763,32 +771,14 @@
   font-weight: var(--font-weight-bold);
   color: var(--color-text-primary);
   line-height: var(--line-height-tight);
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: var(--spacing-sm);
 }
 
 @media (--medium) {
   .showcase-modal-title {
     font-size: var(--font-size-xl);
-    margin-bottom: var(--spacing-xs);
+    margin-bottom: var(--spacing-sm);
   }
-}
-
-/* Modal Pet Name directly under Title (matching card layout) */
-.showcase-modal-pet-name {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xs);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-sm);
-  color: var(--color-brand-primary);
-  font-weight: var(--font-weight-semibold);
-  margin-bottom: var(--spacing-md);
-}
-
-.showcase-modal-pet-name .pet-icon {
-  display: inline-flex;
-  align-items: center;
-  font-size: var(--font-size-sm);
 }
 
 /* Narrative Story segment (Displays full text naturally under Title) */
@@ -805,12 +795,12 @@
   word-wrap: break-word;
 }
 
-/* Modal Footer Navigation */
+/* Modal Footer Navigation: dark brown surface matching site footer */
 .showcase-modal-footer {
   flex-shrink: 0;
-  border-top: 1px solid var(--color-border-soft);
-  padding-top: var(--spacing-sm);
-  margin-top: var(--spacing-sm);
+  background-color: var(--color-bg-dark);
+  border-top: 1px solid var(--color-border-inverse-soft);
+  padding: var(--spacing-sm) var(--spacing-md);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -833,9 +823,9 @@
   text-align: center;
   white-space: normal;
   overflow-wrap: break-word;
-  color: var(--color-brand-primary);
-  background-color: var(--color-bg-secondary-translucent);
-  border: 1px solid var(--color-border-primary);
+  color: var(--color-text-primary-inverse);
+  background-color: color-mix(in srgb, var(--color-bg-primary) var(--alpha-08), transparent);
+  border: 1px solid var(--color-border-inverse-soft);
   border-radius: var(--radius-full);
   cursor: pointer;
   transition: all var(--transition-fast) ease;
@@ -846,34 +836,33 @@
 }
 
 .showcase-modal-nav-link-btn:hover {
-  background-color: var(--color-bg-secondary);
-  color: var(--color-brand-primary);
+  background-color: color-mix(in srgb, var(--color-brand-secondary) var(--alpha-20), transparent);
+  color: var(--color-brand-secondary);
   border-color: var(--color-brand-secondary);
   box-shadow: var(--shadow-xs);
   transform: translateY(-1px);
 }
 
 .showcase-modal-nav-link-btn:active {
-  background-color: var(--color-bg-secondary-translucent);
+  background-color: color-mix(in srgb, var(--color-bg-primary) var(--alpha-12), transparent);
   transform: translateY(0);
 }
 
 .showcase-modal-nav-link-btn:focus-visible {
   outline: 2px solid var(--color-brand-secondary);
   outline-offset: 2px;
-  background-color: var(--color-bg-secondary);
 }
 
 .showcase-modal-pagination-number {
   font-family: var(--font-sans);
   font-size: var(--font-size-xs);
-  color: var(--color-text-secondary);
+  color: var(--color-text-secondary-inverse);
   line-height: var(--line-height-snug);
   min-width: 0;
   text-align: center;
 }
 
 .showcase-modal-pagination-number strong {
-  color: var(--color-text-primary);
+  color: var(--color-text-primary-inverse);
   font-weight: var(--font-weight-semibold);
 }

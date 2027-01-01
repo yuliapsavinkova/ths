@@ -6,9 +6,6 @@ import { PawIcon } from './Icons';
 import { useCarousel } from '../utils/carouselUtils';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
-const getCategoryEmoji = (category: ShowcaseItem['category']) =>
-  category === 'videos' ? '🎥' : '🐾';
-
 const CategoryBadgeIcon: React.FC<{ category: ShowcaseItem['category']; iconSize: number }> = ({
   category,
   iconSize,
@@ -352,9 +349,6 @@ export default function ShowcaseSection() {
                           </span>
                         </div>
                         <h3 className="showcase-card-title">{item.title}</h3>
-                        <p className="showcase-card-pet-name">
-                          {getCategoryEmoji(item.category)} {item.petName}
-                        </p>
                         <p className="showcase-card-excerpt">{item.description}</p>
 
                         <div className="showcase-card-footer">
@@ -526,14 +520,6 @@ export default function ShowcaseSection() {
                         {activeItem.title}
                       </h3>
 
-                      {/* Pet Name directly under title (matching card hierarchy) */}
-                      <p className="showcase-modal-pet-name">
-                        <span className="pet-icon" aria-hidden="true">
-                          {getCategoryEmoji(activeItem.category)}
-                        </span>
-                        <span>{activeItem.petName}</span>
-                      </p>
-
                       {/* Fully Expressive narrative description */}
                       <div className="showcase-modal-story-section">
                         <p className="showcase-modal-description" id="showcase-modal-description">
@@ -541,34 +527,34 @@ export default function ShowcaseSection() {
                         </p>
                       </div>
                     </div>
-
-                    {/* Footer bar with Prev/Next navigation and pagination */}
-                    <div className="showcase-modal-footer">
-                      <button
-                        type="button"
-                        className="showcase-modal-nav-link-btn"
-                        onClick={handlePrev}
-                        aria-label="Previous story"
-                      >
-                        <ChevronLeft size={16} aria-hidden="true" /> Prev
-                      </button>
-
-                      <div className="showcase-modal-pagination-number">
-                        Slide{' '}
-                        <strong>{selectedItemIndex !== null ? selectedItemIndex + 1 : 0}</strong> of{' '}
-                        <strong>{filteredItems.length}</strong>
-                      </div>
-
-                      <button
-                        type="button"
-                        className="showcase-modal-nav-link-btn"
-                        onClick={handleNext}
-                        aria-label="Next story"
-                      >
-                        Next <ChevronRight size={16} aria-hidden="true" />
-                      </button>
-                    </div>
                   </div>
+                </div>
+
+                {/* Full-width Footer bar with Prev/Next navigation and pagination */}
+                <div className="showcase-modal-footer">
+                  <button
+                    type="button"
+                    className="showcase-modal-nav-link-btn"
+                    onClick={handlePrev}
+                    aria-label="Previous story"
+                  >
+                    <ChevronLeft size={16} aria-hidden="true" /> Prev
+                  </button>
+
+                  <div className="showcase-modal-pagination-number">
+                    Slide{' '}
+                    <strong>{selectedItemIndex !== null ? selectedItemIndex + 1 : 0}</strong> of{' '}
+                    <strong>{filteredItems.length}</strong>
+                  </div>
+
+                  <button
+                    type="button"
+                    className="showcase-modal-nav-link-btn"
+                    onClick={handleNext}
+                    aria-label="Next story"
+                  >
+                    Next <ChevronRight size={16} aria-hidden="true" />
+                  </button>
                 </div>
             </div>
           </div>

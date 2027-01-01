@@ -169,8 +169,8 @@ function formatBookingDuration(booking) {
 var SERVICE_NAME = "Yulia's House Sitting & Pet Care Services";
 var ESTIMATE_POLICY = {
   label: "Estimate only:",
-  text: "Final rates and travel expenses for out-of-area stays are confirmed during our intro call.",
-  confirmationText: "Final rates, booking, and travel expenses for out-of-area stays are confirmed during our intro call."
+  text: "Final rates and any travel expenses are confirmed during our intro call.",
+  confirmationText: "Final rates, booking, and any travel expenses are confirmed during our intro call."
 };
 var REFERRAL_PERK = {
   badge: "Referral Perk",
