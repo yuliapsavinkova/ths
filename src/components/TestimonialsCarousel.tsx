@@ -3,19 +3,24 @@ import { TESTIMONIALS } from '../data/testimonials';
 import { REVIEWS_LINK } from '../data/site';
 // import { GOOGLE_REVIEWS_LINK } from '../data/site';
 import { Star, MapPin, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react';
-import { useCarousel } from '../utils/carouselUtils';
+import { useCarousel, getLoopedItems } from '../utils/carouselUtils';
 import { PawIcon } from './Icons';
 
 export default function TestimonialsCarousel() {
+  const [expandedIds, setExpandedIds] = useState<Record<string, boolean>>({});
   const {
     containerRef: deckContainerRef,
-    progressBarRef,
     scrollPrev,
     scrollNext,
-    isAtStart,
-    isAtEnd,
     canScroll,
+    isLooped,
   } = useCarousel(TESTIMONIALS.length);
+
+  const deckItems = getLoopedItems(TESTIMONIALS, isLooped, (item) => String(item.id));
+
+  const toggleExpanded = (id: string) => {
+    setExpandedIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   return (
     <section id="testimonials-section">
@@ -39,7 +44,7 @@ export default function TestimonialsCarousel() {
               <button
                 className="carousel-nav-btn prev"
                 onClick={scrollPrev}
-                disabled={isAtStart}
+                disabled={!canScroll}
                 aria-label="Previous testimonials"
               >
                 <ChevronLeft size={20} />
@@ -50,8 +55,14 @@ export default function TestimonialsCarousel() {
                 className={`swipe-deck-container ${!canScroll ? 'is-centered' : ''}`}
                 ref={deckContainerRef}
               >
-                {TESTIMONIALS.map((item) => (
-                  <SwipeTestimonialCard key={item.id} item={item} />
+                {deckItems.map(({ item, isClone, key }) => (
+                  <SwipeTestimonialCard
+                    key={key}
+                    item={item}
+                    isClone={isClone}
+                    isExpanded={Boolean(expandedIds[String(item.id)])}
+                    onToggleExpanded={() => toggleExpanded(String(item.id))}
+                  />
                 ))}
               </div>
 
@@ -59,24 +70,12 @@ export default function TestimonialsCarousel() {
               <button
                 className="carousel-nav-btn next"
                 onClick={scrollNext}
-                disabled={isAtEnd}
+                disabled={!canScroll}
                 aria-label="Next testimonials"
               >
                 <ChevronRight size={20} />
               </button>
             </div>
-
-            {/* Centered Progress Track */}
-            {canScroll && (
-              <div
-                className="swipe-progress-track-wrapper"
-                id="testimonials-progress-track-wrapper"
-              >
-                <div className="swipe-progress-track">
-                  <div ref={progressBarRef} className="swipe-progress-bar" />
-                </div>
-              </div>
-            )}
 
             {/* Verified External Review Links */}
             <div className="reviews-link-wrapper" id="testimonials-verified-links">
@@ -84,10 +83,10 @@ export default function TestimonialsCarousel() {
                 href={REVIEWS_LINK.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reviews-link"
+                className="text-link"
               >
                 <span>TrustedHousesitters Reviews</span>
-                <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                <ExternalLink size={11} strokeWidth={1.5} aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a>
               {/* <span className="reviews-link-divider" aria-hidden="true">
@@ -97,10 +96,10 @@ export default function TestimonialsCarousel() {
                 href={GOOGLE_REVIEWS_LINK.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="reviews-link"
+                className="text-link"
               >
                 <span>{GOOGLE_REVIEWS_LINK.text}</span>
-                <ExternalLink size={14} strokeWidth={1.75} aria-hidden="true" />
+                <ExternalLink size={11} strokeWidth={1.5} aria-hidden="true" />
                 <span className="sr-only"> (opens in a new tab)</span>
               </a> */}
             </div>
@@ -119,8 +118,17 @@ function truncateAtWordBoundary(text: string, maxLength: number): string {
   return trimmed.replace(/[\s,;:—–-]+$/, '');
 }
 
-function SwipeTestimonialCard({ item }: { item: (typeof TESTIMONIALS)[0] }) {
-  const [isExpanded, setIsExpanded] = useState(false);
+function SwipeTestimonialCard({
+  item,
+  isClone,
+  isExpanded,
+  onToggleExpanded,
+}: {
+  item: (typeof TESTIMONIALS)[0];
+  isClone: boolean;
+  isExpanded: boolean;
+  onToggleExpanded: () => void;
+}) {
   const maxLength = 160;
   const isLong = item.quote.length > maxLength;
 
@@ -128,7 +136,7 @@ function SwipeTestimonialCard({ item }: { item: (typeof TESTIMONIALS)[0] }) {
     isExpanded || !isLong ? item.quote : truncateAtWordBoundary(item.quote, maxLength);
 
   return (
-    <div className="swipe-testimonial-card">
+    <div className="swipe-testimonial-card" aria-hidden={isClone || undefined}>
       {/* Top Row: Sitter client details & Rating */}
       <div className="swipe-card-top-row">
         <div className="swipe-client-info">
@@ -155,7 +163,8 @@ function SwipeTestimonialCard({ item }: { item: (typeof TESTIMONIALS)[0] }) {
           <button
             type="button"
             className="swipe-read-more-btn"
-            onClick={() => setIsExpanded(!isExpanded)}
+            onClick={onToggleExpanded}
+            tabIndex={isClone ? -1 : undefined}
             aria-expanded={isExpanded}
             aria-label={isExpanded ? 'Read less review' : 'Read full review'}
           >

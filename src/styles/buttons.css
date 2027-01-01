@@ -119,8 +119,49 @@ header:not(.scrolled) .btn:focus-visible {
   }
 }
 
+/* ─── Text Link (External & Standalone) ─── */
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xxs);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--color-border-bold);
+  background-color: transparent;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-brand-primary);
+  text-decoration: none;
+  transition:
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.text-link svg {
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity var(--transition-fast);
+}
+
+.text-link:hover {
+  border-bottom-color: var(--color-brand-primary);
+}
+
+.text-link:hover svg,
+.text-link:focus-visible svg {
+  opacity: 1;
+}
+
+.text-link:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .btn {
+  .btn,
+  .text-link,
+  .text-link svg {
     transition: none;
   }
 }

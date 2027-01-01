@@ -165,38 +165,3 @@
 .faq-link-wrapper {
   margin-top: var(--spacing-xs);
 }
-
-.faq-custom-link {
-  color: var(--color-brand-primary);
-  font-weight: var(--font-weight-semibold);
-  text-decoration: none;
-  padding-bottom: 2px;
-  border-bottom: 1px solid var(--color-border-bold);
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-xxs);
-  transition:
-    color var(--transition-fast),
-    border-color var(--transition-fast);
-}
-
-.faq-custom-link svg {
-  flex-shrink: 0;
-  opacity: 0.7;
-  transition: opacity var(--transition-fast);
-}
-
-.faq-custom-link:hover {
-  border-bottom-color: var(--color-brand-primary);
-}
-
-.faq-custom-link:hover svg,
-.faq-custom-link:focus-visible svg {
-  opacity: 1;
-}
-
-.faq-custom-link:focus-visible {
-  outline: 2px solid var(--color-brand-primary);
-  outline-offset: 2px;
-  border-radius: var(--radius-xs);
-}

@@ -112,7 +112,7 @@ export default function FAQAccordion() {
                           href={faq.linkUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="faq-custom-link"
+                          className="text-link"
                           tabIndex={isOpen ? undefined : -1}
                           aria-label={`${faq.linkText} (opens in a new tab)`}
                         >

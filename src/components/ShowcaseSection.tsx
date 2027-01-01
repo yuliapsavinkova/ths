@@ -3,7 +3,7 @@ import { SHOWCASE_ITEMS } from '../data/showcase';
 import { ShowcaseItem } from '../types';
 import { X, ChevronLeft, ChevronRight, ZoomIn, Play, Heart, Video } from 'lucide-react';
 import { PawIcon } from './Icons';
-import { useCarousel } from '../utils/carouselUtils';
+import { useCarousel, getLoopedItems } from '../utils/carouselUtils';
 import { getResponsiveSrcSet } from '../utils/imageUtils';
 
 const CategoryBadgeIcon: React.FC<{ category: ShowcaseItem['category']; iconSize: number }> = ({
@@ -106,13 +106,13 @@ export default function ShowcaseSection() {
 
   const {
     containerRef: deckContainerRef,
-    progressBarRef,
     scrollPrev,
     scrollNext,
-    isAtStart,
-    isAtEnd,
     canScroll,
+    isLooped,
   } = useCarousel(filteredItems.length, activeCategory);
+
+  const deckItems = getLoopedItems(filteredItems, isLooped, (item) => item.id);
 
   // Modal navigation
   const handlePrev = () => {
@@ -267,7 +267,7 @@ export default function ShowcaseSection() {
               type="button"
               className="carousel-nav-btn prev"
               onClick={scrollPrev}
-              disabled={isAtStart || filteredItems.length === 0}
+              disabled={!canScroll || filteredItems.length === 0}
               aria-label="Previous card"
             >
               <ChevronLeft size={20} />
@@ -278,19 +278,21 @@ export default function ShowcaseSection() {
               className={`swipe-deck-container ${!canScroll ? 'is-centered' : ''}`}
               ref={deckContainerRef}
             >
-              {filteredItems.map((item, index) => {
+              {deckItems.map(({ item, index, isClone, key }) => {
                 const isLiked = !!likedItems[item.id];
 
                 return (
                   <article
-                    key={item.id}
+                    key={key}
                     className={`showcase-card ${item.category}`}
-                    id={`showcase-card-${item.id}`}
+                    id={isClone ? undefined : `showcase-card-${item.id}`}
+                    aria-hidden={isClone || undefined}
                   >
                     <button
                       type="button"
                       className="showcase-card-trigger"
                       onClick={(e) => openStoryModal(index, e.currentTarget)}
+                      tabIndex={isClone ? -1 : undefined}
                       aria-label={`${item.videoUrl ? 'Watch video' : 'Read story'}: ${item.title} — ${item.petName}`}
                     >
                       {/* Image container */}
@@ -368,6 +370,7 @@ export default function ShowcaseSection() {
                         type="button"
                         className={`showcase-card-like-pill ${isLiked ? 'liked' : ''}`}
                         onClick={(e) => handleLike(item.id, e)}
+                        tabIndex={isClone ? -1 : undefined}
                         title={isLiked ? 'Unlike' : 'Love this'}
                         aria-label={
                           isLiked
@@ -389,7 +392,7 @@ export default function ShowcaseSection() {
               type="button"
               className="carousel-nav-btn next"
               onClick={scrollNext}
-              disabled={isAtEnd || filteredItems.length === 0}
+              disabled={!canScroll || filteredItems.length === 0}
               aria-label="Next card"
             >
               <ChevronRight size={20} />
@@ -412,14 +415,6 @@ export default function ShowcaseSection() {
             </div>
           )}
 
-          {filteredItems.length > 0 && canScroll && (
-            /* Centered Progress Track */
-            <div className="swipe-progress-track-wrapper" id="showcase-progress-track-wrapper">
-              <div className="swipe-progress-track">
-                <div ref={progressBarRef} className="swipe-progress-bar" />
-              </div>
-            </div>
-          )}
         </div>
 
         {/* Lightbox / Immersive Story Modal */}
