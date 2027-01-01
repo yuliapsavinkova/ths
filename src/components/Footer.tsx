@@ -20,6 +20,7 @@ const NAV_LINKS: FooterLink[] = [
   { href: '#about-section', label: 'About' },
   { href: '#services-section', label: 'Services' },
   { href: '#testimonials-section', label: 'Reviews' },
+  { href: '#showcase-album-section', label: 'Gallery' },
   { href: '#faq-section', label: 'FAQs' },
   { href: '#booking-form-section', label: 'Get Estimate' },
 ];

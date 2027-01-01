@@ -41,3 +41,23 @@ Match the formatting of existing files and follow `.prettierrc` and `.editorconf
    - Small: `<name>-sm.webp` — `600×400` (quality ~76–80)
    - If a specific image intentionally uses different dimensions, add it to `CUSTOM_WIDTH_MAP` in `src/utils/imageUtils.ts`.
 3. **Register & render responsively**: Add new image paths under `SITTER_IMAGES` in `src/data/site.ts` and render with `srcSet={getResponsiveSrcSet(...)}`, appropriate `sizes`, matching intrinsic `width`/`height`, `loading="lazy"` (for below-the-fold images), `decoding="async"`, descriptive `alt`, and `referrerPolicy="no-referrer"`.
+
+## New Showcase Story Photo Workflow (Always Follow)
+
+When the user uploads a pet photo and asks to add a story to the gallery:
+
+1. **Read metadata first (for the real year), then strip everything**: Before stripping, check EXIF (`identify -verbose`) for the original capture year (e.g. `exif:DateTimeOriginal`) so you can use it if the user didn't give a year. Never invent a breed, city, or year—omit unknown breeds, use `'USA'` for unknown locations, and ask the user to confirm.
+2. **Clean filename**: Use lowercase `kebab-case` based on the pet's name with no timestamps (e.g. `charlie.webp`, `bella-molly.webp`).
+3. **Crop/resize to `3:2` & visually verify**: Prefer pure non-AI cropping/resizing to `3:2`. Visually inspect the cropped result so heads, ears, caps, chins, and whiskers are never clipped. Never modify faces with AI; if a vertical photo cannot be cropped cleanly to `3:2` without losing subjects, ask how the user wants the background handled before using generative editing (and if generative background replacement is requested, lock the original face pixels untouched).
+4. **Save all three stripped WebP files** (with `-strip` so zero EXIF, XMP, ICC, or C2PA/AI provenance metadata chunks remain—verify with `identify -verbose`):
+   - `originals/<name>.webp` — `3:2` master capped at **max `1800×1200`** (quality ~88–90; **never upscale** smaller uploads—keep native `3:2` size if smaller; use max `2400×1600` only for full-bleed wide hero/backgrounds)
+   - `public/images/<name>.webp` — `900×600` (quality ~78)
+   - `public/images/<name>-sm.webp` — `600×400` (quality ~78)
+   - Remove any temporary or raw generated files from `/src/assets/images/`.
+5. **Add to `SHOWCASE_ITEMS` in `/src/data/showcase.ts`** following these ordering rules:
+   - Keep **Gentle Moments with Nala (`s1`)** as the first dog and **Boss of the House: Charlie (`s19`)** as the first cat right after Nala.
+   - Sort `dogs` and `cats` individually with **fresh photos** (not displayed elsewhere on the page) ahead of photos already used in About/Services.
+   - Always strictly alternate `dog, cat, dog, cat, ...` even when one species runs out of fresh photos (only append leftovers of the more numerous species at the end before videos).
+   - Keep all `videos` at the end.
+6. **Verify**: Run build/lint checks after editing `/src/data/showcase.ts`.
+

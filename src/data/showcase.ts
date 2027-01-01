@@ -1,7 +1,6 @@
 import { ShowcaseItem } from '../types';
 
 export const SHOWCASE_ITEMS: ShowcaseItem[] = [
-  // ── Fresh photos (not shown elsewhere on the site), Nala first, alternating dog/cat ──
   {
     id: 's1',
     imageUrl: '/images/nala.webp',
@@ -12,6 +11,28 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     petName: 'Nala (German Shepherd)',
     location: 'Aliso Viejo, CA',
     year: 2026,
+  },
+  {
+    id: 's19',
+    imageUrl: '/images/charlie.webp',
+    title: 'Boss of the House: Charlie',
+    category: 'cats',
+    description:
+      'Charlie may run the whole house with effortless confidence, but behind that regal orange glare is a deeply affectionate gentleman! He knows exactly what he wants, claims the coziest spot in the room, and happily trades boss energy for gentle pets and quality hangout time.',
+    petName: 'Charlie',
+    location: 'Cardiff-by-the-Sea, CA',
+    year: 2025,
+  },
+  {
+    id: 's8',
+    imageUrl: '/images/dallas-harper.webp',
+    title: 'Snuggles & Playtime with Dallas & Harper',
+    category: 'dogs',
+    description:
+      'Dallas (9-year-old Chihuahua) and Harper (8-year-old Australian Shepherd) were an absolute joy to care for! Dallas is a total snuggle bug—our blanket cuddles were the highlight of my days! Harper is sweet, playful, and loves being near you, making her company so comforting and fun. Both pups were easy to manage, and with attentive awareness on our walks around other dogs, every day went smoothly.',
+    petName: 'Dallas (Chihuahua) & Harper (Australian Shepherd)',
+    location: 'Long Beach, CA',
+    year: 2025,
   },
   {
     id: 's2',
@@ -25,14 +46,14 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     year: 2026,
   },
   {
-    id: 's8',
-    imageUrl: '/images/dallas-harper.webp',
-    title: 'Snuggles & Playtime with Dallas & Harper',
+    id: 's17',
+    imageUrl: '/images/rufus.webp',
+    title: 'Goofy Days with Rufus',
     category: 'dogs',
     description:
-      'Dallas (9-year-old Chihuahua) and Harper (8-year-old Australian Shepherd) were an absolute joy to care for! Dallas is a total snuggle bug—our blanket cuddles were the highlight of my days! Harper is sweet, playful, and loves being near you, making her company so comforting and fun. Both pups were easy to manage, and with attentive awareness on our walks around other dogs, every day went smoothly.',
-    petName: 'Dallas (Chihuahua) & Harper (Australian Shepherd)',
-    location: 'Long Beach, CA',
+      'Hanging out with Rufus at Top of the World in Laguna Beach meant non-stop laughs! This gentle giant is endlessly goofy and entertaining—always right by your side, ready for scenic hillside walks, poolside hangouts, and turning every ordinary afternoon into pure fun.',
+    petName: 'Rufus (Australian Goldendoodle)',
+    location: 'Laguna Beach, CA',
     year: 2025,
   },
   {
@@ -58,6 +79,28 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     year: 2025,
   },
   {
+    id: 's9',
+    imageUrl: '/images/bestier.webp',
+    title: 'Sweet Snuggles with Bestier',
+    category: 'cats',
+    description:
+      'Bestier is a sweet, affectionate tabby who loves cozy close-up cuddles and keeping calm company by the window. Quiet mornings and gentle pets made every day of this stay feel right at home.',
+    petName: 'Bestier (Tabby)',
+    location: 'USA',
+    year: 2025,
+  },
+  {
+    id: 's18',
+    imageUrl: '/images/gizmo.webp',
+    title: 'Rainy-Day Walks with Gizmo',
+    category: 'dogs',
+    description:
+      'Rainy days couldn’t slow Gizmo down! All suited up in his cutest hooded rain jacket, this brave little guy was ready to head out and take on the weather together—brightening even the gloomiest walk with maximum charm.',
+    petName: 'Gizmo',
+    location: 'San Francisco, CA',
+    year: 2026,
+  },
+  {
     id: 's4',
     imageUrl: '/images/kentucky.webp',
     title: 'Sweet Cuddles with Kentucky',
@@ -66,6 +109,17 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
       'Kentucky is the sweetest little cuddle bug! She loves nothing more than curling up on top of her human, whether in their lap or on their chest, and soaking up all the love and attention. Once she settles in, she’s perfectly content to stay there for a cozy cuddle session.',
     petName: 'Kentucky (Tabby)',
     location: 'Boulder Creek, CA',
+    year: 2026,
+  },
+  {
+    id: 's15',
+    imageUrl: '/images/bella-molly.webp',
+    title: 'Chilling with Bella & Molly',
+    category: 'dogs',
+    description:
+      'Soaking up the sunshine in Morgan Hill with this sweet duo! Bella and Molly made every day bright and easy—whether lounging together on the deck, soaking up afternoon scritches, or keeping relaxed watch over the yard. With their calm, affectionate energy, this stay was pure enjoyment from start to finish.',
+    petName: 'Bella & Molly',
+    location: 'Morgan Hill, CA',
     year: 2026,
   },
   {
@@ -79,17 +133,15 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     location: 'Austin, TX',
     year: 2025,
   },
-
-  // ── Photos already featured elsewhere on the page (About & Services) ──
   {
-    id: 's15',
-    imageUrl: '/images/bella-molly.webp',
-    title: 'Chilling with Bella & Molly',
+    id: 's3',
+    imageUrl: '/images/felix.webp',
+    title: 'Beach Adventures with Felix',
     category: 'dogs',
     description:
-      'Soaking up the sunshine in Morgan Hill with this sweet duo! Bella and Molly made every day bright and easy—whether lounging together on the deck, soaking up afternoon scritches, or keeping relaxed watch over the yard. With their calm, affectionate energy, this stay was pure enjoyment from start to finish.',
-    petName: 'Bella & Molly',
-    location: 'Morgan Hill, CA',
+      'Felix is a 6-year-old Golden Retriever who is the sweetest, gentlest giant you could ever meet. He is purely kind-hearted and thrives on early morning and evening beach strolls around Santa Barbara. He absolutely adores swimming and has fantastic off-leash recall—though you do have to keep a watchful eye on him, or he might just slyly steal an unsuspecting picnicker’s lunch!',
+    petName: 'Felix (Golden Retriever)',
+    location: 'Santa Barbara, CA',
     year: 2026,
   },
   {
@@ -101,17 +153,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
       'Tucked away in the peaceful Santa Cruz Mountains in Boulder Creek, this forest stay came with the best feline company! Sweet Kentucky and fluffy Tuffy loved hanging out together by the deck doors, watching the trees sway outside and keeping me company through quiet mornings and cozy afternoons.',
     petName: 'Kentucky & Tuffy',
     location: 'Boulder Creek, CA',
-    year: 2026,
-  },
-  {
-    id: 's3',
-    imageUrl: '/images/felix.webp',
-    title: 'Beach Adventures with Felix',
-    category: 'dogs',
-    description:
-      'Felix is a 6-year-old Golden Retriever who is the sweetest, gentlest giant you could ever meet. He is purely kind-hearted and thrives on early morning and evening beach strolls around Santa Barbara. He absolutely adores swimming and has fantastic off-leash recall—though you do have to keep a watchful eye on him, or he might just slyly steal an unsuspecting picnicker’s lunch!',
-    petName: 'Felix (Golden Retriever)',
-    location: 'Santa Barbara, CA',
     year: 2026,
   },
   {
@@ -136,8 +177,6 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     location: 'Downtown Los Angeles, CA',
     year: 2026,
   },
-
-  // ── Videos ──
   {
     id: 's12',
     imageUrl: '/images/rufus-video.webp',

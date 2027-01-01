@@ -82,6 +82,12 @@ header.scrolled .brand-logo-component:hover {
 /* ------------------------------------------
    HEADER CONTEXT
    ------------------------------------------ */
+@media (--nav-desktop) {
+  .brand-logo-component--header {
+    flex-shrink: 0;
+  }
+}
+
 @media (--large) {
   .brand-logo-component--header {
     font-size: var(--font-size-xl);

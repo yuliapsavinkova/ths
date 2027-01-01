@@ -95,7 +95,7 @@ header:not(.scrolled) .status-indicator-badge {
   transition: all var(--transition-normal);
 }
 
-@media (--medium) {
+@media (--nav-desktop) {
   .nav-links {
     display: flex;
     align-items: center;
@@ -104,14 +104,13 @@ header:not(.scrolled) .status-indicator-badge {
     font-weight: var(--font-weight-medium);
     text-transform: uppercase;
     letter-spacing: 0.05em;
-    flex-shrink: 1;
-    min-width: 0;
+    flex-shrink: 0;
   }
 
   .nav-links a:not(.nav-cta-btn) {
     color: var(--color-text-secondary);
     text-decoration: none;
-    white-space: normal;
+    white-space: nowrap;
     text-align: center;
     line-height: var(--line-height-tight);
     transition: color var(--transition-fast);
@@ -123,6 +122,12 @@ header:not(.scrolled) .status-indicator-badge {
 }
 
 @media (--large) {
+  .nav-links {
+    gap: var(--spacing-lg);
+  }
+}
+
+@media (--xlarge) {
   .nav-links {
     gap: var(--spacing-xl);
     font-size: var(--font-size-sm);
@@ -139,15 +144,14 @@ header:not(.scrolled) .status-indicator-badge {
   display: none;
 }
 
-@media (--medium) {
+@media (--nav-desktop) {
   .header-status-wrapper {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
     justify-content: center;
     gap: var(--spacing-md);
-    flex-shrink: 1;
-    min-width: 0;
+    flex-shrink: 0;
     font-size: var(--font-size-2xs);
     font-weight: var(--font-weight-semibold);
     text-transform: uppercase;
@@ -189,6 +193,8 @@ header.scrolled .status-indicator-badge {
 header .nav-links a.nav-cta-btn {
   min-height: auto;
   padding: var(--spacing-sm) var(--spacing-md);
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 @media (--large) {
@@ -231,7 +237,7 @@ header.scrolled .mobile-nav-toggle:hover {
   transform: scale(1.06);
 }
 
-@media (--medium) {
+@media (--nav-desktop) {
   .mobile-nav-toggle {
     display: none;
   }
@@ -497,7 +503,7 @@ header:not(.scrolled) .mobile-menu-content {
   color: var(--color-text-primary);
 }
 
-@media (--medium) {
+@media (--nav-desktop) {
   .mobile-menu-backdrop,
   .mobile-menu-panel {
     display: none;

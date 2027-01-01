@@ -16,6 +16,7 @@ const NAV_LINKS = [
   { href: '#about-section', label: 'About' },
   { href: '#services-section', label: 'Services' },
   { href: '#testimonials-section', label: 'Reviews' },
+  { href: '#showcase-album-section', label: 'Gallery' },
   { href: '#faq-section', label: 'FAQs' },
 ] as const;
 
@@ -54,7 +55,7 @@ export const Header: React.FC<HeaderProps> = ({ scrolled, showSpecialOffer = fal
     };
 
     const handleResize = () => {
-      if (window.innerWidth >= 768) {
+      if (window.innerWidth >= 900) {
         setMobileMenuOpen(false);
       }
     };
