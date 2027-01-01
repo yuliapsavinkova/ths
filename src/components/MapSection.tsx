@@ -24,10 +24,7 @@ export const MapSection: React.FC = () => {
             <PawIcon size={14} /> Service Areas
           </span>
           <h2 className="section-title">Where I Sit</h2>
-          <p className="section-subtitle">
-            Most of my sits are in Florida and California, with stops everywhere in between &mdash;
-            available across the USA for long sit arrangements.
-          </p>
+          <p className="section-subtitle">Florida, California, and everywhere in between.</p>
         </div>
 
         <div className="split-section split-section-alternate" id="map-split">
@@ -36,7 +33,7 @@ export const MapSection: React.FC = () => {
               <div className="split-icon-box">
                 <MapPin size={20} className="split-icon" aria-hidden="true" />
               </div>
-              <span>Florida, California &amp; Everywhere in Between</span>
+              <span>Across the USA</span>
             </h3>
             <div className="column-text">
               <p className="large">
