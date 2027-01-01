@@ -349,7 +349,6 @@ export default function ShowcaseSection() {
                           </span>
                         </div>
                         <h3 className="showcase-card-title">{item.title}</h3>
-                        <p className="showcase-card-excerpt">{item.description}</p>
 
                         <div className="showcase-card-footer">
                           <span className="showcase-card-action">

@@ -4,7 +4,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's1',
     imageUrl: '/images/nala.webp',
-    title: 'Gentle Moments with Nala',
+    title: 'Gentle Days with Nala',
     category: 'dogs',
     description:
       'Nala is a sweet 12-year-old German Shepherd with a heart of gold. Due to her hip problems, she has difficulty going up and down stairs, so we take things nice and steady. She takes her daily medication easily. On walks around Aliso Viejo, she loves soaking up the sunshine—and since she isn’t super friendly to all dogs, we keep a calm, comfortable distance to keep every stroll peaceful.',
@@ -15,10 +15,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's19',
     imageUrl: '/images/charlie.webp',
-    title: 'Boss of the House: Charlie',
+    title: 'House Boss: Charlie',
     category: 'cats',
     description:
-      'Charlie may run the whole house with effortless confidence, but behind that regal orange glare is a deeply affectionate gentleman! He knows exactly what he wants, claims the coziest spot in the room, and happily trades boss energy for gentle pets and quality hangout time.',
+      'Charlie may run the whole house in Cardiff-by-the-Sea with effortless confidence, but behind that regal orange glare is a deeply affectionate Maine Coon! He knows exactly what he wants, claims the coziest sunny spot in the room, and keeps close watch over daily routines—happily trading boss energy for gentle pets, slow blinks, and plenty of quality hangout time.',
     petName: 'Charlie (Maine Coon)',
     location: 'Cardiff-by-the-Sea, CA',
     year: 2025,
@@ -26,7 +26,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's8',
     imageUrl: '/images/dallas-harper.webp',
-    title: 'Snuggles & Playtime with Dallas & Harper',
+    title: 'Dallas & Harper at Play',
     category: 'dogs',
     description:
       'Dallas (9-year-old Chihuahua) and Harper (8-year-old Australian Shepherd) were an absolute joy to care for! Dallas is a total snuggle bug—our blanket cuddles were the highlight of my days! Harper is sweet, playful, and loves being near you, making her company so comforting and fun. Both pups were easy to manage, and with attentive awareness on our walks around other dogs, every day went smoothly.',
@@ -37,10 +37,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's2',
     imageUrl: '/images/toast.webp',
-    title: 'Sunny Lounging with Toast',
+    title: 'Sunny Days with Toast',
     category: 'cats',
     description:
-      'Toast is a majestic 10-year-old Maine Coon with pure YouTube-star energy! He loves heading outside in the crisp morning air and spending most of his time relaxing in the yard. He loves to lie on his back, and if he really trusts you, he’ll even let you pet his fluffy belly!',
+      'Toast is a majestic 10-year-old Maine Coon with pure YouTube-star energy! He loves heading outside in the crisp Oakland morning air and spending most of his day relaxing in the yard while keeping an easy watch over the garden. His signature move is stretching right out on his back—and once he really trusts you, he’ll even let you pet that famously fluffy belly!',
     petName: 'Toast (Maine Coon)',
     location: 'Oakland, CA',
     year: 2026,
@@ -51,7 +51,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: 'Goofy Days with Rufus',
     category: 'dogs',
     description:
-      'Hanging out with Rufus at Top of the World in Laguna Beach meant non-stop laughs! This gentle giant is endlessly goofy and entertaining—always right by your side, ready for scenic hillside walks, poolside hangouts, and turning every ordinary afternoon into pure fun.',
+      'Hanging out with Rufus at Top of the World in Laguna Beach meant non-stop laughs from morning to night! This gentle, big-hearted giant is endlessly goofy and entertaining—always right by your side with a happy grin, ready for scenic coastal hillside walks, relaxed poolside hangouts, and turning every single ordinary afternoon into pure, unforgettable joy.',
     petName: 'Rufus (Australian Goldendoodle)',
     location: 'Laguna Beach, CA',
     year: 2025,
@@ -59,10 +59,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's7',
     imageUrl: '/images/maebe.webp',
-    title: 'Playing with Little Girl Maebe',
+    title: 'Playtime with Maebe',
     category: 'cats',
     description:
-      'Maebe is a playful and athletic girl with endless energy and a big personality! She loves to run, jump, and chase after anything that catches her attention. When she’s ready to slow down, she’s sweet and affectionate and loves spending time with her people.',
+      'Maebe is a playful and athletic girl with endless energy and an irresistibly big personality! Around the house in Santa Cruz, she loves to run, leap, and chase after anything that catches her attention, turning everyday moments into lively play sessions. Whenever she’s ready to slow down, she switches straight into sweet, affectionate company right by her people.',
     petName: 'Maebe (Mixed Breed)',
     location: 'Santa Cruz, CA',
     year: 2026,
@@ -70,10 +70,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's10',
     imageUrl: '/images/randal.webp',
-    title: 'Heartwarming Days with Randall',
+    title: 'Sweet Days with Randall',
     category: 'dogs',
     description:
-      'Randall is truly one of a kind. Calm, very smart, well-mannered, and well-behaved—he never pulls on walks, waits patiently in the mornings, and follows all commands. Beyond his perfect behavior, he’s endlessly sweet, gentle, and affectionate, loving belly rubs and sofa snuggles that melt your heart.',
+      'Randall is truly one of a kind. Calm, very smart, well-mannered, and remarkably well-behaved—he never pulls on walks around Culver City, waits patiently each morning, and follows every command without a fuss. Beyond his easy routine and spotless manners, he’s endlessly sweet, gentle, and affectionate, loving belly rubs and cozy sofa snuggles that melt your heart.',
     petName: 'Randall (Pitbull / Lab Mix)',
     location: 'Culver City, CA',
     year: 2025,
@@ -81,10 +81,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's21',
     imageUrl: '/images/tuffy.webp',
-    title: 'Treat-Catching Pro: Tuffy',
+    title: 'Treat Pro: Tuffy',
     category: 'cats',
     description:
-      'When snack time rolls around in Boulder Creek, Tuffy turns into a full-on athlete! This fluffy orange-and-white gentleman stands right up on his hind legs, tracks every treat like a pro, and snags them straight out of midair—with lightning-fast paws, sharp focus, and charming high-fives for every encore.',
+      'When snack time rolls around in Boulder Creek, Tuffy turns into a full-on athlete! This fluffy orange-and-white gentleman stands right up tall on his hind legs, tracks every treat like a pro, and snags them straight out of midair—bringing lightning-fast paws, sharp focus, and charming little high-fives for every encore before happily strolling back to claim his next nap.',
     petName: 'Tuffy (Mixed Breed)',
     location: 'Boulder Creek, CA',
     year: 2026,
@@ -92,10 +92,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's18',
     imageUrl: '/images/gizmo.webp',
-    title: 'Rainy-Day Walks with Gizmo',
+    title: 'Rainy Walks with Gizmo',
     category: 'dogs',
     description:
-      'Rainy days couldn’t slow Gizmo down! All suited up in his cutest hooded rain jacket, this brave little guy was ready to head out and take on the weather together—brightening even the gloomiest walk with maximum charm.',
+      'Rainy days in San Francisco couldn’t slow Gizmo down for a second! All suited up in his cutest hooded rain jacket, this brave little guy stepped right outside ready to take on the drizzle together—trotting happily along wet sidewalks, pausing to check out every puddle, and brightening even the gloomiest coastal afternoon with maximum charm and steady little companionship.',
     petName: 'Gizmo (Mixed Breed)',
     location: 'San Francisco, CA',
     year: 2026,
@@ -103,10 +103,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's4',
     imageUrl: '/images/kentucky.webp',
-    title: 'Sweet Cuddles with Kentucky',
+    title: 'Cuddles with Kentucky',
     category: 'cats',
     description:
-      'Kentucky is the sweetest little cuddle bug! She loves nothing more than curling up on top of her human, whether in their lap or on their chest, and soaking up all the love and attention. Once she settles in, she’s perfectly content to stay there for a cozy cuddle session.',
+      'Kentucky is truly the sweetest little cuddle bug in Boulder Creek! She loves nothing more than curling up right on top of her human—whether tucked neatly into your lap or resting warm on your chest—and soaking up all the love and gentle attention you can spare. Once she settles in comfortably, she’s completely content to stay right there for hours of cozy company.',
     petName: 'Kentucky (Tabby)',
     location: 'Boulder Creek, CA',
     year: 2026,
@@ -114,10 +114,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's15',
     imageUrl: '/images/bella-molly.webp',
-    title: 'Chilling with Bella & Molly',
+    title: 'Easy Days: Bella & Molly',
     category: 'dogs',
     description:
-      'Soaking up the sunshine in Morgan Hill with this sweet duo! Bella and Molly made every day bright and easy—whether lounging together on the deck, soaking up afternoon scritches, or keeping relaxed watch over the yard. With their calm, affectionate energy, this stay was pure enjoyment from start to finish.',
+      'Soaking up the warm sunshine in Morgan Hill with this sweet duo was a dream! Bella and Molly made every single day bright and effortless—lounging peacefully together on the deck, soaking up afternoon ear scritches, and keeping relaxed watch over the yard from morning through sunset. With their calm, affectionate energy, this stay was pure enjoyment from start to finish.',
     petName: 'Bella & Molly (Mixed Breed)',
     location: 'Morgan Hill, CA',
     year: 2026,
@@ -125,10 +125,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's11',
     imageUrl: '/images/pepper.webp',
-    title: 'Exploring Austin with Pepper',
+    title: 'Austin Days with Pepper',
     category: 'cats',
     description:
-      'Pepper is an independent, free-spirited cat who loves roaming outdoors in Austin. Confident and adventurous, she fearlessly patrols her neighborhood territory, yet loves nothing more than curling up for cozy cuddles as soon as she comes home.',
+      'Pepper is an independent, free-spirited cat who loves exploring the outdoors in Austin! Confident, curious, and endlessly adventurous, she fearlessly patrols her neighborhood territory and takes in every sight and sound along the way. Yet no matter how bold her outdoor excursions are, she loves nothing more than heading home to curl up for warm, cozy cuddles with you.',
     petName: 'Pepper (Bombay)',
     location: 'Austin, TX',
     year: 2025,
@@ -136,7 +136,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's3',
     imageUrl: '/images/felix.webp',
-    title: 'Beach Adventures with Felix',
+    title: 'Beach Days with Felix',
     category: 'dogs',
     description:
       'Felix is a 6-year-old Golden Retriever who is the sweetest, gentlest giant you could ever meet. He is purely kind-hearted and thrives on early morning and evening beach strolls around Santa Barbara. He absolutely adores swimming and has fantastic off-leash recall—though you do have to keep a watchful eye on him, or he might just slyly steal an unsuspecting picnicker’s lunch!',
@@ -150,7 +150,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: 'Snuggle Buddy Simba',
     category: 'cats',
     description:
-      'Simba is pretty sure he’s a dog in a cat suit—and with him around, there’s never a dull moment! He shadows you from room to room in San Mateo, always right in the middle of whatever you’re doing, and when it’s time to unwind he curls right up and snuggles like a real human.',
+      'Simba is pretty sure he’s a dog in a cat suit—and with him around in San Mateo, there is never a dull moment! He happily shadows you from room to room all day long, staying right in the middle of whatever you’re working on and checking every detail with curiosity. Then, as soon as evening arrives and it’s time to unwind, he curls right up and snuggles like a real human.',
     petName: 'Simba (Mixed Breed)',
     location: 'San Mateo, CA',
     year: 2026,
@@ -161,7 +161,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     title: 'Cozy Cuddles with Squid',
     category: 'dogs',
     description:
-      'Squid is a lovable 7-year-old Chihuahua who brings so much warmth and fun! At night, she loves curling up right next to your pillow, and during evening TV time, she’s the ultimate cozy cuddle bug. But once she steps outside, her energetic side takes over as she zooms around the backyard chasing her brothers!',
+      'Squid is a lovable 7-year-old Chihuahua in Irving who brings endless warmth and fun to every day! At night, she loves curling up snugly right beside your pillow, and during relaxed evening TV time she’s the ultimate cozy cuddle bug. The moment she steps outside into the sunshine, though, her playful side takes over as she zooms happily around the backyard chasing her brothers!',
     petName: 'Squid (Chihuahua)',
     location: 'Irving, TX',
     year: 2025,
@@ -169,10 +169,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's9',
     imageUrl: '/images/bestier.webp',
-    title: 'Sweet Snuggles with Bestier',
+    title: 'Snuggles with Bestier',
     category: 'cats',
     description:
-      'Bestier is a sweet, affectionate Maine Coon who loves cozy close-up cuddles and keeping calm company by the window. Quiet mornings and gentle pets made every day of this stay feel right at home.',
+      'Bestier is a sweet, affectionate Maine Coon in Aliso Viejo who turns quiet days into pure comfort. Known for cozy close-up cuddles and keeping calm, steady company right by the window while watching the neighborhood unfold outside, Bestier brings unhurried mornings, soft purrs, and plenty of affectionate check-ins that made every single day of this stay feel right at home.',
     petName: 'Bestier (Maine Coon)',
     location: 'Aliso Viejo, CA',
     year: 2025,
@@ -180,10 +180,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's5',
     imageUrl: '/images/spike.webp',
-    title: 'Mighty Spike: Tiny Body, Big Attitude!',
+    title: 'Mighty Little Spike',
     category: 'dogs',
     description:
-      'Don’t let the protective cone fool you—Spike is a 1-year-old teacup Biewer Yorkie with the heart of a lion! Fresh off his neuter surgery, this pocket-sized dynamo didn’t let a satellite dish around his neck slow him down for even a second. Between marathon games of fetch across the loft, endless lap snuggles, and standing tall to courageously bark at dogs ten times his size on our Downtown walks, Spike proved that true bravado comes in tiny, irresistible packages.',
+      'Don’t let the protective cone fool you—Spike is a 1-year-old teacup Biewer Yorkie with the heart of a lion! Fresh off his neuter surgery, this pocket-sized dynamo didn’t slow down for a second. Between marathon games of fetch across the loft, endless lap snuggles, and boldly barking at dogs ten times his size in Downtown LA, Spike brought huge charm in a tiny package.',
     petName: 'Spike (Teacup Biewer Yorkie)',
     location: 'Downtown Los Angeles, CA',
     year: 2026,
@@ -191,10 +191,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
   {
     id: 's16',
     imageUrl: '/images/kentucky-tuffy.webp',
-    title: 'Forest Stay with Kentucky & Tuffy',
+    title: 'Kentucky & Tuffy’s Stay',
     category: 'cats',
     description:
-      'Tucked away in the peaceful Santa Cruz Mountains in Boulder Creek, this forest stay came with the best feline company! Sweet Kentucky and fluffy Tuffy loved hanging out together by the deck doors, watching the trees sway outside and keeping me company through quiet mornings and cozy afternoons.',
+      'Tucked away in the peaceful Santa Cruz Mountains in Boulder Creek, this forest stay came with the best feline company you could ask for! Sweet Kentucky and fluffy Tuffy loved lounging together right by the deck doors, watching the tall trees sway outside in the breeze and keeping me calm, cozy company from quiet early mornings straight through relaxed mountain afternoons.',
     petName: 'Kentucky (Tabby) & Tuffy (Mixed Breed)',
     location: 'Boulder Creek, CA',
     year: 2026,
@@ -204,7 +204,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     imageUrl: '/images/rufus-video.webp',
     videoUrl: '/videos/rufus-walk.mp4',
     videoThumbnailTime: 38.0,
-    title: 'Top of the World Walks with Rufus',
+    title: 'Scenic Walks with Rufus',
     category: 'videos',
     description:
       'Top of the World walks with unbelievable scenery and fresh coastal breezes! I had an amazing time caring for Rufus, a playful Australian Goldendoodle who will steal your heart. He’s intelligent, goofy, and endlessly entertaining, follows you everywhere, and quickly becomes your best friend. Every walk with him was scenic and enjoyable, making each day full of laughs and smiles.',
@@ -217,10 +217,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     imageUrl: '/images/pepper-video.webp',
     videoUrl: '/videos/pepper-jump.mp4',
     videoThumbnailTime: 38.0,
-    title: 'Pepper’s Outdoor Adventures',
+    title: 'Pepper’s Big Leap',
     category: 'videos',
     description:
-      'Fearless Pepper takes outdoor adventure to the next level with this incredible leap! This athletic Bombay launches herself into a daring descent with impressive confidence and precision. One thing is certain — Pepper knows how to make an entrance! 🐾',
+      'Fearless Pepper takes outdoor adventure in Austin to the next level with this incredible leap! This athletic, endlessly confident Bombay launches herself smoothly into a daring descent with impressive focus, balance, and precision. Every outing with her feels like its own mini action movie—one thing is always certain, Pepper knows exactly how to make a grand entrance! 🐾',
     petName: 'Pepper (Bombay)',
     location: 'Austin, TX',
     year: 2025,
@@ -230,10 +230,10 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     imageUrl: '/images/tuffy-nap.webp',
     videoUrl: '/videos/tuffy-nap.mp4',
     videoThumbnailTime: 31.5,
-    title: 'Workday Nap Champion: Tuffy',
+    title: 'Nap Champion: Tuffy',
     category: 'videos',
     description:
-      'My ultimate remote work coworker! No matter what my day throws at me—back-to-back Zoom calls, typing away at my laptop, or brewing another cup of coffee—Tuffy remains entirely unbothered, curled up in pure bliss taking an all-day nap. Talk about work-life balance goals! 😴💻',
+      'My ultimate remote work coworker in Boulder Creek! No matter what my busy day throws at me—back-to-back Zoom calls, typing away steadily at my laptop, or brewing yet another fresh cup of coffee—fluffy Tuffy remains entirely unbothered, curled up tightly in pure bliss taking an impressive all-day nap right beside me. Now that is serious work-life balance goals! 😴💻',
     petName: 'Tuffy (Mixed Breed)',
     location: 'Boulder Creek, CA',
     year: 2026,
