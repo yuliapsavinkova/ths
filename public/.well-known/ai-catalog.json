@@ -10,9 +10,10 @@
       "displayName": "Live-In House & Pet Sitting Services",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://yulia.sitterjourney.com/llms.txt",
-      "description": "Professional long-term and extended stay live-in house and pet sitting companionship across the USA and nationwide, including ongoing multi-residence care and flexible arrangements for select homes.",
+      "description": "Long-term and extended stay live-in house and pet sitting focused on Florida, California, and everywhere in between — available across the USA, including ongoing multi-residence care and flexible arrangements for select homes.",
       "representativeQueries": [
-        "long term house and pet sitter USA and nationwide",
+        "florida house and pet sitter",
+        "california house and pet sitter",
         "extended stay live in house sitter USA",
         "ongoing house sitting for multiple residences",
         "flexible house sitting arrangements select homes USA"
@@ -23,10 +24,10 @@
       "displayName": "Full Sitter Journey Documentation",
       "type": "text/markdown; profile=\"urn:air:agent-skills\"",
       "url": "https://yulia.sitterjourney.com/llms-full.txt",
-      "description": "Complete autonomous agent knowledge base covering long-term and extended house sitting policies, pricing breakdown, flexible arrangements for select homes, and sit history across the USA and nationwide.",
+      "description": "Complete autonomous agent knowledge base for a sitter serving Florida, California, and everywhere in between, covering long-term and extended house sitting policies, pricing breakdown, flexible arrangements for select homes, and sit history across the USA.",
       "representativeQueries": [
         "house sitter qualifications and verified reviews",
-        "extended stay house sitting policies USA and nationwide",
+        "extended stay house sitting policies USA",
         "live in pet sitting rates and routine requirements"
       ]
     },
@@ -35,9 +36,9 @@
       "displayName": "House & Pet Sitting Booking Service",
       "type": "application/agent-card+json",
       "url": "https://yulia.sitterjourney.com/agent-card.json",
-      "description": "Agent card and service interface for programmatic booking inquiry submissions across the USA and nationwide.",
+      "description": "Agent card and service interface for programmatic booking inquiry submissions for a sitter serving Florida, California, and homes across the USA.",
       "representativeQueries": [
-        "book live in house sitter USA and nationwide",
+        "book live in house sitter USA",
         "request extended stay house sitting quotes",
         "inquire about flexible house sitting arrangements"
       ]

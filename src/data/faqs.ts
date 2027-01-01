@@ -13,7 +13,7 @@ export const FAQS: FaqItem[] = [
     id: 'faq1',
     question: 'Where do you sit?',
     answer:
-      'For long sit arrangements, I sit across the USA and nationwide. I also welcome ongoing house and pet sitting arrangements for homeowners with multiple residences or regular travel plans. For select destinations and relaxed routines that align with my travel schedule, tailored arrangements can be discussed individually.',
+      "Most of my sits are in Florida and California, with stops everywhere in between—I'm available across the USA for long sit arrangements. I also welcome ongoing house and pet sitting arrangements for homeowners with multiple residences or regular travel plans. For select destinations and relaxed routines that align with my travel schedule, tailored arrangements can be discussed individually.",
   },
   {
     id: 'faq2',

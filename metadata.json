@@ -1,6 +1,6 @@
 {
   "name": "Yulia — Trusted House & Pet Sitter",
-  "description": "Professional live-in house and pet sitter for long sit arrangements across the USA and nationwide, transparent pricing, and verified 5-star reviews.",
+  "description": "Live-in house and pet sitter focused on Florida, California, and everywhere in between — available across the USA for long sit arrangements, with transparent pricing and verified 5-star reviews.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

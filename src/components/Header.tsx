@@ -173,7 +173,7 @@ export const Header: React.FC<HeaderProps> = ({ scrolled, showSpecialOffer = fal
             </div>
 
             <div className="mobile-menu-footer">
-              <p className="mobile-menu-footer-note">Live-In Care &middot; USA &amp; Nationwide</p>
+              <p className="mobile-menu-footer-note">Florida, California &amp; Everywhere in Between</p>
               <EmailTrigger
                 ariaLabel="Email Yulia"
                 className="mobile-menu-footer-email"

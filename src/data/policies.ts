@@ -2,9 +2,9 @@ export const SERVICE_NAME = "Yulia's House Sitting & Pet Care Services";
 
 export const ESTIMATE_POLICY = {
   label: 'Estimate only:',
-  text: 'Final rates and travel expenses for out-of-area stays are confirmed during our intro call.',
+  text: 'Final rates and any travel expenses are confirmed during our intro call.',
   confirmationText:
-    'Final rates, booking, and travel expenses for out-of-area stays are confirmed during our intro call.',
+    'Final rates, booking, and any travel expenses are confirmed during our intro call.',
 } as const;
 
 export const REFERRAL_PERK = {

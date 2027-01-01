@@ -94,7 +94,7 @@ export function BookingContactStep({
           <input
             id="bms-location-input"
             type="text"
-            placeholder="e.g. San Francisco"
+            placeholder="e.g. City, State"
             value={location}
             onChange={(e) => onLocationChange(e.target.value)}
             maxLength={150}

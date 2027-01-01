@@ -6,7 +6,7 @@ export const DISCLOSURE_LINK = 'https://sitterjourney.com/disclosure';
 
 export const REVIEWS_LINK = {
   text: 'All TrustedHousesitters Reviews →',
-  url: 'https://www.trustedhousesitters.com/house-and-pet-sitters/united-states/california/san-francisco/l/6526245/',
+  url: 'https://www.trustedhousesitters.com/house-and-pet-sitters/l/6526245/',
 };
 
 export const GOOGLE_REVIEWS_LINK = {

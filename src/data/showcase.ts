@@ -19,7 +19,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     category: 'cats',
     description:
       'Charlie may run the whole house with effortless confidence, but behind that regal orange glare is a deeply affectionate gentleman! He knows exactly what he wants, claims the coziest spot in the room, and happily trades boss energy for gentle pets and quality hangout time.',
-    petName: 'Charlie',
+    petName: 'Charlie (Maine Coon)',
     location: 'Cardiff-by-the-Sea, CA',
     year: 2025,
   },
@@ -63,7 +63,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     category: 'cats',
     description:
       'Maebe is a playful and athletic girl with endless energy and a big personality! She loves to run, jump, and chase after anything that catches her attention. When she’s ready to slow down, she’s sweet and affectionate and loves spending time with her people.',
-    petName: 'Maebe',
+    petName: 'Maebe (Mixed Breed)',
     location: 'Santa Cruz, CA',
     year: 2026,
   },
@@ -79,15 +79,15 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     year: 2025,
   },
   {
-    id: 's9',
-    imageUrl: '/images/bestier.webp',
-    title: 'Sweet Snuggles with Bestier',
+    id: 's21',
+    imageUrl: '/images/tuffy.webp',
+    title: 'Treat-Catching Pro: Tuffy',
     category: 'cats',
     description:
-      'Bestier is a sweet, affectionate tabby who loves cozy close-up cuddles and keeping calm company by the window. Quiet mornings and gentle pets made every day of this stay feel right at home.',
-    petName: 'Bestier (Tabby)',
-    location: 'USA',
-    year: 2025,
+      'When snack time rolls around in Boulder Creek, Tuffy turns into a full-on athlete! This fluffy orange-and-white gentleman stands right up on his hind legs, tracks every treat like a pro, and snags them straight out of midair—with lightning-fast paws, sharp focus, and charming high-fives for every encore.',
+    petName: 'Tuffy (Mixed Breed)',
+    location: 'Boulder Creek, CA',
+    year: 2026,
   },
   {
     id: 's18',
@@ -96,7 +96,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     category: 'dogs',
     description:
       'Rainy days couldn’t slow Gizmo down! All suited up in his cutest hooded rain jacket, this brave little guy was ready to head out and take on the weather together—brightening even the gloomiest walk with maximum charm.',
-    petName: 'Gizmo',
+    petName: 'Gizmo (Mixed Breed)',
     location: 'San Francisco, CA',
     year: 2026,
   },
@@ -118,7 +118,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     category: 'dogs',
     description:
       'Soaking up the sunshine in Morgan Hill with this sweet duo! Bella and Molly made every day bright and easy—whether lounging together on the deck, soaking up afternoon scritches, or keeping relaxed watch over the yard. With their calm, affectionate energy, this stay was pure enjoyment from start to finish.',
-    petName: 'Bella & Molly',
+    petName: 'Bella & Molly (Mixed Breed)',
     location: 'Morgan Hill, CA',
     year: 2026,
   },
@@ -145,14 +145,14 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     year: 2026,
   },
   {
-    id: 's16',
-    imageUrl: '/images/kentucky-tuffy.webp',
-    title: 'Forest Stay with Kentucky & Tuffy',
+    id: 's20',
+    imageUrl: '/images/simba.webp',
+    title: 'Snuggle Buddy Simba',
     category: 'cats',
     description:
-      'Tucked away in the peaceful Santa Cruz Mountains in Boulder Creek, this forest stay came with the best feline company! Sweet Kentucky and fluffy Tuffy loved hanging out together by the deck doors, watching the trees sway outside and keeping me company through quiet mornings and cozy afternoons.',
-    petName: 'Kentucky & Tuffy',
-    location: 'Boulder Creek, CA',
+      'Simba is pretty sure he’s a dog in a cat suit—and with him around, there’s never a dull moment! He shadows you from room to room in San Mateo, always right in the middle of whatever you’re doing, and when it’s time to unwind he curls right up and snuggles like a real human.',
+    petName: 'Simba (Mixed Breed)',
+    location: 'San Mateo, CA',
     year: 2026,
   },
   {
@@ -167,6 +167,17 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     year: 2025,
   },
   {
+    id: 's9',
+    imageUrl: '/images/bestier.webp',
+    title: 'Sweet Snuggles with Bestier',
+    category: 'cats',
+    description:
+      'Bestier is a sweet, affectionate Maine Coon who loves cozy close-up cuddles and keeping calm company by the window. Quiet mornings and gentle pets made every day of this stay feel right at home.',
+    petName: 'Bestier (Maine Coon)',
+    location: 'Aliso Viejo, CA',
+    year: 2025,
+  },
+  {
     id: 's5',
     imageUrl: '/images/spike.webp',
     title: 'Mighty Spike: Tiny Body, Big Attitude!',
@@ -175,6 +186,17 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
       'Don’t let the protective cone fool you—Spike is a 1-year-old teacup Biewer Yorkie with the heart of a lion! Fresh off his neuter surgery, this pocket-sized dynamo didn’t let a satellite dish around his neck slow him down for even a second. Between marathon games of fetch across the loft, endless lap snuggles, and standing tall to courageously bark at dogs ten times his size on our Downtown walks, Spike proved that true bravado comes in tiny, irresistible packages.',
     petName: 'Spike (Teacup Biewer Yorkie)',
     location: 'Downtown Los Angeles, CA',
+    year: 2026,
+  },
+  {
+    id: 's16',
+    imageUrl: '/images/kentucky-tuffy.webp',
+    title: 'Forest Stay with Kentucky & Tuffy',
+    category: 'cats',
+    description:
+      'Tucked away in the peaceful Santa Cruz Mountains in Boulder Creek, this forest stay came with the best feline company! Sweet Kentucky and fluffy Tuffy loved hanging out together by the deck doors, watching the trees sway outside and keeping me company through quiet mornings and cozy afternoons.',
+    petName: 'Kentucky (Tabby) & Tuffy (Mixed Breed)',
+    location: 'Boulder Creek, CA',
     year: 2026,
   },
   {
@@ -212,7 +234,7 @@ export const SHOWCASE_ITEMS: ShowcaseItem[] = [
     category: 'videos',
     description:
       'My ultimate remote work coworker! No matter what my day throws at me—back-to-back Zoom calls, typing away at my laptop, or brewing another cup of coffee—Tuffy remains entirely unbothered, curled up in pure bliss taking an all-day nap. Talk about work-life balance goals! 😴💻',
-    petName: 'Tuffy',
+    petName: 'Tuffy (Mixed Breed)',
     location: 'Boulder Creek, CA',
     year: 2026,
   },

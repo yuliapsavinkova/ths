@@ -24,7 +24,8 @@ export const MapSection: React.FC = () => {
           </span>
           <h2 className="section-title">Where I Sit</h2>
           <p className="section-subtitle">
-            Extended house sitting across the USA and nationwide.
+            Most of my sits are in Florida and California, with stops everywhere in between &mdash;
+            available across the USA for long sit arrangements.
           </p>
         </div>
 
@@ -34,13 +35,14 @@ export const MapSection: React.FC = () => {
               <div className="split-icon-box">
                 <MapPin size={20} className="split-icon" aria-hidden="true" />
               </div>
-              <span>USA &amp; Nationwide</span>
+              <span>Florida, California &amp; Everywhere in Between</span>
             </h3>
             <div className="column-text">
               <p className="large">
-                For long sit arrangements, I sit across the <strong>USA and nationwide</strong>,
-                providing attentive live-in care for your home and pets while you&rsquo;re
-                away.
+                Most of my sits are in <strong>Florida</strong> and <strong>California</strong>,
+                with stops everywhere in between&mdash;I&rsquo;m available{' '}
+                <strong>across the USA</strong> for long sit arrangements, providing attentive
+                live-in care for your home and pets while you&rsquo;re away.
               </p>
               <p className="large">
                 I welcome ongoing house and pet sitting arrangements for homeowners with multiple
@@ -78,7 +80,10 @@ export const MapSection: React.FC = () => {
             <p className="map-promo-text">
               For select destinations and relaxed routines that align with my travel schedule
               &mdash; including{' '}
-              <strong className="map-promo-highlight">Florida beach destinations</strong> and other
+              <strong className="map-promo-highlight">
+                Florida &amp; California beach destinations
+              </strong>{' '}
+              and other
               special opportunities &mdash; I occasionally agree to{' '}
               <strong className="map-promo-highlight">tailored arrangements</strong> reflecting the
               full picture of each stay, including location, home setup, and travel needs.
@@ -106,7 +111,7 @@ export const MapSection: React.FC = () => {
                     Destinations
                   </span>
                   <span className="map-promo-item-value">
-                    Florida beach destinations
+                    Florida &amp; California beach destinations
                   </span>
                 </div>
               </li>
