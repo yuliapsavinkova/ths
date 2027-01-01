@@ -38,7 +38,9 @@ export const SITTER_IMAGES = {
   },
 
   // "WHERE I SIT" Section
-  whereISitMap: '/images/where-i-sit-map.webp',
+  whereISitMap: '/images/where-i-sit-usa-map.webp',
+  // Previous world map (kept for reference)
+  // whereISitMap: '/images/where-i-sit-map.webp',
   promoDestinations: '/images/destinations-beach-home.webp',
   promoPetCare: '/images/pet-care-cat-sleeping.webp',
 };

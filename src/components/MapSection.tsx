@@ -57,12 +57,13 @@ export const MapSection: React.FC = () => {
               src={SITTER_IMAGES.whereISitMap}
               srcSet={getResponsiveSrcSet(SITTER_IMAGES.whereISitMap)}
               sizes="(max-width: 640px) 92vw, 648px"
-              alt="Overhead photo of a fluffy cat peacefully lounging on a clean, minimalist cream and sage world map laid across a warm oak table"
+              alt="Overhead photo of a fluffy tabby cat stretched out peacefully asleep across a clean, minimalist cream and sage map of the United States laid on a warm oak table"
               className="split-image map-split-image"
               width={900}
               height={600}
               loading="lazy"
               decoding="async"
+              referrerPolicy="no-referrer"
             />
             <div className="split-image-accent" />
           </div>
